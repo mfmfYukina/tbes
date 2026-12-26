@@ -535,7 +535,7 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力された v115@… のテト譜リンクを貼って「読込」<br>0手目は置く前の盤面です<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：速度<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（外部サイト用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面」か「この手」で開始<br>←→とソフトは長押しで連続移動<br>操作中はU▲ハード／D▼ソフト／L R移動、A右回転／B左回転／X ホールド／Y 180°<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：やり直し（開始時点へ）／リセット（盤面を空に）／一手戻し／取消<br>パネル開閉を1回押すと元のパネル、もう1回で閉じます<br>パネルを閉じて▶を押すと、操作した手順を再生します","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力された v115@… のテト譜リンクを貼って「読込」<br>0手目は置く前の盤面です<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：速度<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（外部サイト用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面」か「この手」で開始<br>←→とソフトは長押しで連続移動<br>操作中はU▲ハード／D▼ソフト／L R移動、A右回転／B左回転／X ホールド／Y 180°<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：やり直し（開始時点へ）／リセット（盤面を空に）／一手戻し／取消<br>パネル開閉を1回押すと元のパネル、もう1回で閉じます<br>パネルを閉じて▶を押すと、操作した手順を再生します","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
 rcRow.append(Btn("書出し",()=>{rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
@@ -696,6 +696,16 @@ document.head.append(E("style",`.pad{display:none;position:relative;height:178px
 var armed=0,disarm=()=>{clearTimeout(armed);armed=0;const b=document.querySelector(".gb.rst");if(b){b.innerHTML="リセット";b.classList.remove("arm");}};
 {const b=document.querySelector(".gb.rst");b.onclick=()=>{if(armed){disarm();G.reset();return;}b.innerHTML="もう一度<br>押す";b.classList.add("arm");armed=setTimeout(disarm,2000);};}
 document.head.append(E("style",`body.gaming>nav{display:none}#tr.game .gb.rst.arm{background:#ffd60a;color:#000}`));
+</script>
+<script>
+// 細かい動きの再生の経過時間（待ちフレーム÷60。再生速度では変わらない）
+{const rt=box("rt");rt.id="rt";spd.before(rt);
+const fmt=f=>{const c=Math.round(f*100/60),d=n=>String(n).padStart(2,"0");return Math.floor(c/360000)+":"+d(Math.floor(c/6000)%60)+":"+d(Math.floor(c/100)%60)+"."+d(c%100);};
+const set=i=>{rt.hidden=!det;if(det)rt.textContent=fmt(det.slice(0,i+1).reduce((s,e)=>s+e.w,0));};
+const anim0=anim;anim=()=>{set(ai);anim0();};
+const show2=show;show=i=>{show2(i);set(det&&frames.length?Math.max(0,det.findIndex(e=>e.k===at)):0);};
+const load3=load;load=r=>{load3(r);set(0);};set(0);}
+document.head.append(E("style",`#rt{margin-top:auto;width:100%;text-align:center;font-size:calc(var(--r)*.6);font-variant-numeric:tabular-nums;white-space:nowrap;background:#222;border:1px solid #555;border-radius:6px;padding:7px 0;box-sizing:border-box}#rt[hidden]{display:block;visibility:hidden}#rt+#spd{margin-top:18px}#tr.game #rt,#tr.opsOn #rt{display:none}`));
 </script>
 </body>
 </html>
