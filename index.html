@@ -707,5 +707,19 @@ const show2=show;show=i=>{show2(i);set(det&&frames.length?Math.max(0,det.findInd
 const load3=load;load=r=>{load3(r);set(0);};set(0);}
 document.head.append(E("style",`#rt{margin-top:auto;width:100%;text-align:center;font-size:calc(var(--r)*.6);font-variant-numeric:tabular-nums;white-space:nowrap;background:#222;border:1px solid #555;border-radius:6px;padding:7px 0;box-sizing:border-box}#rt[hidden]{display:block;visibility:hidden}#rt+#spd{margin-top:18px}#tr.game #rt,#tr.opsOn #rt{display:none}`));
 </script>
+<script>
+// URL短縮：テト譜と操作記録を詰めて圧縮（?z=）。復元すると元のDataと完全に一致する
+{const pipe=async(bytes,S)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S("deflate-raw"))).arrayBuffer());
+const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");},unb=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const pack=data=>{const[code,rec]=data.split("#r="),out=[];const num=v=>{while(v>127){out.push(v&127|128);v>>=7;}out.push(v);},str=s=>{num(s.length);for(const c of s)out.push(c.charCodeAt(0));};
+str(code);const L=rec?JSON.parse(atob(rec)):[];num(L.length);let k0=0,h0="",n0="";for(const[w,k,h,n,d]of L){num(w);num(k-k0+64);const f=(h!==h0?1:0)|(n!==n0?2:0);num(f);if(f&1)str(h);if(f&2)str(n);num(d.length);d.forEach(num);k0=k;h0=h;n0=n;}return new Uint8Array(out);};
+const unpackZ=u=>{let p=0;const num=()=>{let v=0,s=0,c;do{if(p>=u.length)throw new Error("URLが途中で切れています");c=u[p++];v|=(c&127)<<s;s+=7;}while(c&128);return v;},str=()=>{let s="";for(let i=num();i>0;i--)s+=String.fromCharCode(num());return s;};
+const code=str(),L=[];let k=0,h="",n="";for(let i=num();i>0;i--){const w=num();k+=num()-64;const f=num();if(f&1)h=str();if(f&2)n=str();const d=[];for(let j=num();j>0;j--)d.push(num());L.push([w,k,h,n,d]);}return code+(L.length?"#r="+btoa(JSON.stringify(L)):"");};
+window.shorten=async data=>{const raw=pack(data);let z="0"+b64(raw);if(window.CompressionStream)try{const c="1"+b64(await pipe(raw,CompressionStream));if(c.length<z.length)z=c;}catch(e){}return z;};
+window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u);};
+if(/^https?:$/.test(location.protocol)){const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
+ex.onclick=async()=>{old();const data=rc.value,long=url.value;if(!data)return;url.value="短縮中…";try{const s=location.origin+location.pathname+"?z="+await shorten(data);url.value=s.length<long.length?s:long;$$("rs").textContent=`URL ${long.length}文字 → ${url.value.length}文字`;}catch(e){url.value=long;}};
+const m=location.search.match(/[?&]z=([01][A-Za-z0-9_-]+)/);if(m){tab("tr");expand(m[1]).then(d=>{rc.value=d;load({code:d});}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
+</script>
 </body>
 </html>
