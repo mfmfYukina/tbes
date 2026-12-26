@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup → Cover 変換</title>
+<style>
+body{font-family:sans-serif;padding:14px;background:#121212;color:#eee}
+textarea{width:100%;height:120px;background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:8px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:14px;margin:8px 0;font-size:16px;font-weight:bold;border:0;border-radius:6px;background:#0a84ff;color:#fff}
+.g{background:#30d158}
+#s{font-size:13px;color:#ff9f0a;margin:6px 0;font-weight:bold;white-space:pre-wrap}
+body>nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#121212;margin:0 -14px;padding:2px 14px}nav .on{background:#fff;color:#000}
+nav,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav button,.row button{flex:1;width:auto;min-width:56px;min-height:48px;margin:3px 0;padding:8px}
+canvas{display:block;width:100%;max-width:min(100%,32vh);min-width:240px;margin:6px auto;touch-action:none;background:#000}button{touch-action:manipulation}
+select,input{font-size:16px;min-height:36px;background:#222;color:#fff}label{display:inline-flex;gap:3px;align-items:center;min-height:44px;margin-right:8px}
+#pal button{min-width:44px;flex:0 1 18%;color:#000}#pal button:first-child{color:#fff}#pal .on{outline:3px solid #fff;outline-offset:-4px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav><button type="button" data-t="te">盤面</button><button type="button" data-t="tc">解析</button><button type="button" data-t="tr">再生</button></nav><div id="te" class="tab"><div id="pal" class="row"></div><canvas id="cv" width="300" height="660"></canvas><div class="row"><button type="button" data-a="undo">Undo</button><button type="button" data-a="redo">Redo</button><button type="button" data-a="fill">行を埋める</button><button type="button" data-a="del">行削除</button><button type="button" data-a="up">上へ</button><button type="button" data-a="down">下へ</button><button type="button" data-a="mir">ミラー</button><button type="button" data-a="clr">全クリア</button></div><small>行の操作は、盤面左の四角で行を選んでから</small><textarea id="io" placeholder="v115@..."></textarea><div class="row"><button type="button" data-a="imp">読込</button><button type="button" data-a="exp">書出し</button></div><div id="es"></div></div><div id="tc" class="tab"><h3>Setup → Cover 一括変換</h3>
+<textarea id="i" placeholder="ここに setup の v115@... を貼り付け(URL・複数行OK)"></textarea>
+<button id="b1" type="button">変換する</button>
+<div id="s">待機中</div>
+<textarea id="o" readonly placeholder="ここに変換結果が出ます"></textarea>
+<button id="b2" class="g" type="button">全コピー</button></div><div id="qp"><h3>ツモ条件</h3><label>引く個数 <select id="pn"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label><label><input type="checkbox" id="hold" checked>Hold</label>
+<div id="must">必須 </div><div id="ex">除外 </div><input id="qs" placeholder="直接指定 例 [IOLJ]p4（入力時は優先）" style="width:100%">
+<div class="row"><button type="button" id="rate">上の setup の率と Minimum</button></div>
+<h3>自動積み（Auto-Build）</h3><div id="roles"></div><textarea id="src" placeholder="地形の v115@（空欄ならエディタ盤面）"></textarea>
+<label>高さ(Fill/Free未指定時)<select id="ht"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>最大件数<input id="cap" type="number" value="6" min="1" style="width:64px"></label><label><input type="checkbox" id="mirror">ミラーも</label>
+<div class="row"><button type="button" id="Out">Out</button><button type="button" id="cp" aria-label="コピー">📋</button></div><div id="as"></div><textarea id="out" readonly></textarea><div class="row" id="res"></div></div>
+<div id="tr" class="tab"><textarea id="rc" placeholder="手順の v115@"></textarea><div class="row"><button type="button" id="ld">読込</button></div><div id="hn"></div><canvas id="rv" width="300" height="660"></canvas><div id="pos">0 / 0手目</div><input type="range" id="sl" min="0" max="0" value="0" style="width:100%">
+<div class="row"><button type="button" id="first">|&lt;</button><button type="button" id="prev">&lt;</button><button type="button" id="play">▶</button><button type="button" id="nxt">&gt;</button><button type="button" id="lastb">&gt;|</button><select id="spd"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></div>
+<input id="mq" placeholder="手動のツモ順（空欄は7種1巡）" style="width:100%"><div class="row"><button type="button" id="mb">盤面から操作</button><button type="button" id="mr">この手から操作</button></div><div class="row"><button type="button" data-c="l">←</button><button type="button" data-c="r">→</button><button type="button" data-c="d">ソフト</button><button type="button" data-c="hd">ハード</button></div><div class="row"><button type="button" data-c="ccw">左回転</button><button type="button" data-c="cw">右回転</button><button type="button" data-c="180">180°</button><button type="button" data-c="h">HOLD</button></div><div id="rs"></div></div>
+<script>
+const B="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const N=["_","I","L","O","Z","T","J","S"];
+// 向きは 0=spawn 1=right 2=reverse 3=left
+const SPAWN={I:[[-1,0],[0,0],[1,0],[2,0]],L:[[-1,0],[0,0],[1,0],[1,1]],O:[[0,0],[1,0],[0,1],[1,1]],Z:[[-1,1],[0,1],[0,0],[1,0]],T:[[-1,0],[0,0],[1,0],[0,1]],J:[[-1,1],[-1,0],[0,0],[1,0]],S:[[-1,0],[0,0],[0,1],[1,1]]};
+const SHAPE={};
+for(const n in SPAWN){let c=SPAWN[n];SHAPE[n]=[];for(let r=0;r<4;r++){SHAPE[n].push(c);c=c.map(([x,y])=>[y,-x]);}}
+const FROT=[2,1,0,3]; // fumen内の番号(0=reverse,2=spawn) <-> 向き
+// fumenの座標ずれ(実座標 = 保存座標 + 補正)
+const ADJ={"O3":[1,-1],"O2":[1,0],"O0":[0,-1],"I2":[1,0],"I3":[0,-1],"S0":[0,-1],"S1":[-1,0],"Z0":[0,-1],"Z3":[1,0]};
+const adj=(n,r)=>ADJ[n+r]||[0,0];
+const cells=(n,r,x,y)=>SHAPE[n][r].map(([a,b])=>[x+a,y+b]);
+const idx=(x,y)=>(22-y)*10+x; // y=-1 はせり上がり行
+const key=c=>c.map(([x,y])=>idx(x,y)).sort((a,b)=>a-b).join();
+
+function clearLines(f){
+  const keep=[];
+  for(let r=0;r<23;r++){const row=f.slice(r*10,r*10+10);if(!row.every(v=>v))keep.push(row);}
+  while(keep.length<23)keep.unshift(Array(10).fill(0));
+  return keep.flat().concat(f.slice(230));
+}
+function lock(f,fl,piece){
+  let n=f.slice();
+  if(fl&16)return n;
+  if(piece)for(const[x,y]of piece.c)n[idx(x,y)]=piece.t;
+  n=clearLines(n);
+  if(fl&1)n=n.slice(10).concat(Array(10).fill(0));
+  if(fl&2)for(let r=0;r<23;r++)n.splice(r*10,10,...n.slice(r*10,r*10+10).reverse());
+  return n;
+}
+
+function dec(code){
+  const d=[...code.replace(/\?/g,"")].map(ch=>{const k=B.indexOf(ch);if(k<0)throw new Error("使えない文字: "+ch);return k;});
+  let p=0;
+  const rd=n=>{let v=0;for(let i=0;i<n;i++){if(p>=d.length)throw new Error("コードが途中で切れています");v+=d[p++]*64**i;}return v;};
+  const pages=[];let pv=Array(240).fill(0),rep=0;
+  while(p<d.length){
+    const f=pv.slice();
+    if(rep>0)rep--;
+    else{
+      let k=0,same=false;
+      while(k<240){
+        const v=rd(2),df=Math.floor(v/240)-8,len=v%240+1;
+        if(df===0&&len===240)same=true;
+        if(k+len>240)throw new Error("盤面データが壊れています");
+        for(let j=0;j<len;j++,k++){f[k]=pv[k]+df;if(f[k]<0||f[k]>8)throw new Error("盤面データが壊れています");}
+      }
+      if(same)rep=rd(1);
+    }
+    const v=rd(3),t=v%8,r=FROT[Math.floor(v/8)%4],loc=Math.floor(v/32)%240,fl=Math.floor(v/7680);
+    if(fl&8){const len=rd(2);for(let i=0;i<Math.ceil(len/4);i++)rd(5);}
+    let piece=null;
+    if(t){
+      const n=N[t],[ax,ay]=adj(n,r);
+      const c=cells(n,r,loc%10+ax,22-Math.floor(loc/10)+ay);
+      if(c.some(([x,y])=>x<0||x>9||y<0||y>22))throw new Error("ミノが盤面外です");
+      piece={t,c};
+    }
+    const shown=f.slice(); // 操作中のミノも盤面に含める
+    if(piece)for(const[x,y]of piece.c)shown[idx(x,y)]=t;
+    pages.push(shown);(pages.raw=pages.raw||[]).push(f);
+    pv=lock(f,fl,piece);
+  }
+  return pages;
+}
+
+function enc(base,ops){
+  const out=[];
+  const wr=(v,n)=>{for(let i=0;i<n;i++){out.push(B[v%64]);v=Math.floor(v/64);}};
+  const states=[];let f=base.slice();
+  for(const op of ops){states.push(f);f=lock(f,0,op);}
+  let pv=Array(240).fill(0),skip=0;
+  const unchanged=i=>states[i].every((v,k)=>v===(i?states[i][k]:0));
+  ops.forEach((op,p)=>{
+    const cur=states[p];
+    if(skip>0)skip--;
+    else{
+      for(let k=0;k<240;){
+        const df=cur[k]-pv[k];let len=1;
+        while(k+len<240&&cur[k+len]-pv[k+len]===df)len++;
+        wr((df+8)*240+len-1,2);k+=len;
+      }
+      if(cur.every((v,i)=>v===pv[i])){
+        // 2ページ目以降の盤面は直前の設置結果そのものなので省略できる
+        if(p>0||unchanged(0)){skip=p>0?Math.min(63,ops.length-1-p):0;wr(skip,1);}
+      }
+    }
+    const n=N[op.t],[ax,ay]=adj(n,op.r);
+    wr(op.t+FROT[op.r]*8+idx(op.x-ax,op.y-ay)*32+(p===0?4:0)*7680,3);
+    pv=lock(cur,0,op);
+  });
+  let s=out.join(""),head=s.slice(0,42),rest=s.slice(42);
+  if(rest)head+="?"+rest.match(/.{1,47}/g).join("?");
+  return "v115@"+head;
+}
+
+// SRSで出現位置から target の形に置けるか(180度回転なし)
+const K={"01":[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],"10":[[0,0],[1,0],[1,-1],[0,2],[1,2]],"12":[[0,0],[1,0],[1,-1],[0,2],[1,2]],"21":[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],"23":[[0,0],[1,0],[1,1],[0,-2],[1,-2]],"32":[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],"30":[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],"03":[[0,0],[1,0],[1,1],[0,-2],[1,-2]]};
+const KI={"01":[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],"10":[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],"12":[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],"21":[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],"23":[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],"32":[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],"30":[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],"03":[[0,0],[-1,0],[2,0],[-1,2],[2,-1]]};
+const IB=[[0,0],[1,0],[1,-1],[0,-1]];
+function reach(f,n,target){
+  const free=(r,x,y)=>cells(n,r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!f[idx(a,b)]);
+  const want=key(target),seen=new Set(),q=[];
+  const push=(r,x,y)=>{const k=r+","+x+","+y;if(!seen.has(k)&&free(r,x,y)){seen.add(k);q.push([r,x,y]);}};
+  push(0,4,20);
+  while(q.length){
+    const[r,x,y]=q.pop();
+    if(!free(r,x,y-1)&&key(cells(n,r,x,y))===want)return true;
+    push(r,x-1,y);push(r,x+1,y);push(r,x,y-1);
+    if(n==="O")continue;
+    for(const to of[(r+1)%4,(r+3)%4]){
+      for(const[kx,ky]of(n==="I"?KI:K)[""+r+to]){
+        const nx=x+kx+(n==="I"?IB[to][0]-IB[r][0]:0),ny=y+ky+(n==="I"?IB[to][1]-IB[r][1]:0);
+        if(free(to,nx,ny)){push(to,nx,ny);break;}
+      }
+    }
+  }
+  return false;
+}
+
+// 同じ色が複数個つながっていても4マスずつに分ける
+function tilings(page){
+  const left=new Map();
+  for(let y=0;y<23;y++)for(let x=0;x<10;x++){const t=page[idx(x,y)];if(t>=1&&t<=7)left.set(idx(x,y),t);}
+  // 完成段(消える段)をまたぐミノは、間の段を飛ばした形になる
+  const full=[];
+  for(let y=0;y<23;y++)full.push(page.slice(idx(0,y),idx(0,y)+10).every(v=>v));
+  function placements(n,x,y){
+    const out=new Map();
+    for(let r=0;r<4;r++){
+      const sh=SHAPE[n][r],ys=[...new Set(sh.map(q=>q[1]))].sort((a,b)=>a-b);
+      for(let bottom=0;bottom<23;bottom++){
+        (function map(k,rows){
+          if(k===ys.length){
+            for(const[a,b]of sh){
+              if(rows[ys.indexOf(b)]!==y)continue;
+              const c=sh.map(([u,v])=>[x-a+u,rows[ys.indexOf(v)]]);
+              out.set(key(c),c);
+            }
+            return;
+          }
+          for(let next=rows[k-1]+1;next<23;next++){
+            map(k+1,rows.concat(next));
+            if(!full[next])break;
+          }
+        })(1,[bottom]);
+      }
+    }
+    return out.values();
+  }
+  const res=[],cur=[];let steps=0;
+  (function go(){
+    if(res.length>=64||++steps>20000)return;
+    if(!left.size){res.push(cur.slice());return;}
+    const[i,t]=left.entries().next().value,x=i%10,y=22-Math.floor(i/10);
+    for(const c of placements(N[t],x,y)){
+      if(!c.every(([u,v])=>u>=0&&u<10&&v>=0&&v<23&&left.get(idx(u,v))===t))continue;
+      c.forEach(([u,v])=>left.delete(idx(u,v)));
+      cur.push({t,c});go();cur.pop();
+      c.forEach(([u,v])=>left.set(idx(u,v),t));
+    }
+  })();
+  return res;
+}
+
+// 実際に組める順番を探す(ライン消去後の座標ずれも考慮)
+function order(base,pieces){
+  const list=pieces.slice().sort((a,b)=>a.c.reduce((s,q)=>s+q[1],0)-b.c.reduce((s,q)=>s+q[1],0));
+  const failed=new Set(),used=list.map(()=>false),ops=[];let nodes=0;
+  function go(f,rows){
+    if(ops.length===list.length)return true;
+    const id=used.map(Number).join("");
+    if(failed.has(id)||++nodes>5000)return false;
+    for(let i=0;i<list.length;i++){
+      if(used[i])continue;
+      const p=list[i],n=N[p.t],c=p.c.map(([x,y])=>[x,rows.indexOf(y)]);
+      if(c.some(([x,y])=>y<0||f[idx(x,y)])||!reach(f,n,c))continue;
+      let op=null;const k=key(c);
+      for(let r=0;r<4&&!op;r++)for(const[a,b]of SHAPE[n][r]){
+        const x=c[0][0]-a,y=c[0][1]-b;
+        if(key(cells(n,r,x,y))===k){op={t:p.t,r,x,y,c};break;}
+      }
+      if(!op)continue;
+      const full=[];
+      const g=f.slice();c.forEach(([x,y])=>g[idx(x,y)]=p.t);
+      for(let y=0;y<23;y++)if(g.slice(idx(0,y),idx(0,y)+10).every(v=>v))full.push(y);
+      used[i]=true;ops.push(op);
+      if(go(clearLines(g),rows.filter((_,y)=>!full.includes(y))))return true;
+      used[i]=false;ops.pop();
+    }
+    failed.add(id);return false;
+  }
+  return go(base,Array.from({length:23},(_,y)=>y))?ops:null;
+}
+
+function convert(text){
+  const codes=text.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);
+  if(!codes)throw new Error("v115@ で始まるコードが見つかりません");
+  const out=[],notes=[];let total=0;
+  for(const code of codes){
+    for(const page of dec(code.slice(5))){
+      const no=++total,base=page.map(v=>v===8?8:0);
+      if(!page.some(v=>v>0&&v<8)){notes.push(no+"ページ目: 色付きミノがないのでスキップ");continue;}
+      const found=[];
+      const all=tilings(page);
+      for(const t of all){const o=order(base,t);if(o){found.push(o);if(found.length>1)break;}}
+      if(!all.length)notes.push(no+"ページ目: 色を4マスのミノに分けられません(失敗)");
+      else if(!found.length)notes.push(no+"ページ目: SRSで組める順番が見つかりません(失敗)");
+      else{
+        out.push(enc(base,found[0]));
+        if(found.length>1)notes.push(no+"ページ目: ミノの分け方が複数あるため1通りだけ出力");
+      }
+    }
+  }
+  return{out,notes,total};
+}
+
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id),s=$("s"),o=$("o");
+  $("b1").addEventListener("click",()=>{
+    o.value="";
+    try{
+      const r=convert($("i").value);
+      o.value=r.out.join("\n");
+      s.textContent=[`完了: ${r.out.length}件 / 元${r.total}ページ`,...r.notes].join("\n");
+    }catch(e){s.textContent="エラー: "+e.message;}
+  });
+  $("b2").addEventListener("click",async()=>{
+    if(!o.value){s.textContent="コピーする結果がありません";return;}
+    o.focus();o.select();o.setSelectionRange(0,o.value.length);
+    let ok=false;
+    try{ok=document.execCommand("copy");}catch(e){}
+    if(!ok&&navigator.clipboard){try{await navigator.clipboard.writeText(o.value);ok=true;}catch(e){}}
+    s.textContent=ok?"コピー完了":"自動コピーできません。選択部分を長押しでコピーしてください";
+  });
+}
+</script>
+<script>
+const $$=id=>document.getElementById(id),P="IOTSZJL",M=[0,1,6,3,7,5,2,4,8];
+const COL=["#1c2030","#31c7ef","#f79a22","#f7d308","#ef2b41","#ad4dc0","#4a6cf0","#42c642","#8a8f9c"];
+const nil=()=>Array(240).fill(0),ti=c=>N.indexOf(c);
+let board=nil(),brush=8,undo=[],redo=[],row=0,last=null;
+function draw(cv,f,ghost){const g=cv.getContext("2d");for(let y=0;y<22;y++)for(let x=0;x<10;x++){const i=idx(x,y),X=x*30,Y=(21-y)*30;g.fillStyle=y>19&&!f[i]?"#0c0e16":COL[f[i]];g.fillRect(X+1,Y+1,28,28);if(ghost&&ghost.has(i)&&!f[i]){g.strokeStyle="#fff";g.strokeRect(X+4,Y+4,22,22);}}}
+const ed=()=>draw($$("cv"),board);
+const save=()=>{undo.push(board.slice());if(undo.length>100)undo.shift();redo=[];};
+const set=f=>{save();board=f;ed();};
+function paint(e){const r=$$("cv").getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*10),y=21-Math.floor((e.clientY-r.top)/r.height*22);if(x<0||x>9||y<0||y>21)return;row=y;board[idx(x,y)]=brush;ed();}
+$$("cv").onpointerdown=e=>{save();$$("cv").setPointerCapture(e.pointerId);last=1;paint(e);};
+$$("cv").onpointermove=e=>{if(last)paint(e);};
+$$("cv").onpointerup=$$("cv").onpointercancel=()=>last=null;
+["空","I","L","O","Z","T","J","S","X"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.style.background=COL[i];b.onclick=()=>{brush=i;[...$$("pal").children].forEach(c=>c.classList.toggle("on",c===b));};$$("pal").append(b);if(i===8)b.click();});
+const rows=f=>Array.from({length:22},(_,y)=>f.slice(idx(0,y),idx(0,y)+10));
+const from=rs=>{const f=nil();for(let y=0;y<22;y++)(rs[y]||[]).forEach((v,x)=>f[idx(x,y)]=v);return f;};
+const act={fill:()=>{const r=rows(board);r[row]=Array(10).fill(8);set(from(r));},del:()=>{const r=rows(board);r.splice(row,1);set(from(r));},up:()=>set(from([[],...rows(board)])),down:()=>set(from(rows(board).slice(1))),mir:()=>set(from(rows(board).map(r=>r.reverse().map(v=>M[v])))),clr:()=>set(nil()),
+undo:()=>{if(undo.length){redo.push(board);board=undo.pop();ed();}},redo:()=>{if(redo.length){undo.push(board);board=redo.pop();ed();}},
+imp:()=>guard("es",()=>{set(pagesOf($$("io").value)[0].slice());}),exp:()=>{$$("io").value=encBoard(board);}};
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act[b.dataset.a]());
+function guard(s,fn){try{$$(s).textContent="";fn();}catch(e){$$(s).textContent="エラー: "+e.message;}}
+function pagesOf(t){const c=t.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(!c)throw new Error("v115@ コードがありません");return c.flatMap(s=>dec(s.slice(5)));}
+function encBoard(f){let s="";const wr=(v,n)=>{for(let i=0;i<n;i++){s+=B[v%64];v=Math.floor(v/64);}};for(let k=0;k<240;){let l=1;while(k+l<240&&f[k+l]===f[k])l++;wr((f[k]+8)*240+l-1,2);k+=l;}if(f.every(v=>!v))wr(0,1);wr(16+4*7680,3);return"v115@"+s;}
+function copy(el,st){if(!el.value){st.textContent="コピーする結果がありません";return;}el.focus();el.select();el.setSelectionRange(0,el.value.length);let ok=false;try{ok=document.execCommand("copy");}catch(e){}const done=k=>st.textContent=k?"コピー完了":"選択部分を長押しでコピーしてください";if(!ok&&navigator.clipboard)navigator.clipboard.writeText(el.value).then(()=>done(true),()=>done(false));else done(ok);}
+// ツモ
+for(const id of["must","ex"])for(const c of P)$$(id).insertAdjacentHTML("beforeend",`<label><input type="checkbox" value="${c}">${c}</label>`);
+const chk=id=>[...$$(id).querySelectorAll(":checked")].map(e=>e.value);
+function perms(a,n){if(!n)return[""];return a.flatMap((c,i)=>perms(a.filter((_,j)=>j!==i),n-1).map(s=>c+s));}
+function queues(){const t=$$("qs").value.trim().toUpperCase().replace(/\s/g,"");let out=[""];
+if(t){for(const k of t.split(",")){const m=k.match(/^(\*|\[\^?[IOTSZJL]+\]|[IOTSZJL]+)(P[1-7]|!)?$/);if(!m)throw new Error("ツモ指定を読めません: "+k);let a=m[1],part;
+if(a==="*")a=[...P];else if(a[0]==="["){const l=a.slice(1,-1);a=l[0]==="^"?[...P].filter(c=>!l.includes(c)):[...l];}else if(!m[2])part=[a];else a=[...a];
+if(!part){const n=m[2]==="!"?a.length:m[2]?+m[2][1]:1;if(n>a.length)throw new Error("引く個数が多すぎます");part=perms(a,n);}
+if(out.length*part.length>40320)throw new Error("ツモ数が多すぎます");out=out.flatMap(p=>part.map(s=>p+s));}}
+else{const mu=chk("must"),ex=chk("ex");out=perms([...P].filter(c=>!ex.includes(c)),+$$("pn").value).filter(s=>mu.every(c=>s.includes(c)));}
+if(!out.length)throw new Error("条件に合うツモがありません");return[...new Set(out)];}
+// 置けるかの共通判定
+const toOp=(t,c)=>{const n=N[t],k=key(c);for(let r=0;r<4;r++)for(const[a,b]of SHAPE[n][r]){const x=c[0][0]-a,y=c[0][1]-b;if(key(cells(n,r,x,y))===k)return{t,r,x,y,c};}};
+function tryPut(f,rs,t,orig,voids){const c=orig.map(([x,y])=>[x,rs.indexOf(y)]);if(c.some(([x,y])=>y<0||f[idx(x,y)]))return null;const h=f.slice();for(const i of voids){const y=rs.indexOf(22-Math.floor(i/10));if(y>=0)h[idx(i%10,y)]=8;}
+if(c.some(([x,y])=>h[idx(x,y)])||!c.some(([x,y])=>!y||f[idx(x,y-1)])||!reach(h,N[t],c))return null;
+const g=f.slice();c.forEach(([x,y])=>g[idx(x,y)]=t);const left=rs.filter((_,y)=>!g.slice(idx(0,y),idx(0,y)+10).every(v=>v));return{g:clearLines(g),rs:left,op:toOp(t,c)};}
+const ROWS=()=>Array.from({length:23},(_,y)=>y);
+function coverer(base,pcs,voids,hold){const st=new Map([[0,{f:base,rs:ROWS()}]]),mv=new Map(),all=(1<<pcs.length)-1;
+const put=(m,k)=>{const id=m*16+k;if(!mv.has(id)){const s=st.get(m),r=tryPut(s.f,s.rs,pcs[k].t,pcs[k].c,voids);if(r&&!st.has(m|1<<k))st.set(m|1<<k,{f:r.g,rs:r.rs});mv.set(id,r);}return mv.get(id);};
+return q=>{const bad=new Set(),path=[];const go=(m,i,h)=>{if(m===all)return true;const id=m+","+i+","+h;if(bad.has(id))return false;
+const opts=[];if(i<q.length){opts.push([q[i],i+1,h]);if(hold){if(h)opts.push([h,i+1,q[i]]);else if(i+1<q.length)opts.push([q[i+1],i+2,q[i]]);}}else if(h)opts.push([h,i,""]);
+for(const[p,ni,nh]of opts)for(let k=0;k<pcs.length;k++){if(m>>k&1||N[pcs[k].t]!==p)continue;const r=put(m,k);if(!r)continue;path.push({op:r.op,hold:nh,next:q.slice(ni,ni+5)});if(go(m|1<<k,ni,nh))return true;path.pop();}
+bad.add(id);return false;};return go(0,0,"")?path:null;};}
+// Minimum
+const bits=v=>v.toString(2).split("1").length-1;
+function minimum(S,cap){const all=S.reduce((a,b)=>a|b,0n);let best=[],got=0n;
+while(got!==all){let k=0,g=0;S.forEach((s,i)=>{const n=bits(s&~got);if(n>g){g=n;k=i;}});best.push(k);got|=S[k];}
+const uni=a=>a.reduce((u,i)=>u|S[i],0n);for(let i=best.length-1;i>=0;i--){const t=best.filter((_,j)=>j!==i);if(uni(t)===all)best=t;}
+let nodes=0;(function bb(sel,got){if(got===all){if(sel.length<best.length)best=sel;return;}if(sel.length+1>=best.length||++nodes>LIM[2])return;const rest=all&~got,bit=rest&-rest;S.forEach((s,i)=>{if(s&bit)bb([...sel,i],got|s);});})([],0n);
+if(cap&&best.length>cap){best=[];got=0n;while(best.length<cap){let k=0,g=-1;S.forEach((s,i)=>{const n=bits(s&~got);if(n>g){g=n;k=i;}});best.push(k);got|=S[k];}}
+return{best,exact:nodes<=LIM[2],got:uni(best),all};}
+let results=[],LIM=[200,10,20000];
+function report(cands,Q,cap,title){const hold=$$("hold").checked;
+const data=cands.map(d=>{const run=coverer(d.base,d.pcs,d.voids,hold);let s="",path=null,q0="";Q.forEach(q=>{const p=run(q);s+=p?"1":"0";if(p&&!path){path=p;q0=q;}});return{...d,set:BigInt("0b0"+s),path,q0};}).filter(d=>d.set);
+if(!data.length)return title+"成功 0 / "+Q.length;
+const m=minimum(data.map(d=>d.set),cap),pct=v=>(bits(v)/Q.length*100).toFixed(2)+"%";
+let t=`${title}全体 ${pct(m.all)} (${bits(m.all)}/${Q.length}) / 選出${m.best.length}件 ${pct(m.got)}${m.exact?"":" ※探索上限のため近似"}\n`;
+for(const i of m.best){const d=data[i],code=enc(d.base,d.path.map(p=>p.op));t+=`# ${d.name} 単体 ${pct(d.set)}\n${code}\n`;
+const b=document.createElement("button");b.textContent=`▶ ${title}${d.name} ${pct(d.set)}（例 ${d.q0}）`;const r={code,path:d.path};b.onclick=()=>load(r);$$("res").append(b);results.push(r);}
+return t;}
+function later(s,fn){$$(s).textContent="計算中…";setTimeout(()=>guard(s,fn),30);}
+$$("rate").onclick=()=>later("as",()=>{results=[];$$("res").textContent="";const Q=queues(),c=[],codes=$$("i").value.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(!codes)throw new Error("上の入力欄に setup を貼ってください");let no=0,skip=[];
+for(const code of codes)for(const page of dec(code.slice(5))){no++;const base=page.map(v=>v===8?8:0),p=tilings(page).find(t=>t.length&&t.length<=12&&order(base,t));if(p)c.push({name:no+"ページ",base,pcs:p,voids:[]});else skip.push(no);}
+$$("out").value=report(c,Q,0,"");$$("as").textContent=skip.length?"変換できないページ: "+skip:"完了";});
+// Auto-Build
+const roles=[["Fill",1],["Free",3],["Void",4]];
+for(const[n,d]of roles)$$("roles").insertAdjacentHTML("beforeend",`<label><input type="checkbox" id="on${n}" checked>${n} <select id="c${n}">${[1,2,3,4,5,6,7].map(i=>`<option value="${i}"${i===d?" selected":""}>${N[i]}</option>`).join("")}</select></label>`);
+function solve(src,Q){const pick=n=>new Set($$("on"+n).checked?src.map((v,i)=>v===+$$("c"+n).value?i:-1).filter(i=>i>=0):[]);
+const fill=pick("Fill"),free=pick("Free"),voids=pick("Void"),base=src.map(v=>v===8?8:0),H=+$$("ht").value;
+let area=new Set([...fill,...free]);if(!area.size)for(let y=0;y<H;y++)for(let x=0;x<10;x++)if(!base[idx(x,y)]&&!voids.has(idx(x,y)))area.add(idx(x,y));
+const have=Q.map(q=>{const c={};for(const p of q)c[p]=(c[p]||0)+1;return c;}),max={};for(const c of have)for(const p in c)max[p]=Math.max(max[p]||0,c[p]);
+const K0=Math.min(Q[0].length,Math.floor(area.size/4),12),sols=new Map(),seen=new Set(),used={},pcs=[];let nodes=0;
+const places=[],top=Math.max(-1,...[...area].map(i=>22-Math.floor(i/10))),xs=new Set([...area].map(i=>i%10));for(let y=0;y<=top;y++)for(const x of xs)for(const p in max)for(let r=0;r<4;r++){const sh=SHAPE[p][r];const[a,b]=sh[0];places.push({p,x:x-a,y:y-b,sh});}
+let lim=23,cut=false;const go=(f,rs,need)=>{if(sols.size>=200||++nodes>30000){cut=true;return;}
+if(pcs.length&&(fill.size?!need:pcs.length===K0)){const id=pcs.map(p=>p.t+":"+key(p.c)).sort().join("|");if(!sols.has(id))sols.set(id,pcs.slice());return;}
+if(pcs.length>=K0||need>4*(K0-pcs.length))return;
+const tried=new Set();for(const m of places){if((used[m.p]||0)>=max[m.p])continue;const orig=m.sh.map(([u,v])=>[m.x+u,rs[m.y+v]]);if(orig.some(([x,y])=>x<0||x>9||y===undefined||y>=lim||!area.has(idx(x,y))))continue;const k=m.p+key(orig);if(tried.has(k))continue;tried.add(k);
+const r=tryPut(f,rs,ti(m.p),orig,voids);if(!r)continue;const id=[...pcs.map(p=>p.t+":"+key(p.c)),ti(m.p)+":"+key(orig)].sort().join("|");if(seen.has(id))continue;seen.add(id);
+used[m.p]=(used[m.p]||0)+1;pcs.push({t:ti(m.p),c:orig});go(r.g,r.rs,need-orig.filter(([x,y])=>fill.has(idx(x,y))).length);pcs.pop();used[m.p]--;}};const free0=!fill.size&&!free.size;for(let h=free0?2:23;h<=(free0?H:23);h++){lim=h;nodes=0;seen.clear();go(base,ROWS(),fill.size);}
+return{list:[...sols.values()].map((p,i)=>({name:"解"+(i+1),base,pcs:p,voids:[...voids]})),cut};}
+$$("Out").onclick=()=>later("as",()=>{results=[];$$("res").textContent="";const src=$$("src").value.trim()?pagesOf($$("src").value)[0]:board,Q=queues(),cap=Math.max(1,+$$("cap").value||1);let text="",cut=false;
+const jobs=[["",src,Q]];if($$("mirror").checked)jobs.push(["ミラー ",from(rows(src).map(r=>r.reverse())),Q.map(q=>[...q].map(c=>N[M[ti(c)]]).join(""))]);
+for(const[t,s,q]of jobs){const r=solve(s,q);cut=cut||r.cut;text+=report(r.list,q,cap,t)+"\n";}
+$$("out").value=text;$$("as").textContent=cut?"完了（探索上限で打ち切り。率は下限値です）":"完了";});
+$$("cp").onclick=()=>copy($$("out"),$$("as"));
+// リプレイ
+let frames=[],at=0,timer=null,man=null;
+function info(h,n){$$("hn").textContent=`HOLD: ${h||"－"}　NEXT: ${n||"－"}`;}
+function show(i){man=null;if(!frames.length)return;at=Math.max(0,Math.min(frames.length-1,i));const f=frames[at];draw($$("rv"),f.b);info(f.hold,f.next);$$("sl").max=frames.length-1;$$("sl").value=at;$$("pos").textContent=`${at+1} / ${frames.length}手目`;}
+function stop(){clearInterval(timer);timer=null;$$("play").textContent="▶";}
+function load(r){stop();const pg=pagesOf(r.code);let prev=nil();frames=pg.map((b,i)=>{const s=r.path&&r.path[i];const o={b,hold:s?s.hold:"",next:s?s.next:pg.slice(i+1,i+8).map((n,j)=>{const before=lock(pg[i+j],0,null),k=n.findIndex((v,x)=>v&&v<8&&v!==before[x]);return k<0?"":N[n[k]];}).join("")};return o;});tab("tr");show(0);}
+$$("ld").onclick=()=>guard("rs",()=>load({code:$$("rc").value}));
+$$("first").onclick=()=>{stop();show(0);};$$("prev").onclick=()=>{stop();show(at-1);};$$("nxt").onclick=()=>{stop();show(at+1);};$$("lastb").onclick=()=>{stop();show(frames.length-1);};$$("sl").oninput=e=>{stop();show(+e.target.value);};
+$$("play").onclick=()=>{if(timer)return stop();if(!frames.length)return;if(man||at===frames.length-1)show(0);$$("play").textContent="❚❚";timer=setInterval(()=>at<frames.length-1?show(at+1):stop(),700/+$$("spd").value);};
+$$("spd").onchange=()=>{if(timer){stop();$$("play").onclick();}};
+// 手動操作
+const free=(r,x,y)=>cells(N[man.t],r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!man.f[idx(a,b)]);
+function bag(){while(man.q.length<7){const a=[...P];while(a.length)man.q.push(a.splice(Math.random()*a.length|0,1)[0]);}}
+function spawn(p){if(!p){bag();p=man.q.shift();bag();}Object.assign(man,{t:ti(p),r:0,x:4,y:19});if(!free(0,4,19)){$$("rs").textContent="これ以上出現できません";man.over=true;}}
+function view(){const f=man.f.slice();let gy=man.y;const gh=new Set();if(!man.over){while(free(man.r,man.x,gy-1))gy--;cells(N[man.t],man.r,man.x,gy).forEach(([a,b])=>gh.add(idx(a,b)));cells(N[man.t],man.r,man.x,man.y).forEach(([a,b])=>f[idx(a,b)]=man.t);}draw($$("rv"),f,gh);info(man.h,man.q.slice(0,5).join(""));$$("pos").textContent="手動操作中";}
+function start(f){stop();$$("rs").textContent="";man={f:f.slice(),q:[...$$("mq").value.toUpperCase().replace(/[^IOTSZJL]/g,"")],h:"",held:false};spawn();tab("tr");view();}
+$$("mb").onclick=()=>start(board);$$("mr").onclick=()=>{if(man)return view();if(frames.length)start(lock(frames[at].b,0,null));};
+function ctl(a){if(!man||man.over)return;const{r,x,y}=man,n=N[man.t];
+if(a==="l"&&free(r,x-1,y))man.x--;if(a==="r"&&free(r,x+1,y))man.x++;if(a==="d"&&free(r,x,y-1))man.y--;
+if(["cw","ccw","180"].includes(a)&&n!=="O"){const to=(r+(a==="cw"?1:a==="ccw"?3:2))%4,ks=a==="180"?[[0,0],[0,1],[1,0],[-1,0],[0,-1]]:(n==="I"?KI:K)[""+r+to];for(const[kx,ky]of ks){const nx=x+kx+(n==="I"?IB[to][0]-IB[r][0]:0),ny=y+ky+(n==="I"?IB[to][1]-IB[r][1]:0);if(free(to,nx,ny)){Object.assign(man,{r:to,x:nx,y:ny});break;}}}
+if(a==="h"&&$$("hold").checked&&!man.held){const h=man.h;man.h=n;man.held=true;spawn(h);}
+if(a==="hd"){while(free(man.r,man.x,man.y-1))man.y--;man.f=lock(man.f,0,{t:man.t,c:cells(n,man.r,man.x,man.y)});man.held=false;spawn();}view();}
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ctl(b.dataset.c));
+function tab(id){document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===id));if(window.scrollTo)window.scrollTo(0,0);document.querySelectorAll(".tab").forEach(e=>e.hidden=e.id!==id);$$("qp").hidden=id!=="tc";if(id!=="tr")stop();}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+ed();draw($$("rv"),nil());tab("te");
+</script>
+<script>
+const E=(t,h,c)=>{const e=document.createElement(t);if(h)e.innerHTML=h;if(c)e.className=c;return e;},Btn=(h,f,c)=>{const b=E("button",h,c);b.type="button";b.onclick=f;return b;},box=(c,...k)=>{const d=E("div","",c);d.append(...k);return d;};
+document.head.append(E("style",`.edit{display:flex;gap:6px;align-items:flex-start;justify-content:center}.edit canvas{flex:1;min-width:0;width:0;margin:0}.side{display:grid;gap:4px;width:52px}.side.two{grid-template-columns:1fr 1fr;width:92px}.side button,#pal button,.mini button{margin:0;padding:0;min-height:44px;min-width:0;font-size:13px}#pal{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:92px}
+body.play{margin:0;height:100dvh;overflow:hidden;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 6px env(safe-area-inset-bottom,0px);position:fixed;inset:0;display:flex;flex-direction:column;touch-action:none}#tr:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;position:relative}#tr .bar{min-height:20px;padding:0;margin:2px 0;font-size:11px;background:#333}.over{position:absolute;left:0;right:0;z-index:50;background:#1b1b1bf5;padding:6px;max-height:60%;overflow:auto;touch-action:pan-y}.over textarea{height:64px}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;gap:8px}.stage>#rv{width:auto;min-width:0;max-width:calc(100% - 100px);height:100%;margin:0;object-fit:contain}.mini{display:flex;flex-direction:column;gap:2px;width:40px;font-size:10px;text-align:center}.mini canvas{width:36px;min-width:0;height:18px;margin:0;background:#111;border:1px solid #444;padding:1px}.mini canvas.first{border-color:#ffd60a;background:#333}
+.ctl{display:flex;gap:3px}.ctl button{flex:1;padding:0;margin:2px 0;min-height:40px;min-width:0;font-size:13px}body.play nav button{margin:2px 0;padding:6px;min-height:40px}body.play #pos{font-size:12px;text-align:center}body.play #sl{margin:2px 0}button:disabled{opacity:.3}#modal{position:fixed;inset:0;background:#000a;z-index:99;display:flex;align-items:center;justify-content:center}#modal>div{background:#222;padding:14px;border-radius:10px;max-width:88%;line-height:1.8}`));
+// 盤面
+const te=$$("te"),cv=$$("cv"),pal=$$("pal"),ab=n=>document.querySelector(`[data-a=${n}]`);
+const L=box("side"),R=box("side two");ab("up").textContent="▲";ab("down").textContent="▼";
+act.left=()=>set(from(rows(board).map(r=>[...r.slice(1),0])));act.right=()=>set(from(rows(board).map(r=>[0,...r.slice(0,9)])));
+L.append(...["undo","redo","fill","del","mir","clr","up","down"].map(ab),Btn("◀",()=>act.left()),Btn("▶",()=>act.right()));
+const main=box("edit",L,cv,pal);te.prepend(main);
+[["A",9],["矩形",10]].forEach(([t,v])=>{const b=Btn(t,()=>{brush=v;sel=null;ed2();[...pal.children].forEach(c=>c.classList.toggle("on",c===b));});b.style.background="#fff";pal.append(b);});
+[...pal.children].slice(0,9).forEach(b=>{const f=b.onclick;b.onclick=()=>{sel=null;f();ed();};});
+const io=$$("io"),ioRow=box("ctl",ab("imp"),ab("exp"),Btn("全選択コピー",()=>copy(io,$$("es"))),Btn("クリア",()=>io.value=""));io.after(ioRow);io.style.height="64px";
+let sel=null,drag=null,path=[];
+const cellAt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(9,Math.floor((e.clientX-r.left)/r.width*10))),Math.max(0,Math.min(21,21-Math.floor((e.clientY-r.top)/r.height*22)))];};
+function ed2(){ed();const g=cv.getContext("2d");g.fillStyle="#fff8";for(const i of path)g.fillRect(i%10*30+4,(21-22+Math.floor(i/10))*30+4,22,22);if(sel){g.strokeStyle="#fff";g.lineWidth=4;g.strokeRect(sel[0]*30,(21-sel[3])*30,(sel[2]-sel[0]+1)*30,(sel[3]-sel[1]+1)*30);g.lineWidth=1;}}
+const d0=cv.onpointerdown,m0=cv.onpointermove,u0=cv.onpointerup;
+cv.onpointerdown=e=>{if(brush<9)return d0(e);cv.setPointerCapture(e.pointerId);const[x,y]=cellAt(e);row=y;
+if(brush===9){path=[idx(x,y)];drag={};}else if(sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3])drag={x,y,s:sel.slice(),b:board.slice(),moved:false};else{drag={x,y};sel=[x,y,x,y];}ed2();};
+cv.onpointermove=e=>{if(brush<9)return m0(e);if(!drag)return;const[x,y]=cellAt(e);
+if(brush===9){const i=idx(x,y);if(!path.includes(i)&&path.length<4)path.push(i);}
+else if(drag.s){const[a,b,c,d]=drag.s,dx=Math.max(-a,Math.min(9-c,x-drag.x)),dy=Math.max(-b,Math.min(21-d,y-drag.y));if((dx||dy)&&!drag.moved){save();drag.moved=true;}const n=drag.b.slice();for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)n[idx(i,j)]=0;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)n[idx(i+dx,j+dy)]=drag.b[idx(i,j)];board=n;sel=[a+dx,b+dy,c+dx,d+dy];}
+else sel=[Math.min(x,drag.x),Math.min(y,drag.y),Math.max(x,drag.x),Math.max(y,drag.y)];ed2();};
+cv.onpointerup=cv.onpointercancel=e=>{if(brush<9)return u0(e);if(brush===9&&drag){const pts=path.map(i=>[i%10,22-Math.floor(i/10)]),norm=c=>{const x=Math.min(...c.map(p=>p[0])),y=Math.min(...c.map(p=>p[1]));return c.map(p=>(p[0]-x)+":"+(p[1]-y)).sort().join();};
+let t=0;if(path.length===4)for(const n in SHAPE)if(SHAPE[n].some(s=>norm(s)===norm(pts)))t=ti(n);if(t||path.length<4){save();path.forEach(i=>board[i]=t);}path=[];}drag=null;ed2();};
+// 解析
+const qs=$$("qs"),close=()=>$$("modal").remove();
+qs.after(Btn("？ 記法",()=>{const m=E("div");m.id="modal";m.innerHTML="<div><b>ツモ指定の書き方</b><br>*p7：7種から順不同で7個<br>[IOLJ]p4：指定4種から4個<br>[^T]p6：T以外から6個<br>[SZ]!：指定ミノを全部使う<br>TILJSZO：この順で固定<br>*p7,*p3：カンマで複数巡<br>*：1個<br><small>空欄なら引く個数・必須・除外を使用</small></div>";m.onclick=e=>{if(e.target===m)close();};document.body.append(m);}));
+const ht=$$("ht");ht.prepend(new Option("1","1"));$$("cVoid").value="5";
+const cp=$$("cp");cp.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></svg> コピー';
+const ck=(id,t)=>`<label><input type="checkbox" id="${id}">${t}</label>`;
+$$("roles").after(E("div",ck("auto","最大件数を自動")+ck("lid","下穴の蓋を許容（リカバリー不可も許可）")));
+$$("rate").parentNode.before(E("div",ck("calc","TSS / TSD / TST率を計算して表示")+"<div id=reqs>"+[1,2,3].map(i=>ck("req"+i,["TSS","TSD","TST"][i-1]+"必須")).join("")+"</div>"));
+[1,2,3].forEach(i=>$$("req"+i).onchange=e=>{if(e.target.checked)[1,2,3].forEach(j=>{if(j!==i)$$("req"+j).checked=false;});});
+const put0=tryPut;
+function spun(f,h,op){let n=0;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const x=op.x+a,y=op.y+b;if(x<0||x>9||y<0||f[idx(x,y)])n++;}if(n<3)return false;
+const free=(r,x,y)=>cells("T",r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!h[idx(a,b)]),want=key(op.c),seen=new Set(),q=[];const push=(r,x,y)=>{const k=r+","+x+","+y;if(!seen.has(k)&&free(r,x,y)){seen.add(k);q.push([r,x,y]);}};push(0,4,20);
+while(q.length){const[r,x,y]=q.pop();push(r,x-1,y);push(r,x+1,y);push(r,x,y-1);for(const to of[(r+1)%4,(r+3)%4])for(const[a,b]of K[""+r+to]){if(free(to,x+a,y+b)){if(!free(to,x+a,y+b-1)&&key(cells("T",to,x+a,y+b))===want)return true;push(to,x+a,y+b);break;}}}return false;}
+tryPut=(f,rs,t,o,v)=>{const r=put0(f,rs,t,o,v);if(r&&t===5){const lines=rs.length-r.rs.length;if(lines){const h=f.slice();for(const i of v){const y=rs.indexOf(22-Math.floor(i/10));if(y>=0)h[idx(i%10,y)]=8;}r.spin=spun(f,h,r.op)?lines:0;}}return r;};
+coverer=(base,pcs,voids,hold,req=0)=>{const st=new Map([[0,{f:base,rs:ROWS()}]]),mv=new Map(),all=(1<<pcs.length)-1;
+const put=(m,k)=>{const id=m*16+k;if(!mv.has(id)){const s=st.get(m),r=tryPut(s.f,s.rs,pcs[k].t,pcs[k].c,voids);if(r&&!st.has(m|1<<k))st.set(m|1<<k,{f:r.g,rs:r.rs});mv.set(id,r);}return mv.get(id);};
+return q=>{const bad=new Set(),out=[];const go=(m,i,h,ok)=>{if(m===all)return ok;const id=m+","+i+","+h+ok;if(bad.has(id))return false;const o=[];if(i<q.length){o.push([q[i],i+1,h]);if(hold){if(h)o.push([h,i+1,q[i]]);else if(i+1<q.length)o.push([q[i+1],i+2,q[i]]);}}else if(h)o.push([h,i,""]);
+for(const[p,ni,nh]of o)for(let k=0;k<pcs.length;k++){if(m>>k&1||N[pcs[k].t]!==p)continue;const r=put(m,k);if(!r)continue;out.push({op:r.op,hold:nh,next:q.slice(ni,ni+7)});if(go(m|1<<k,ni,nh,ok||r.spin===req))return true;out.pop();}bad.add(id);return false;};return go(0,0,"",!req)?out:null;};};
+report=(cands,Q,cap,title)=>{const hold=$$("hold").checked,req=[1,2,3].find(i=>$$("req"+i).checked)||0;
+const maps={},outs=k=>{if(maps[k])return maps[k];const m=new Map();Q.forEach((q,qi)=>{const seen=new Set(),go=(o,i,h)=>{if(o.length===k){let a=m.get(o);if(!a)m.set(o,a=[]);if(a[a.length-1]!==qi)a.push(qi);return;}const id=o+","+i+h;if(seen.has(id))return;seen.add(id);if(i<q.length){go(o+q[i],i+1,h);if(hold){if(h)go(o+h,i+1,q[i]);else if(i+1<q.length)go(o+q[i+1],i+2,q[i]);}}else if(h)go(o+h,i,"");};go("",0,"");});return maps[k]=m;};
+const scan=(d,s)=>{const hit=new Uint8Array(Q.length),m=outs(d.pcs.length),all=(1<<d.pcs.length)-1,st=new Map([[0,{f:d.base,rs:ROWS()}]]),mv=new Map(),seen=new Set();
+const go=(mask,o,ok)=>{if(mask===all){if(ok)for(const i of m.get(o)||[])hit[i]=1;return;}const id=mask+o+ok;if(seen.has(id))return;seen.add(id);d.pcs.forEach((p,k)=>{if(mask>>k&1)return;const c=mask*16+k;if(!mv.has(c)){const t=st.get(mask),r=tryPut(t.f,t.rs,p.t,p.c,d.voids);mv.set(c,r);if(r)st.set(mask|1<<k,{f:r.g,rs:r.rs});}const r=mv.get(c);if(r)go(mask|1<<k,o+N[p.t],ok||r.spin===s);});};go(0,"",!s);
+const first=hit.indexOf(1);return{set:BigInt("0b0"+hit.join("")),q0:first<0?"":Q[first]};};
+const data=cands.map(d=>({...d,...scan(d,req)})).filter(d=>d.set);if(!data.length)return title+"成功 0 / "+Q.length;
+const m=minimum(data.map(d=>d.set),cap),pct=v=>(bits(v)/Q.length*100).toFixed(2)+"%";
+const spins=list=>$$("calc").checked?[1,2,3].map(s=>["TSS","TSD","TST"][s-1]+" "+pct(list.reduce((u,d)=>u|scan(d,s).set,0n))).join(" / ")+"\n":"";
+let t=`${title}全体 ${pct(m.all)} (${bits(m.all)}/${Q.length}) / 選出${m.best.length}件 ${pct(m.got)}${m.exact?"":" ※近似"}\n`+spins(data);
+for(const i of m.best){const d=data[i];d.path=coverer(d.base,d.pcs,d.voids,hold,req)(d.q0);const code=enc(d.base,d.path.map(p=>p.op)),r={code,path:d.path,q:d.q0.slice(0,7)};t+=`# ${d.name}（${d.pcs.length}ミノ） ${pct(d.set)}\n${spins([d])}${code}\n`;results.push(r);$$("res").append(Btn(`▶ ${title}${d.name} ${pct(d.set)}`,()=>load(r)));}return t;};
+function newHole(base,g,rs,only){const cov=(f,x,y)=>{if(f[idx(x,y)])return false;for(let v=y+1;v<23;v++)if(f[idx(x,v)])return true;return false;};return rs.some((o,y)=>{for(let x=0;x<10;x++)if(cov(g,x,y)&&!cov(base,x,o)&&(!only||only.has(idx(x,o))))return true;return false;});}
+solve=(src,Q)=>{const pick=n=>new Set($$("on"+n).checked?src.map((v,i)=>v===+$$("c"+n).value?i:-1).filter(i=>i>=0):[]);
+const fill=pick("Fill"),free=pick("Free"),voids=pick("Void"),base=src.map(v=>v===8?8:0),H=+ht.value,allow=$$("lid").checked,manual=fill.size||free.size;
+let area=new Set([...fill,...free]);if(!manual)for(let y=0;y<H;y++)for(let x=0;x<10;x++)area.add(idx(x,y));for(const i of area)if(base[i]||voids.has(i))area.delete(i);
+const max={};for(const q of Q){const c={};for(const p of q){c[p]=(c[p]||0)+1;max[p]=Math.max(max[p]||0,c[p]);}}
+const places=[],top=Math.max(-1,...[...area].map(i=>22-Math.floor(i/10)));for(let y=0;y<=top;y++)for(let x=0;x<10;x++)for(const p in max)for(let r=0;r<4;r++){const sh=SHAPE[p][r];places.push({p,x:x-sh[0][0],y:y-sh[0][1],sh});}
+let cut=false;const sols=new Map(),n=Q[0].length;
+const fitN=Math.floor(area.size/4),low=$$("hold").checked&&n>1?n-1:n;for(const K0 of fitN<low?(fitN?[fitN]:[]):low<n?[n,n-1]:[n]){if(K0>12||4*K0>area.size)continue;const used={},pcs=[],seen=new Set();let nodes=0,lim=23;
+const T=()=>performance.now(),stop=T()+LIM[1]*1000;let end=stop;
+const order_=[...area].map(i=>[i%10,22-Math.floor(i/10)]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]),at={};for(const[x,y]of order_){const l=at[idx(x,y)]=[];for(const p in max)for(const sh of new Map(SHAPE[p].map(s=>[JSON.stringify([...s].sort()),s])).values()){const f0=[...sh].sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0],c=sh.map(([u,v])=>[x+u-f0[0],y+v-f0[1]]);if(c.every(([a,b])=>a>=0&&a<10&&b>=0&&area.has(idx(a,b))))l.push({p,c});}}
+const buildable=()=>{const bad=new Set(),go_=(m,f,rs)=>{if(m===(1<<K0)-1)return allow||!newHole(base,f,rs,manual?area:null);if(bad.has(m))return false;for(let k=0;k<K0;k++){if(m>>k&1)continue;const r=tryPut(f,rs,pcs[k].t,pcs[k].c,voids);if(r&&go_(m|1<<k,r.g,r.rs))return true;}bad.add(m);return false;};return go_(0,base,ROWS());};
+const taken=new Set(),tileEnd=T()+LIM[1]*600,tile=(j,slack,need)=>{if(sols.size>=LIM[0]||T()>tileEnd){cut=true;return;}if(pcs.length===K0){if(!need&&buildable())sols.set(pcs.map(p=>p.t+":"+key(p.c)).sort().join("|"),pcs.slice());return;}while(j<order_.length&&taken.has(idx(...order_[j])))j++;if(j===order_.length)return;const i=idx(...order_[j]);
+for(const{p,c}of at[i]){if((used[p]||0)>=max[p]||c.some(([a,b])=>taken.has(idx(a,b))))continue;c.forEach(q=>taken.add(idx(...q)));used[p]=(used[p]||0)+1;pcs.push({t:ti(p),c});tile(j+1,slack,need-c.filter(q=>fill.has(idx(...q))).length);pcs.pop();used[p]--;c.forEach(q=>taken.delete(idx(...q)));}
+if(slack>0&&!fill.has(i))tile(j+1,slack-1,need);};if(area.size-4*K0<=4)tile(0,area.size-4*K0,fill.size);
+const go=(f,rs,need)=>{if(sols.size>=LIM[0]||T()>end){cut=true;return;}if(pcs.length===K0){if(!need&&(allow||!newHole(base,f,rs,manual?area:null)))sols.set(pcs.map(p=>p.t+":"+key(p.c)).sort().join("|"),pcs.slice());return;}if(need>4*(K0-pcs.length))return;
+for(const m of places){if((used[m.p]||0)>=max[m.p])continue;const o=m.sh.map(([u,v])=>[m.x+u,rs[m.y+v]]);if(o.some(([x,y])=>x<0||x>9||y===undefined||y>=lim||!area.has(idx(x,y))))continue;const id=[...pcs.map(p=>p.t+":"+key(p.c)),ti(m.p)+":"+key(o)].sort().join("|");if(seen.has(id))continue;const r=tryPut(f,rs,ti(m.p),o,voids);if(!r)continue;seen.add(id);
+used[m.p]=(used[m.p]||0)+1;pcs.push({t:ti(m.p),c:o});go(r.g,r.rs,need-o.filter(([x,y])=>fill.has(idx(x,y))).length);pcs.pop();used[m.p]--;}};
+for(let h=manual?23:Math.min(H,Math.ceil(.4*K0));h<=(manual?23:H);h++){lim=h;end=T()+Math.max(0,stop-T())/((manual?23:H)-h+1);seen.clear();go(base,ROWS(),fill.size);}if(sols.size)break;}
+return{list:[...sols.values()].map((p,i)=>({name:"解"+(i+1),base,pcs:p,voids:[...voids]})),cut};};
+const out0=$$("Out").onclick;$$("Out").onclick=()=>{const c=$$("cap"),v=c.value;if($$("auto").checked){c.type="text";c.value="Infinity";}out0();setTimeout(()=>{c.type="number";c.value=v;},60);};
+// 再生
+const tr=$$("tr"),rv=$$("rv"),kids=[...tr.children],[rc,ldRow,hn,,pos,sl,ctlRow,mq,mRow,mv1,mv2,rs]=kids;
+const holdBox=box("mini",E("div","HOLD"),E("canvas")),nextBox=box("mini",E("div","NEXT"),...Array.from({length:7},(_,i)=>E("canvas","",i?"":"first")));
+const topP=box("over",rc,ldRow),botP=box("over",mq,mRow,mv1,mv2);topP.hidden=botP.hidden=true;topP.style.top="26px";botP.style.bottom="26px";
+const spd=$$("spd");spd.innerHTML=[.25,.5,1,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
+let pi=-1;const pp=Btn("|&lt;&lt;",()=>load(results[pi-1])),pn=Btn("&gt;&gt;|",()=>load(results[pi+1]));ctlRow.className="ctl";ctlRow.prepend(pp);ctlRow.insertBefore(pn,spd);
+tr.append(Btn("▼ 入力欄を開閉",()=>topP.hidden=!topP.hidden,"bar"),box("stage",holdBox,rv,nextBox),pos,rs,sl,ctlRow,Btn("▲ 操作パネルを開閉",()=>botP.hidden=!botP.hidden,"bar"),topP,botP);hn.remove();
+function mini(c,p){c.width=36;c.height=18;const g=c.getContext("2d");if(!p)return;const s=SHAPE[p][0],_=0;g.fillStyle=COL[ti(p)];for(const[x,y]of s)g.fillRect((p==="I"?9:p==="O"?9:13)+x*9,9-y*9,8,8);}
+info=(h,n)=>{if(man)n=man.q.slice(0,7).join("");mini(holdBox.children[1],h);for(let i=0;i<7;i++)mini(nextBox.children[i+1],(n||"")[i]);};
+const nav=()=>{pp.disabled=pi<=0;pn.disabled=pi<0||pi>=results.length-1;};
+const load0=load;load=r=>{pi=results.indexOf(r);load0(r);nav();};
+const tab0=tab;tab=id=>{tab0(id);document.body.classList.toggle("play",id==="tr");topP.hidden=botP.hidden=true;nav();};
+ed2();
+$$("lid").parentNode.after(E("div",'探索の強さ <select id="lv"><option value="200,10,20000">標準（解200・約10秒）</option><option value="1000,60,100000">強（解1000・約1分）</option><option value="3000,300,300000">限界突破（解3000・約5分）</option></select>'));
+$$("lv").onchange=e=>LIM=e.target.value.split(",").map(Number);
+$$("pn").value="7";
+document.head.append(E("style",`#te:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}#te #io{height:40px;flex:none;margin:0}#te .ctl button{margin:0}#te small{font-size:10px}
+.edit canvas,.stage>#rv{width:calc(var(--c)*10)!important;height:calc(var(--c)*22)!important;flex:none!important;min-width:0!important;max-width:none!important;margin:0!important}
+.edit>.side:not(.two){height:calc(var(--c)*22);grid-auto-rows:1fr;gap:2px}.edit>.side:not(.two) button{min-height:0;line-height:1.1}
+.stage .mini{width:46px;height:calc(var(--c)*22);align-items:center}.stage .mini canvas{width:calc(var(--c)*4/7)!important;height:calc(var(--c)*2/7)!important;padding:1px}
+#spd{margin-top:auto;width:46px;font-size:16px;padding:0;min-height:40px}`));
+holdBox.append(spd);
+const fit=()=>document.documentElement.style.setProperty("--c",Math.max(8,Math.min((innerWidth-172)/10,(innerHeight-224)/22))+"px");
+addEventListener("resize",fit);fit();
+const tab1=tab;tab=id=>{tab1(id);document.body.classList.toggle("play",id!=="tc");};
+tab("te");
+// パレット名・順番
+{const k=[...pal.children],[e,x,a,r]=[k[0],k[8],k[9],k[10]];e.textContent="E";x.textContent="G";r.textContent="R";a.style.color="#000";e.style.color="#fff";pal.append(a,...k.slice(1,8),x,e,r);}
+// 枠の残像を消し、盤面外タップで選択解除
+const draw0=draw;draw=(c,f,g)=>{const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,300,660);draw0(c,f,g);};
+document.addEventListener("pointerdown",e=>{if(sel&&e.target!==cv){sel=null;drag=null;ed2();}});
+$$("auto").checked=true;
+// 引く個数8〜10(次の巡を含む。多すぎるので5040通りを抽出)
+for(const n of[8,9,10])$$("pn").add(new Option(n,n));
+let SMP=false;const qu0=queues;queues=()=>{const n=+$$("pn").value;SMP=false;if(n<=7||$$("qs").value.trim())return qu0();
+const bag=[...P].filter(c=>!chk("ex").includes(c)),mu=chk("must"),out=new Set();let z=12345;const rnd=m=>(z=(z*48271)%2147483647)%m;
+for(let t=0;bag.length&&t<60000&&out.size<5040;t++){let s="";while(s.length<n){const a=[...bag];while(a.length&&s.length<n)s+=a.splice(rnd(a.length),1)[0];}if(mu.every(c=>s.includes(c)))out.add(s);}
+if(!out.size)throw new Error("条件に合うツモがありません");SMP=true;return[...out];};
+const rep0=report;report=(c,Q,cap,t)=>(SMP?"※全ツモから"+Q.length+"通りを抽出した推定値\n":"")+rep0(c,Q,cap,t);
+// Fill/Freeのマスがある時は高さを使わないのでグレーにする
+ht.parentNode.firstChild.textContent="高さ";
+function syncHt(){let f=board;try{if($$("src").value.trim())f=pagesOf($$("src").value)[0];}catch(e){}ht.disabled=["Fill","Free"].some(n=>$$("on"+n).checked&&f.includes(+$$("c"+n).value));ht.style.opacity=ht.disabled?.3:1;}
+$$("roles").addEventListener("change",syncHt);$$("src").addEventListener("input",syncHt);
+const tab2=tab;tab=id=>{tab2(id);syncHt();};
+document.head.append(E("style",`#spd{text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+.stage{gap:4px}.stage>#rv{width:calc(var(--r)*10)!important;height:calc(var(--r)*22)!important}.stage .mini{width:calc(var(--r)*3.5);height:calc(var(--r)*22)}.stage .mini canvas{width:calc(var(--r)*3.5)!important;height:calc(var(--r)*1.75)!important;padding:0}`));
+const fit2=()=>{const r=Math.max(8,Math.min((innerWidth-22)/17.2,(innerHeight-194)/22)),c=Math.max(8,Math.min((innerWidth-172)/10,(innerHeight-224)/22,r*.93)),s=document.documentElement.style;s.setProperty("--r",r+"px");s.setProperty("--c",c+"px");};
+addEventListener("resize",fit2);fit2();tab("te");
+</script>
+<script>
+{const IC='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></svg>';
+const CP="リンク<br>"+IC+"コピー",CL="リンク<br>全消し",q=s=>document.querySelector(s);
+const help=(title,html)=>{const m=E("div",`<div><b>${title}</b><br>${html}<br><small>枠の外をタップで閉じる</small></div>`);m.id="modal";const o=document.body.style.overflow;document.body.style.overflow="hidden";m.onclick=e=>{if(e.target===m){m.remove();document.body.style.overflow=o;}};m.addEventListener("touchmove",e=>{const p=m.firstChild;if(!p.contains(e.target)||p.scrollHeight<=p.clientHeight)e.preventDefault();},{passive:false});document.body.append(m);};
+const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
+// 盤面
+ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
+const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
+main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定<br>R：範囲選択。枠内をドラッグで移動、盤面外で解除<br>Undo/Redo：戻す・やり直し<br>行を埋める／行削除：選択した行が対象<br>ミラー：左右反転　盤面クリア：盤面のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のリンクを欄に入力<br>盤面左の四角：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の欄に v115@… のテト譜リンクを貼って「読込」<br>「書出し」で今の盤面を v115@… にします<br>「リンクコピー」でコピー、「リンク全消し」で欄を空に","q br"));
+pal.children[9].click();
+// 解析
+$$("pn").parentNode.firstChild.textContent="ツモ個数 ";
+const mb=[...document.querySelectorAll("button")].find(b=>b.textContent==="？ 記法"),open=mb.onclick;mb.textContent="？";mb.className="q sq";mb.onclick=()=>{open();$$("modal").remove();help("ツモ指定の書き方","*p7：7種から7個<br>[IOLJ]p4：指定4種から4個<br>[^T]p6：T以外から6個<br>[SZ]!：指定ミノを全部<br>TILJSZO：この順で固定<br>*p7,*p3：カンマで複数巡<br>*：1個<br>直接入力欄が空なら個数・必須・除外を使います");};
+$$("hold").parentNode.after(mb);
+const b1=$$("b1"),r1=box("row");b1.before(r1);r1.append(b1,Btn("リンク全消し",()=>{$$("i").value="";$$("o").value="";}));
+$$("b2").innerHTML=IC+" 全コピー";$$("Out").textContent="出力";
+$$("Out").parentNode.append(Btn(CL,()=>{$$("out").value="";$$("res").textContent="";results=[];}));
+const cap=$$("cap"),auto=$$("auto"),cl=cap.parentNode,al=auto.parentNode,hl=ht.parentNode,ml=$$("mirror").parentNode;cl.firstChild.textContent="選出数の上限";al.lastChild.textContent="選出数の上限を自動選定";
+const h1=box("line",hl,ml,Btn("リンク全消し",()=>{$$("src").value="";syncHt();},"pill"));
+const h2=box("line",cl,qb("選出数の上限","出力する手順の数の上限です。上限内で、できるだけ多くのツモを成功させる組み合わせを選びます。そのため、率が最高値より低くなることがあります。"));
+const h3=box("line",al,qb("自動選定","ONの間は上限を設けず、見つかった解の中で最高の率を保てる少ない件数を自動で選びます。探索が打ち切られた場合や※近似の表示がある場合は、最小とは限りません。"));
+$$("src").after(h1,h2,h3);
+const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};auto.onchange=grey;grey();
+[1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
+// 再生
+spd.innerHTML=[.25,.5,.75,1,1.5,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力された v115@… のテト譜リンクを貼って「読込」<br>0手目は置く前の盤面です<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：速度<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（外部サイト用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面」か「この手」で開始<br>←→とソフトは長押しで連続移動<br>操作中はU▲ハード／D▼ソフト／L R移動、A右回転／B左回転／X ホールド／Y 180°<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：やり直し（開始時点へ）／リセット（盤面を空に）／一手戻し／取消<br>パネル開閉を1回押すと元のパネル、もう1回で閉じます<br>パネルを閉じて▶を押すと、操作した手順を再生します","q br"));
+const rcRow=ldRow;rcRow.className="ctl four";
+const note=()=>$$("rs");let code="";
+rcRow.append(Btn("書出し",()=>{rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
+const lc=E("label",'<input type="checkbox" id="lastclr"><span>最終手の<br>ライン消去</span>');{const w=box("line mid");pos.before(w);w.append(pos,lc);}
+show=i=>{man=null;if(!frames.length)return;at=Math.max(0,Math.min(frames.length-1,i));const f=frames[at];draw(rv,at&&at===frames.length-1&&$$("lastclr").checked?lock(f.b,0,null):f.b);info(f.hold,f.next);sl.max=frames.length-1;sl.value=at;pos.textContent=`${at} / ${frames.length-1}手目`;};
+$$("lastclr").onchange=()=>{if(!man)show(at);};
+load=r=>{stop();const c=r.code.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(!c)throw new Error("v115@ コードがありません");const all=c.map(s=>dec(s.slice(5))),pg=all.flat();code=c.join("\n");
+const used=pg.map((n,i)=>{const b=i?lock(pg[i-1],0,null):all[0].raw[0],k=n.findIndex((v,x)=>v&&v<8&&v!==b[x]);return k<0?"":N[n[k]];});
+frames=[{b:all[0].raw[0],hold:"",next:r.q||used.slice(0,7).join("")},...pg.map((b,i)=>{const s=r.path&&r.path[i];return{b,hold:s?s.hold:"",next:s?s.next:used.slice(i+1,i+8).join("")};})];pi=results.indexOf(r);tab("tr");show(0);nav();};
+// 手動:履歴・DAS
+let hist=[],future=[],turn=null,start0=null;
+const snap=()=>({...man,f:man.f.slice(),q:man.q.slice()});
+const restore=s=>{man={...s,f:s.f.slice(),q:s.q.slice()};turn=s;view();};
+const begin=fn=>()=>{const old=man;fn();if(man&&man!==old){hist=[];future=[];setTimeout(()=>init=turn);man.log=[{b:man.f.slice(),hold:man.h,next:N[man.t]+man.q.slice(0,6).join(""),w:0,k:0},{...disp(),w:1,k:0}];turn=snap();start0=man.f.slice();botP.hidden=false;tr.classList.add("opsOn");}};
+let init=null;const fresh_=()=>{hist=[];future=[];start0=man.f.slice();man.log=[{b:man.f.slice(),hold:man.h,next:N[man.t]+man.q.slice(0,6).join(""),w:0,k:0},{...disp(),w:1,k:0}];turn=snap();view();};
+window.G={undo:()=>undoM(),redo:()=>redoM(),restart:()=>{if(!man||!init)return;restore(init);hist=[];future=[];start0=man.f.slice();},reset:()=>{if(!man)return;Object.assign(man,{f:nil(),over:false,r:0,x:4,y:19});$$("rs").textContent="";fresh_();}};
+const mbtn=$$("mb"),mrb=$$("mr");mbtn.onclick=begin(mbtn.onclick);mrb.onclick=begin(()=>{if(!frames.length)return;const f=frames[at],field=lock(f.b,0,null),list=[...(f.next||"")];let hold=f.hold||"",cur=list.shift();if(!cur&&hold){cur=hold;hold="";}stop();$$("rs").textContent="";man={f:field,q:list,h:hold,held:false};spawn(cur);view();});mbtn.textContent="盤面から";mrb.textContent="この手から";
+const ctl0=ctl;ctl=a=>{if(!man)return;if(man.over)return;if(a!=="hd"){const k=sig();ctl0(a);if(sig()!==k)rec(a);return;}const n=N[man.t],f=man.f;let y=man.y;while(free(man.r,man.x,y-1))y--;const c=cells(n,man.r,man.x,y),op={t:man.t,r:man.r,x:man.x,y,c};const g=f.slice();c.forEach(([X,Y])=>g[idx(X,Y)]=man.t);ctl0(a);recDrop(g);hist.push({s:turn,op,hold:man.h,next:man.q.slice(0,7).join("")});future=[];turn=snap();};
+const undoM=()=>{if(!man||!hist.length)return;const h=hist.pop();future.push({h,after:turn});restore(h.s);},redoM=()=>{if(!man||!future.length)return;const{h,after}=future.pop();hist.push(h);restore(after);};
+const play=$$("play"),play0=play.onclick;play.onclick=()=>{if(man&&hist.length){const h=hist.slice();load({code:enc(start0,h.map(e=>e.op)),path:h,q:h[0].s.q&&N[h[0].s.t]+h[0].s.q.slice(0,6).join("")});}play0();};
+let t1,t2;const halt=()=>{clearTimeout(t1);clearInterval(t2);};
+document.querySelectorAll("[data-c]").forEach(b=>{const a=b.dataset.c;if(!["l","r","d"].includes(a))return;b.onclick=null;b.onpointerdown=e=>{e.preventDefault();halt();try{b.setPointerCapture(e.pointerId);}catch(x){}ctl(a);t1=setTimeout(()=>t2=setInterval(()=>ctl(a),33),117);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=halt;b.oncontextmenu=e=>e.preventDefault();});
+botP.className="ops";botP.style.bottom="";const sr=box("ctl",mq,mbtn,mrb);mRow.remove();botP.replaceChildren(sr,mv1,mv2,box("ctl",Btn("一手戻す",undoM),Btn("戻しを取消",redoM)));mv1.className=mv2.className="ctl";
+const bar=[...tr.children].filter(e=>e.classList.contains("bar"))[1];bar.after(botP);bar.onclick=()=>{botP.hidden=!botP.hidden;tr.classList.toggle("opsOn",!botP.hidden);};
+const tab3=tab;tab=id=>{halt();tab3(id);tr.classList.remove("opsOn");};}
+document.head.append(E("style",`.edit{position:relative}button.q{width:34px;height:34px;min-height:34px!important;flex:none!important;padding:0;margin:0;border-radius:50%;font-size:16px;min-width:34px}button.q.sq{border-radius:10px}.q.br{position:absolute;right:8px;bottom:2px}.stage .mini{position:relative}.stage .mini .q.br{right:6px;bottom:0}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}button.pill{width:auto;margin:0 0 0 auto;padding:8px 12px;border-radius:20px;font-size:13px}.line.mid{justify-content:center}.line.mid label{margin:0;font-size:11px;line-height:1.2;min-height:30px}.line.mid #pos{margin-right:12px}
+.ctl button{line-height:1.2}.four button{flex:1 1 0;height:46px;margin:0;font-size:12px}#modal>div{max-height:80vh;overflow:auto;overscroll-behavior:contain;font-size:13px}#modal{touch-action:pan-y}
+.ops[hidden]{display:none}#tr .ops{position:static;max-height:none;overflow:visible;flex:none}.ops{display:flex;flex-direction:column;gap:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.ops .ctl button{margin:0;min-height:38px;height:38px;touch-action:none}.ops #mq{width:0;flex:1;min-height:36px}
+#tr.opsOn>#sl,#tr.opsOn>.ctl,#tr.opsOn>.line,#tr.opsOn>#rs{display:none}#tr.opsOn .stage>#rv{height:100%!important;width:auto!important;aspect-ratio:10/22}#tr.opsOn .stage{overflow:hidden}`));
+const fit3=()=>{const r=Math.max(8,Math.min((innerWidth-172)/10,(innerWidth-22)/17.2,(innerHeight-224)/22))+"px",s=document.documentElement.style;s.setProperty("--r",r);s.setProperty("--c",r);};addEventListener("resize",fit3);fit3();tab("te");
+</script>
+<script>
+{const help=(t,h)=>{const m=E("div",`<div><b>${t}</b><br>${h}<br><small>枠の外をタップで閉じる</small></div>`);m.id="modal";const o=document.body.style.overflow;document.body.style.overflow="hidden";m.onclick=e=>{if(e.target===m){m.remove();document.body.style.overflow=o;}};m.addEventListener("touchmove",e=>{const p=m.firstChild;if(!p.contains(e.target)||p.scrollHeight<=p.clientHeight)e.preventDefault();},{passive:false});document.body.append(m);};
+const paste=async(el,msg)=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;el.value=t;el.dispatchEvent(new Event("input"));msg("貼り付けました");}catch(e){el.focus();msg("自動で貼り付けできません。入力欄を長押しして「ペースト」してください");}};
+const say=id=>t=>$$(id).textContent=t,PB=(el,id,c)=>Btn("貼り付け",()=>paste(el,say(id)),c);
+const head=t=>[...document.querySelectorAll("h3")].find(h=>h.textContent.includes(t));
+const addQ=(h,t,body)=>{h.className="hq";h.append(Btn("？",()=>help(t,body),"q"));};
+$$("io").placeholder="ここにテト譜のリンクv115@…を貼り付け";$$("src").placeholder="ここに地形のテト譜リンクv115@…を貼り付け（空欄ならエディタ盤面）";$$("rc").placeholder="ここに手順のテト譜リンクv115@…を貼り付け";$$("i").placeholder="ここに調べたい積み方(setup)のテト譜リンクv115@…を貼り付け(URL・複数行OK)";
+const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功率チェック";
+addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のv115@…を上の欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換する</b>：1パターン1行のcover用コードに変換<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンの率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、下の「上の変換結果のsetup率とMinimum」で、このツール内で率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※率は一番上の入力欄のsetupから計算するので、変換前でも押せます");
+const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
+const old=document.querySelector("#qp button.q");old.remove();
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
+addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことも通ることも禁止の色<br><b>下穴の蓋を許容</b>：OFFは、最後に新しい穴がふさがる手順を除外。屋根を残すTスピン形はONに。Fill・Freeで形を指定した時、指定外のマスは蓋と数えません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：左右反転した結果も別枠で表示<br><b>出力</b>：探索開始　<b>コピー</b>：結果をコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
+const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
+const out=$$("Out").parentNode;out.classList.add("eq");
+const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
+let tm;new MutationObserver(()=>{clearTimeout(tm);if($$("rs").textContent)tm=setTimeout(()=>$$("rs").textContent="",3500);}).observe($$("rs"),{childList:true});}
+document.head.append(E("style",`.hq{display:flex;align-items:center;gap:17px}.hq .q{flex:none}
+.row.eq{flex-wrap:nowrap;gap:6px}.row.eq>button{flex:1 1 0!important;width:0!important;min-width:0;height:50px;margin:4px 0;padding:2px;font-size:14px;line-height:1.25}
+.line button.pill{width:66px;flex:none;height:42px;margin:4px 0;padding:0;font-size:12px;line-height:1.2;white-space:nowrap}.line button.pill+button.pill{margin-left:0}.line label{white-space:nowrap}
+.four{gap:3px}.four button{padding:0!important;font-size:11px!important}
+#tr>#rs,#tr.opsOn>#rs{display:block;position:absolute;left:8px;right:8px;top:45%;z-index:60;text-align:center;pointer-events:none}#rs:not(:empty){background:#000e;padding:8px;border-radius:8px;color:#ffd60a}
+.line.mid{position:relative;min-height:34px}.line.mid #pos{margin:0}.line.mid label{position:absolute;right:2px}
+.stage .mini canvas{box-sizing:content-box;padding:calc(var(--r)*.15) 0!important}.stage .mini canvas~canvas{margin-top:calc(var(--r)*.5625 - 2px)!important}.stage .mini div{line-height:12px}
+#tr.opsOn #spd,#tr.opsOn .mini .q{visibility:hidden}`));
+</script>
+<script>
+{let pick=-1;
+const cvw=box("cvw"),hl=box("hl"),col=box("rowsel"),L=main.firstChild;cv.before(cvw);cvw.append(cv,hl);
+const mark=()=>{[...col.children].forEach((b,i)=>b.classList.toggle("on",21-i===pick));hl.hidden=pick<0;hl.style.top=(21-pick)/22*100+"%";};
+for(let i=0;i<22;i++){const b=Btn("",()=>{pick=pick===21-i?-1:21-i;$$("es").textContent="";mark();});b.setAttribute("aria-label",(22-i)+"段目を選択");col.append(b);}
+cvw.before(col);mark();
+const need=fn=>()=>{if(pick<0){$$("es").textContent="先に盤面左の四角で行を選択してください";return;}row=pick;fn();};
+act.fill=need(act.fill);act.del=need(act.del);
+act.gray=()=>set(board.map(v=>v?8:0));ab("clr").after(Btn("グレー",()=>act.gray()));
+const help=main.querySelector("button.q");help.classList.remove("br");main.append(box("pcol",pal,help));
+ioRow.prepend(Btn("貼り付け",async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;io.value=t;$$("es").textContent="貼り付けました";}catch(e){io.focus();$$("es").textContent="自動で貼り付けできません。入力欄を長押しして「ペースト」してください";}}));ioRow.className="ctl four";
+const mini0=mini;mini=(c,p)=>{mini0(c,p);if(p==="I"){const g=c.getContext("2d");g.clearRect(0,0,36,18);g.fillStyle=COL[1];for(let i=0;i<4;i++)g.fillRect(i*9,5,8,8);}};}
+document.head.append(E("style",`.edit{gap:4px}.cvw{position:relative;flex:none;line-height:0}.hl{position:absolute;left:0;right:0;height:4.545%;border:2px solid #ffd60a;box-sizing:border-box;pointer-events:none}
+.rowsel{display:flex;flex-direction:column;width:20px;height:calc(var(--c)*22)}.rowsel button{flex:1;min-height:0;margin:0;padding:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:0}.rowsel button::before{content:"";width:11px;height:11px;border:1px solid #aaa;border-radius:2px}.rowsel button.on::before{background:#ffd60a;border-color:#ffd60a}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;height:calc(var(--c)*22)}.pcol #pal{flex:1;min-height:0;width:40px;grid-template-columns:1fr;grid-auto-rows:1fr;gap:2px}.pcol #pal button{min-height:0!important;min-width:0;width:100%;height:100%!important;margin:0!important;align-self:stretch}
+.edit>.side:not(.two) button{font-size:12px;width:100%;height:100%;white-space:nowrap;overflow:hidden}#te .four{display:flex}#te .four button{height:44px;line-height:1.2}`));
+document.head.append(E('style','.qt{border-collapse:collapse;margin:4px 0}.qt td{border:1px solid #555;padding:2px 6px}.qt td:first-child{font-family:monospace;color:#ffd60a;white-space:nowrap}'));
+</script>
+<script>
+// キーボードを出さないコピー
+copy=(el,st)=>{const v=el.value;if(!v){st.textContent="コピーする結果がありません";return;}const t=document.createElement("textarea");t.value=v;t.readOnly=true;t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.append(t);t.focus({preventScroll:true});t.setSelectionRange(0,v.length);let ok=false;try{ok=document.execCommand("copy");}catch(e){}t.blur();t.remove();const done=k=>st.textContent=k?"コピー完了":"コピーできませんでした。欄を長押ししてコピーしてください";if(!ok&&navigator.clipboard)navigator.clipboard.writeText(v).then(()=>done(true),()=>done(false));else done(ok);};
+$$("rate").textContent="上の変換結果のsetup率とMinimum";
+// 手動操作の記録（wは直前の状態からの待ちフレーム）
+let fresh=true,det=null,ai=null;
+var sig=()=>[man.t,man.r,man.x,man.y,man.h].join();
+var disp=()=>{const b=man.f.slice();if(!man.over)cells(N[man.t],man.r,man.x,man.y).forEach(([x,y])=>b[idx(x,y)]=man.t);return{b,hold:man.h,next:man.q.slice(0,7).join("")};};
+const handNo=()=>man.log[man.log.length-1].k;
+const push=(o,w,k=handNo())=>man.log=[...man.log,{...o,w,k}];
+var rec=a=>{let w=6;if(a==="d")w=3;else if(a==="h")w=6;else if((a==="l"||a==="r")&&!fresh){w=man.rep?1:7;man.rep=true;}if(fresh)man.rep=false;fresh=false;push(disp(),w);};
+var recDrop=g=>{const prev=man.log[man.log.length-1],k=prev.k+1,hold=man.h,next=prev.next;push({b:g,hold,next},6,k);
+const full=[];for(let y=0;y<23;y++)if(g.slice(idx(0,y),idx(0,y)+10).every(v=>v))full.push(y);
+if(full.length){const e=g.slice();for(const y of full)e.fill(0,idx(0,y),idx(0,y)+10);push({b:e,hold,next},1,k);push(disp(),16,k);}else push(disp(),1,k);fresh=false;};
+botP.addEventListener("pointerdown",()=>fresh=true,true);
+// チェックOFFは最後の設置で止める（次のミノは出さない）
+function lastIdx(){const n=det[det.length-1].k,i=det.findIndex(e=>e.k===n);return !$$("lastclr").checked&&n?i:det.length-1;}
+function anim(){const e=det[ai];draw(rv,e.b);info(e.hold,e.next);const n=det[det.length-1].k;sl.max=n;sl.value=at=e.k;pos.textContent=`${e.k} / ${n}手目`;if(ai>=lastIdx()){stop();ai=null;return;}timer=setTimeout(()=>{ai++;anim();},det[ai+1].w*1000/60/+spd.value);}
+const show1=show;show=i=>{ai=null;show1(i);};
+const load1=load;load=r=>{det=null;ai=null;load1(r);};
+const play1=$$("play").onclick;$$("play").onclick=()=>{if(timer)return stop();
+if(man&&man.log&&man.log.length>1){const log=man.log;play1();stop();man=null;det=log;ai=0;}
+if(!det)return play1();
+if(ai===null){const last=det[det.length-1].k;ai=at>0&&at<last?det.findIndex(e=>e.k===at+1)-1:0;if(ai<0)ai=0;}
+$$("play").textContent="❚❚";anim();};
+// 細かい操作をリンク末尾の #r= に保存する
+var withLog=base=>{const L=man&&man.log||det;if(!L||L.length<2)return base;if(!man&&!L[L.length-1].k)base=encBoard(L[0].b);let p=nil();return base+"#r="+btoa(JSON.stringify(L.map(e=>{const d=[];e.b.forEach((v,i)=>{if(v!==p[i])d.push(i*16+v);});p=e.b;return[e.w,e.k,e.hold,e.next,d];})));};
+const unpack=s=>{try{let p=nil();return JSON.parse(atob(s)).map(([w,k,hold,next,d])=>{const b=p.slice();for(const c of d)b[c>>4]=c&15;p=b;return{b,w,k,hold,next};});}catch(e){throw new Error("操作記録が壊れています。リンクを全部貼り付けてください");}};
+const load2=load;load=r=>{const m=r.code.match(/#r=([A-Za-z0-9+\/=]+)/),d=m?unpack(m[1]):null;load2(r);if(d){if(d[1]&&d[1].w!==1){const s=d[0];d.splice(0,1,{...s,b:s.b.map((v,i)=>22-Math.floor(i/10)>=19&&v<8?0:v)},{...s,w:1});}det=d;ai=null;const n=d[d.length-1].k;sl.max=n;pos.textContent=`0 / ${n}手目`;draw(rv,d[0].b);info(d[0].hold,d[0].next);$$("rs").textContent="操作記録を読み込みました。▶で再生できます";}};
+document.head.append(E("style",`#must,#ex{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;white-space:nowrap}#must label,#ex label{margin:0;gap:2px;min-height:44px;align-items:center}#must input,#ex input{margin:0}`));
+document.head.append(E("style",`#reqs{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;white-space:nowrap}#reqs label{margin:0;gap:4px;min-height:44px;align-items:center}#reqs input{margin:0}`));
+$$("lastclr").checked=true;
+// 必須と除外は同じミノを同時に選べない
+for(const[a,b]of[["must","ex"],["ex","must"]])$$(a).addEventListener("change",e=>{const o=$$(b).querySelector(`input[value="${e.target.value}"]`);if(e.target.checked)o.checked=false;o.disabled=e.target.checked;o.parentNode.style.opacity=e.target.checked?.3:1;});
+// 入力欄を開いている間は HOLD / NEXT の文字を隠す
+new MutationObserver(()=>$$("tr").classList.toggle("topOn",!topP.hidden)).observe(topP,{attributes:true,attributeFilter:["hidden"]});
+document.head.append(E("style",`#tr.topOn .mini>div{visibility:hidden}`));
+// 直接指定欄に入力がある間はツモ個数を使わないのでグレーにする
+{const pn_=$$("pn"),qs_=$$("qs"),grey=()=>{pn_.disabled=!!qs_.value.trim();pn_.style.opacity=pn_.disabled?.3:1;};qs_.addEventListener("input",grey);grey();}
+// 解析結果のコピーはリンクだけ
+$$("cp").onclick=()=>copy({value:($$("out").value.match(/[vmd]115@[A-Za-z0-9+\/?]+/g)||[]).join("\n")},$$("as"));
+// URL欄（書出し専用）とData欄（読込用）
+{const web=/^https?:$/.test(location.protocol);const row=rc.parentNode.querySelector(".four"),btns=[...row.children],find=t=>btns.find(b=>b.textContent.includes(t));
+const url=E("textarea");url.id="ru";url.readOnly=true;url.placeholder="URL：「書出し」で外部サイト用のリンクが出ます";rc.placeholder="Data：ここに手順のテト譜リンクv115@…を貼り付け";
+const cpb=find("コピー"),ic=cpb.innerHTML.match(/<svg.*<\/svg>/)[0];cpb.innerHTML="Data<br>"+ic+"コピー";
+const cpu=Btn("URL<br>"+ic+"コピー",()=>copy(url,$$("rs")));
+const r1=box("fld",url,cpu),r2=box("fld");rc.before(r1,r2);r2.append(rc,cpb);
+const ex=find("書出し"),exf=ex.onclick;ex.onclick=()=>{exf();url.value=(rc.value.split("#r=")[0].match(/[vmd]115@[A-Za-z0-9+\/?]+/g)||[]).map(c=>"https://fumen.zui.jp/?"+c).join("\n");if(web&&url.value)url.value=location.origin+location.pathname+"?"+rc.value.replace(/\n/g,",");};
+find("全消し").onclick=()=>{rc.value="";url.value="";};}
+document.head.append(E("style",`.fld{display:flex;gap:4px;margin-bottom:4px}.fld textarea{flex:1;width:0;height:52px!important;margin:0}.fld button{width:64px;flex:none;margin:0;padding:0;font-size:11px;line-height:1.3}`));
+// ネット上に置いた場合は、URLのテト譜をこのエディタで開く
+if(/^https?:$/.test(location.protocol)){let h=location.href;try{h=decodeURIComponent(h);}catch(e){}const i=h.search(/[vmd]115@/);if(i>=0){rc.value=h.slice(i).replace(/,/g,"\n");tab("tr");guard("rs",()=>load({code:rc.value}));}}
+</script>
+<script>
+{botP.lastElementChild.remove();
+const pad=box("pad"),TRI={U:"12,5 20,18 4,18",D:"4,6 20,6 12,19",L:"5,12 18,4 18,20",R:"19,12 6,4 6,20"};
+const key_=(label,act,pos,rep)=>{const b=E("button",TRI[label]?`<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="${TRI[label]}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`:label,"pk "+pos);b.type="button";b.setAttribute("aria-label",label);
+let a,c;const up=()=>{clearTimeout(a);clearInterval(c);b.classList.remove("on");};
+b.onpointerdown=e=>{e.preventDefault();up();b.classList.add("on");try{b.setPointerCapture(e.pointerId);}catch(x){}ctl(act);if(rep)a=setTimeout(()=>c=setInterval(()=>ctl(act),33),117);};
+b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();return b;};
+const left=box("clu",key_("U","hd","n"),key_("L","l","w",true),key_("R","r","e",true),key_("D","d","s",true)),right=box("clu",key_("X","h","n"),key_("Y","180","w"),key_("A","cw","e"),key_("B","ccw","s"));
+const grip=E("button","✥","grip");grip.type="button";grip.setAttribute("aria-label","ボタン位置の調整");pad.append(left,grip,right);botP.append(pad);
+let off={x:0,y:0};try{off=JSON.parse(localStorage.getItem("padPos"))||off;}catch(e){}
+const place=()=>{const W=pad.clientWidth;if(!W)return;const m=Math.max(0,(W-320)/4),inner=Math.max(0,W/2-22-138-m);off.x=Math.max(-m,Math.min(inner,off.x));off.y=Math.max(-20,Math.min(20,off.y));left.style.left=m+off.x+"px";right.style.right=m+off.x+"px";left.style.top=right.style.top=20+off.y+"px";grip.style.top=67+off.y+"px";};
+let d=null;grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);d={x:e.clientX-off.x,y:e.clientY-off.y};};
+grip.onpointermove=e=>{if(!d)return;off={x:e.clientX-d.x,y:e.clientY-d.y};place();};
+grip.onpointerup=grip.onpointercancel=()=>{d=null;try{localStorage.setItem("padPos",JSON.stringify(off));}catch(e){}};
+const side=(t,f,c)=>Btn(t,()=>{if(window.G)G[f]();},"gb "+c);
+holdBox.append(side("初めから","restart","first"),side("リセット","reset","rst"),side("一手<br>戻し","undo","un"),side("戻しを<br>取消","redo",""));
+const game=on=>{tr.classList.toggle("game",on);document.body.classList.toggle("gaming",on);disarm();if(on)place();};
+for(const id of["mb","mr"]){const f=$$(id).onclick;$$(id).onclick=()=>{const old=man;f();if(man&&man!==old)game(true);};}
+const bar=[...tr.children].filter(e=>e.classList.contains("bar"))[1],bf=bar.onclick;bar.onclick=()=>{if(tr.classList.contains("game"))game(false);else bf();};
+const t5=tab;tab=id=>{t5(id);game(false);};addEventListener("resize",place);}
+document.head.append(E("style",`.pad{display:none;position:relative;height:178px;touch-action:none}.gb{display:none}
+#tr.game .ops>:not(.pad){display:none}#tr.game .pad{display:block}.clu{position:absolute;width:138px;height:138px}
+.pk{position:absolute;width:54px;height:54px;min-height:0;margin:0;padding:0;border-radius:50%;background:#3b82f6;font-size:21px;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:inset 0 0 0 3px #ffffff33}.pk.on{filter:brightness(.7)}
+.pk.n{left:42px;top:0}.pk.s{left:42px;top:84px}.pk.w{left:0;top:42px}.pk.e{left:84px;top:42px}
+.grip{position:absolute;left:calc(50% - 22px);width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;background:#555;font-size:26px;touch-action:none}
+#tr.game .stage .mini{height:100%}#tr.game .stage .mini canvas{width:calc(var(--r)*2.6)!important;height:calc(var(--r)*1.3)!important}#tr.game .stage .mini canvas~canvas{margin-top:calc(var(--r)*.3 - 2px)!important}
+#tr.game #spd{display:none}#tr.game .gb{display:block;flex:none;width:100%;height:36px;min-height:0;margin:0;padding:0;font-size:11px;line-height:1.15}#tr.game .gb.first{margin-top:calc(var(--r)*1.3)}#tr.game .gb.rst{margin-top:6px;background:#d9443f}#tr.game .gb.un{margin-top:auto}#tr.game .gb.un+.gb{margin-top:8px}`));
+// リセットは2秒以内にもう一度押すと実行
+var armed=0,disarm=()=>{clearTimeout(armed);armed=0;const b=document.querySelector(".gb.rst");if(b){b.innerHTML="リセット";b.classList.remove("arm");}};
+{const b=document.querySelector(".gb.rst");b.onclick=()=>{if(armed){disarm();G.reset();return;}b.innerHTML="もう一度<br>押す";b.classList.add("arm");armed=setTimeout(disarm,2000);};}
+document.head.append(E("style",`body.gaming>nav{display:none}#tr.game .gb.rst.arm{background:#ffd60a;color:#000}`));
+</script>
+</body>
+</html>
