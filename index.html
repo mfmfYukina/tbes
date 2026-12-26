@@ -706,6 +706,10 @@ const anim0=anim;anim=()=>{set(ai);anim0();};
 const show2=show;show=i=>{show2(i);set(det&&frames.length?Math.max(0,det.findIndex(e=>e.k===at)):0);};
 const load3=load;load=r=>{load3(r);set(0);};set(0);}
 document.head.append(E("style",`#rt{margin-top:auto;width:100%;text-align:center;font-size:calc(var(--r)*.6);font-variant-numeric:tabular-nums;white-space:nowrap;background:#222;border:1px solid #555;border-radius:6px;padding:7px 0;box-sizing:border-box}#rt[hidden]{display:block;visibility:hidden}#rt+#spd{margin-top:18px}#tr.game #rt,#tr.opsOn #rt{display:none}`));
+// 再生中は閉じているパネルを開けない（開いているものは閉じられる）
+{const bars=[...tr.children].filter(e=>e.classList.contains("bar")),sync=()=>{const on=$$("play").textContent!=="▶";[topP,botP].forEach((p,i)=>bars[i].disabled=on&&p.hidden);};
+new MutationObserver(sync).observe($$("play"),{childList:true,characterData:true,subtree:true});for(const p of[topP,botP])new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:["hidden"]});}
+document.head.append(E("style",`#tr.topOn .mini>#rt:not([hidden]){visibility:visible}`));
 </script>
 <script>
 // URL短縮：テト譜と操作記録を詰めて圧縮（?z=）。復元すると元のDataと完全に一致する
