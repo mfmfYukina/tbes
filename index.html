@@ -390,6 +390,7 @@ var K180={"02":[[0,0],[0,1],[1,1],[-1,1],[1,0],[-1,0]],"20":[[0,0],[0,-1],[-1,-1
 var loopQ=()=>{const c=document.getElementById("mqr");return c&&c.checked?document.getElementById("mq").value.toUpperCase().replace(/[^IOTSZJL]/g,""):"";};
 // Fill/Free/Voidが全部OFFで色ブロックがある＝その色のミノをその形に置く
 var isShape=src=>["Fill","Free","Void"].every(n=>!document.getElementById("on"+n).checked)&&src.some(v=>v>0&&v<8);
+var OUTMODE="steps";
 </script>
 <script>
 const E=(t,h,c)=>{const e=document.createElement(t);if(h)e.innerHTML=h;if(c)e.className=c;return e;},Btn=(h,f,c)=>{const b=E("button",h,c);b.type="button";b.onclick=f;return b;},box=(c,...k)=>{const d=E("div","",c);d.append(...k);return d;};
@@ -445,7 +446,7 @@ const data=cands.map(d=>({...d,...scan(d,req)})).filter(d=>d.set);if(!data.lengt
 const m=minimum(data.map(d=>d.set),cap),pct=v=>(bits(v)/Q.length*100).toFixed(2)+"%";
 const spins=list=>$$("calc").checked?[1,2,3].map(s=>["TSS","TSD","TST"][s-1]+" "+pct(list.reduce((u,d)=>u|scan(d,s).set,0n))).join(" / ")+"\n":"";
 let t=`${title}全体 ${pct(m.all)} (${bits(m.all)}/${Q.length}) / 選出${m.best.length}件 ${pct(m.got)}${m.exact?"":" ※近似"}\n`+spins(data);
-for(const i of m.best){const d=data[i],view=d.base.slice();d.pcs.forEach(p=>p.c.forEach(([x,y])=>view[idx(x,y)]=p.t));d.path=coverer(d.base,d.pcs,d.voids,hold,req)(d.q0);const code=enc(d.base,d.path.map(p=>p.op)),r={code,path:d.path,q:d.q0.slice(0,7),view};t+=`# ${d.name}（${d.pcs.length}ミノ） ${pct(d.set)}\n${spins([d])}${code}\n`;results.push(r);$$("res").append(Btn(`▶ ${title}${d.name} ${pct(d.set)}`,()=>load(r)));}return t;};
+for(const i of m.best){const d=data[i],view=d.base.slice();d.pcs.forEach(p=>p.c.forEach(([x,y])=>view[idx(x,y)]=p.t));d.path=coverer(d.base,d.pcs,d.voids,hold,req)(d.q0);const code=enc(d.base,d.path.map(p=>p.op)),r={code,path:d.path,q:d.q0.slice(0,7),view};t+=`# ${d.name}（${d.pcs.length}ミノ） ${pct(d.set)}\n${spins([d])}${OUTMODE==="view"?encBoard(view):code}\n`;results.push(r);$$("res").append(Btn(`▶ ${title}${d.name} ${pct(d.set)}`,()=>load(r)));}return t;};
 function newHole(base,g,rs,only){const cov=(f,x,y)=>{if(f[idx(x,y)])return false;for(let v=y+1;v<23;v++)if(f[idx(x,v)])return true;return false;};return rs.some((o,y)=>{for(let x=0;x<10;x++)if(cov(g,x,y)&&!cov(base,x,o)&&(!only||only.has(idx(x,o))))return true;return false;});}
 solve=(src,Q)=>{const pick=n=>new Set($$("on"+n).checked?src.map((v,i)=>v===+$$("c"+n).value?i:-1).filter(i=>i>=0):[]);
 const fill=pick("Fill"),free=pick("Free"),voids=pick("Void"),base=src.map(v=>v===8?8:0),H=+ht.value,allow=$$("lid").checked,manual=fill.size||free.size;
@@ -541,7 +542,7 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力された v115@… のテト譜リンクを貼って「読込」<br>0手目は置く前の盤面です<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（外部サイト用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>←→とソフトは長押しで連続移動<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：やり直し（開始時点へ）／リセット（盤面を空に）／一手戻し／取消<br>パネル開閉を1回押すと元のパネル、もう1回で閉じます<br>パネルを閉じて▶を押すと、操作した手順を再生します","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（外部サイト用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>←→とソフトは長押しで連続移動<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：やり直し（開始時点へ）／リセット（盤面を空に）／一手戻し／取消<br>パネル開閉を1回押すと元のパネル、もう1回で閉じます<br>パネルを閉じて▶を押すと、操作した手順を再生します","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
 rcRow.append(Btn("書出し",()=>{rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
@@ -582,11 +583,11 @@ const head=t=>[...document.querySelectorAll("h3")].find(h=>h.textContent.include
 const addQ=(h,t,body)=>{h.className="hq";h.append(Btn("？",()=>help(t,body),"q"));};
 $$("io").placeholder="ここにテト譜のリンクv115@…を貼り付け";$$("src").placeholder="ここに地形のテト譜リンクv115@…を貼り付け（空欄ならエディタ盤面）";$$("rc").placeholder="ここに手順のテト譜リンクv115@…を貼り付け";$$("i").placeholder="ここに調べたい積み方(setup)のテト譜リンクv115@…を貼り付け(URL・複数行OK)";
 const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功率チェック";
-addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換する</b>：1パターン1行のcover用コードに変換<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、下の「上の変換結果のsetup率とMinimum」で、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※セットアップ率は一番上の入力欄のsetupから計算するので、変換前でも押せます");
+addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換して手順を出力</b>：1パターン1行のコードに変換し、そのままセットアップ率と最小パターンを手順つきで出力<br><b>変換して全体像を出力</b>：同じ計算をして、完成形の図面で出力<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、上の2つのボタンで、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※セットアップ率と最小パターンは、下の出力欄に表示されます");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
 addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返します<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
-addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことも通ることも禁止の色<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>出力</b>：探索開始　<b>コピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
+addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことも通ることも禁止の色<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：探索して完成形の図面を出力　<b>コピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
 const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
@@ -693,7 +694,7 @@ let d=null;grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.po
 grip.onpointermove=e=>{if(!d)return;off={x:e.clientX-d.x,y:e.clientY-d.y};place();};
 grip.onpointerup=grip.onpointercancel=()=>{d=null;try{localStorage.setItem("padPos",JSON.stringify(off));}catch(e){}};
 const side=(t,f,c)=>Btn(t,()=>{if(window.G)G[f]();},"gb "+c);
-holdBox.append(side("初めから","restart","first"),side("リセット","reset","rst"),side("一手<br>戻し","undo","un"),side("戻しを<br>取消","redo",""));
+holdBox.append(side("初めから","restart","first"),side("リセット","reset","rst"),side("一手戻し","undo","un"),side("戻しを<br>取消","redo",""));
 const game=on=>{tr.classList.toggle("game",on);document.body.classList.toggle("gaming",on);disarm();if(on)place();};
 for(const id of["mb","mr"]){const f=$$(id).onclick;$$(id).onclick=()=>{const old=man;f();if(man&&man!==old)game(true);};}
 const bar=[...tr.children].filter(e=>e.classList.contains("bar"))[1],bf=bar.onclick;bar.onclick=()=>{if(tr.classList.contains("game"))game(false);else bf();};
@@ -820,6 +821,26 @@ document.head.append(E("style",`#tc h3.hq>span{white-space:nowrap}#modal>div{pad
 const base=src.map(v=>v===8?8:0),all=tilings(src).filter(t=>t.length);if(!all.length)throw new Error("色のマスを4マスずつのミノに分けられません");
 const n=Math.min(...all.map(t=>t.length));if(n>12)throw new Error("一度に調べられるのは12ミノまでです");if(n>Q[0].length)throw new Error("この形は"+n+"ミノです。ツモ個数を"+n+"以上にしてください");
 return{list:all.filter(t=>t.length<=12).map((pcs,i)=>({name:"形"+(i+1),base,pcs,voids:[]})),cut:all.length>=64};};}
+</script>
+<script>
+{const lc=$$("lastclr"),mode=m=>{OUTMODE=m;lc.checked=m==="steps";};
+// 自動積み：全体像／手順の2つの出力
+const out=$$("Out"),run=out.onclick;out.innerHTML="手順を<br>出力";out.onclick=()=>{mode("steps");run();};
+const ov=Btn("全体像を<br>出力",()=>{mode("view");run();});ov.id="ovOut";out.before(ov);out.parentNode.classList.add("quad");
+// 一括変換：変換と同時にセットアップ率とMinimumを出力
+const b1=$$("b1"),rate=$$("rate").onclick;$$("rate").parentNode.hidden=true;b1.innerHTML="変換して<br>手順を出力";
+const after=()=>{rate();setTimeout(()=>$$("out").scrollIntoView({block:"center"}),80);};
+b1.addEventListener("click",()=>{mode("steps");if($$("o").value)after();});
+const bv=Btn("変換して<br>全体像を出力",()=>{mode("view");try{const c=$$("i").value.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(!c)throw new Error("v115@ で始まるコードが見つかりません");const pages=c.flatMap(s=>dec(s.slice(5))).filter(p=>p.some(v=>v>0&&v<8));$$("o").value=pages.map(encBoard).join("\n");$$("s").textContent=`完了: ${pages.length}件`;after();}catch(e){$$("s").textContent="エラー: "+e.message;}});
+b1.before(bv);b1.parentNode.classList.add("quad");
+// 再生タブの入力欄のメッセージは、欄の一番下に表示する
+const rs=$$("rs");new MutationObserver(()=>{const t=rs.textContent;if(t&&!t.startsWith("これ以上")){$$("xs").textContent=t;rs.textContent="";}}).observe(rs,{childList:true});}
+document.head.append(E("style",`.row.eq.quad>button{height:56px;font-size:13px;padding:0 1px}
+#te .four button{font-size:14px!important;letter-spacing:-.3px}#te .edit>.side:not(.two) button[aria-label],#te .edit>.side:not(.two) button.arw{font-size:24px}
+#tr .bar{font-size:14px;min-height:24px}#tr>.ctl button{font-size:18px}#tr #spd{font-size:18px}.ops .ctl button{font-size:16px}.pk{font-size:24px}.pk svg{width:28px;height:28px}
+#tr .fld button{font-size:14px}#tr .four button{font-size:15px!important}#tr .fld.xk button{font-size:16px}
+#tr.game .gb.first,#tr.game .gb.rst{font-size:15px}#tr.game .gb.un,#tr.game .gb.un+.gb{font-size:14px;white-space:nowrap}#tr.game .gb.un+.gb{white-space:normal}`));
+for(const b of document.querySelectorAll("#te .side button"))if(/^[▲▼◀▶]$/.test(b.textContent))b.classList.add("arw");
 </script>
 </body>
 </html>
