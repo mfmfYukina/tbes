@@ -588,7 +588,7 @@ const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.inn
 const out=$$("Out").parentNode;out.classList.add("eq");
 const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
 let tm;new MutationObserver(()=>{clearTimeout(tm);if($$("rs").textContent)tm=setTimeout(()=>$$("rs").textContent="",3500);}).observe($$("rs"),{childList:true});}
-document.head.append(E("style",`.hq{display:flex;align-items:center;gap:17px}.hq .q{flex:none}
+document.head.append(E("style",`.hq{display:flex;align-items:center;gap:34px}.hq .q{flex:none}
 .row.eq{flex-wrap:nowrap;gap:6px}.row.eq>button{flex:1 1 0!important;width:0!important;min-width:0;height:50px;margin:4px 0;padding:2px;font-size:14px;line-height:1.25}
 .line button.pill{width:66px;flex:none;height:42px;margin:4px 0;padding:0;font-size:12px;line-height:1.2;white-space:nowrap}.line button.pill+button.pill{margin-left:0}.line label{white-space:nowrap}
 .four{gap:3px}.four button{padding:0!important;font-size:11px!important}
@@ -601,8 +601,14 @@ document.head.append(E("style",`.hq{display:flex;align-items:center;gap:17px}.hq
 {let pick=-1;
 const cvw=box("cvw"),hl=box("hl"),col=box("rowsel"),L=main.firstChild;cv.before(cvw);cvw.append(cv,hl);
 const mark=()=>{[...col.children].forEach((b,i)=>b.classList.toggle("on",21-i===pick));hl.hidden=pick<0;hl.style.top=(21-pick)/22*100+"%";};
-for(let i=0;i<22;i++){const b=Btn("",()=>{pick=pick===21-i?-1:21-i;$$("es").textContent="";mark();});b.setAttribute("aria-label",(22-i)+"段目を選択");col.append(b);}
+for(let i=0;i<22;i++){const b=Btn("",null);b.setAttribute("aria-label",(22-i)+"段目を選択");col.append(b);}
 cvw.before(col);mark();
+// タップでも、押したまま上下にスライドしても選べる（選択中の行をタップすると解除）
+let sl_=null;const rowAt=e=>{const r=col.getBoundingClientRect();return 21-Math.max(0,Math.min(21,Math.floor((e.clientY-r.top)/r.height*22)));};
+col.onpointerdown=e=>{e.preventDefault();try{col.setPointerCapture(e.pointerId);}catch(x){}const y=rowAt(e);sl_={y,was:y===pick,moved:false};pick=y;$$("es").textContent="";mark();};
+col.onpointermove=e=>{if(!sl_)return;const y=rowAt(e);if(y!==pick){sl_.moved=true;pick=y;mark();}};
+col.onpointerup=()=>{if(sl_&&sl_.was&&!sl_.moved){pick=-1;mark();}sl_=null;};col.onpointercancel=()=>sl_=null;
+col.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});col.oncontextmenu=e=>e.preventDefault();
 const need=fn=>()=>{if(pick<0){$$("es").textContent="先に盤面左の四角で行を選択してください";return;}row=pick;fn();};
 act.fill=need(act.fill);act.del=need(act.del);
 act.gray=()=>set(board.map(v=>v?8:0));ab("clr").after(Btn("グレー",()=>act.gray()));
@@ -614,6 +620,7 @@ document.head.append(E("style",`.edit{gap:4px}.cvw{position:relative;flex:none;l
 .pcol{display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;height:calc(var(--c)*22)}.pcol #pal{flex:1;min-height:0;width:40px;grid-template-columns:1fr;grid-auto-rows:1fr;gap:2px}.pcol #pal button{min-height:0!important;min-width:0;width:100%;height:100%!important;margin:0!important;align-self:stretch}
 .edit>.side:not(.two) button{font-size:12px;width:100%;height:100%;white-space:nowrap;overflow:hidden}#te .four{display:flex}#te .four button{height:44px;line-height:1.2}`));
 document.head.append(E('style','.qt{border-collapse:collapse;margin:4px 0}.qt td{border:1px solid #555;padding:2px 6px}.qt td:first-child{font-family:monospace;color:#ffd60a;white-space:nowrap}'));
+document.head.append(E("style",`.rowsel{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}`));
 </script>
 <script>
 // キーボードを出さないコピー
@@ -737,40 +744,37 @@ const qu1=queues;queues=()=>{const a=qu1();if(!$$("qsr").checked||!qs.value.trim
 {const pipe=async(bytes,S)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S("deflate-raw"))).arrayBuffer());
 const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");},unb=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const pack=data=>{const[code,rec]=data.split("#r="),out=[];const num=v=>{while(v>127){out.push(v&127|128);v>>=7;}out.push(v);},str=s=>{num(s.length);for(const c of s)out.push(c.charCodeAt(0));};
-str(code);const L=rec?JSON.parse(atob(rec)):[];num(L.length);let k0=0,h0="",n0="";for(const[w,k,h,n,d]of L){num(w);num(k-k0+64);const f=(h!==h0?1:0)|(n!==n0?2:0);num(f);if(f&1)str(h);if(f&2)str(n);num(d.length);d.forEach(num);k0=k;h0=h;n0=n;}return new Uint8Array(out);};
-const unpackZ=u=>{let p=0;const num=()=>{let v=0,s=0,c;do{if(p>=u.length)throw new Error("URLが途中で切れています");c=u[p++];v|=(c&127)<<s;s+=7;}while(c&128);return v;},str=()=>{let s="";for(let i=num();i>0;i--)s+=String.fromCharCode(num());return s;};
-const code=str(),L=[];let k=0,h="",n="";for(let i=num();i>0;i--){const w=num();k+=num()-64;const f=num();if(f&1)h=str();if(f&2)n=str();const d=[];for(let j=num();j>0;j--)d.push(num());L.push([w,k,h,n,d]);}return code+(L.length?"#r="+btoa(JSON.stringify(L)):"");};
-window.shorten=async data=>{const raw=pack(data);let z="0"+b64(raw);if(window.CompressionStream)try{const c="1"+b64(await pipe(raw,CompressionStream));if(c.length<z.length)z=c;}catch(e){}return z;};
-window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u);};
+str(code);const L=rec?JSON.parse(atob(rec)):[];num(L.length);let k0=0,h0="",n0="";for(const[w,k,h,n,d]of L){num(w);num(k-k0+64);const f=(h!==h0?1:0)|(n!==n0?2:0);num(f);if(f&1)str(h);if(f&2)str(n);num(d.length);let v0=0;for(const v of d){num(v-v0);v0=v;}k0=k;h0=h;n0=n;}return new Uint8Array(out);};
+const unpackZ=(u,delta)=>{let p=0;const num=()=>{let v=0,s=0,c;do{if(p>=u.length)throw new Error("URLが途中で切れています");c=u[p++];v|=(c&127)<<s;s+=7;}while(c&128);return v;},str=()=>{let s="";for(let i=num();i>0;i--)s+=String.fromCharCode(num());return s;};
+const code=str(),L=[];let k=0,h="",n="";for(let i=num();i>0;i--){const w=num();k+=num()-64;const f=num();if(f&1)h=str();if(f&2)n=str();const d=[];let v0=0;for(let j=num();j>0;j--){v0=delta?v0+num():num();d.push(v0);}L.push([w,k,h,n,d]);}return code+(L.length?"#r="+btoa(JSON.stringify(L)):"");};
+window.shorten=async data=>{const raw=pack(data);let z="2"+b64(raw);if(window.CompressionStream)try{const c="3"+b64(await pipe(raw,CompressionStream));if(c.length<z.length)z=c;}catch(e){}return z;};
+window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"||z[0]==="3"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u,z[0]==="2"||z[0]==="3");};
 if(/^https?:$/.test(location.protocol)){const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
 ex.onclick=async()=>{old();const data=rc.value,long=url.value;if(!data)return;url.value="短縮中…";try{const s=location.origin+location.pathname+"?z="+await shorten(data);url.value=s.length<long.length?s:long;$$("rs").textContent=`URL ${long.length}文字 → ${url.value.length}文字`;}catch(e){url.value=long;}};
-const m=location.search.match(/[?&]z=([01][A-Za-z0-9_-]+)/);if(m){tab("tr");expand(m[1]).then(d=>{rc.value=d;load({code:d});}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
+const m=location.search.match(/[?&]z=([0-3][A-Za-z0-9_-]+)/);if(m){tab("tr");expand(m[1]).then(d=>{rc.value=d;load({code:d});}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
 </script>
 <script>
 // x.gd短縮：APIキーはコードに書かず、この端末のブラウザにだけ保存する
 {const get=()=>{try{return localStorage.getItem("xgdKey")||"";}catch(e){return"";}};
-const key=E("input");key.type="password";key.id="xk";key.autocomplete="off";key.placeholder="x.gd APIキー（任意）";
-const msg=t=>$$("rs").textContent=t;
-const sv=Btn("キー保存",()=>{const v=key.value.normalize("NFKC").replace(/\s/g,"").toLowerCase();if(v&&!/^[0-9a-f]{32}$/.test(v)){msg(`キーは半角の英数字32文字です（入力は${v.length}文字）。保存していません。コピーし直してください`);return;}try{v?localStorage.setItem("xgdKey",v):localStorage.removeItem("xgdKey");key.value="";state();msg(v?`キーを保存しました（末尾 ${v.slice(-4)}）`:"キーを削除しました");}catch(e){msg("このブラウザではキーを保存できません");}});
-const state=()=>key.placeholder=get()?`キー保存済み（末尾 ${get().slice(-4)}）空で保存→削除`:"x.gd APIキー（任意）";state();
-topP.append(box("fld xk",key,sv));
+const key=E("textarea");key.id="xk";key.autocomplete="off";key.spellcheck=false;
+const st=box("xst"),msg=t=>st.textContent=t;
+const sv=Btn("キー保存",()=>{const v=key.value.trim();try{v?localStorage.setItem("xgdKey",v):localStorage.removeItem("xgdKey");key.value="";state();msg(v?"キーをこの端末に保存しました":"キーを削除しました");}catch(e){msg("このブラウザではキーを保存できません");}});
+const state=()=>key.placeholder=get()?"x.gdキー保存済み\n（空で保存すると削除）":"x.gd APIキー（任意）\nをここに貼り付け";state();
+topP.append(box("fld xk",key,sv),st);
 const ex=[...topP.querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
-ex.onclick=async()=>{await old();const long=url.value,k=get();if(!k||!/^https?:/.test(long))return;url.value="x.gdで短縮中…";
-try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const j=await(await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(long)+"&key="+encodeURIComponent(k),{signal:c.signal})).json();clearTimeout(t);
-if(j.status!==200||!j.shorturl)throw new Error(j.status+" "+(j.message||""));url.value=j.shorturl;msg("x.gdで短縮しました");}catch(e){url.value=long;msg(/^401/.test(e.message)?`x.gdがキーを無効と判定しました（末尾 ${k.slice(-4)}）。メールの手続きが完了しているか確認し、キーを保存し直してください。内蔵の短縮URLを表示しています`:"x.gdで短縮できませんでした（"+e.message+"）。内蔵の短縮URLを表示しています");}};}
-document.head.append(E("style",`.fld.xk{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #444}.fld.xk input{flex:1;min-width:0;width:0;height:44px;min-height:44px;margin:0;box-sizing:border-box;border:1px solid #555;border-radius:8px}.fld.xk button{flex:none;height:44px;min-height:44px;margin:0;padding:0 14px;white-space:nowrap}`));
-</script>
-<script>
-// 読込の入力を整える（改行・空白の混入、%表記）。読込に失敗した状態では書出ししない
-{let bad=false;
-const clean=t=>{if(/%(40|3F|2F|2B)/i.test(t))try{t=decodeURIComponent(t);}catch(e){}
-const h=[...t.matchAll(/[vmd]115@/g)];if(h.length!==1)return t;const tail=t.slice(h[0].index+5);
-return/^[A-Za-z0-9+\/?\s]+(#r=[A-Za-z0-9+\/=\s]+)?$/.test(tail)?h[0][0]+tail.replace(/\s+/g,""):t;};
-const load0=load;load=r=>{const c=clean(r.code);bad=true;load0(c===r.code?r:{...r,code:c});bad=false;};
-for(const id of["mb","mr"])$$(id).addEventListener("click",()=>{if(man)bad=false;});
-const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick;
-ex.onclick=()=>{if(bad&&!man){$$("ru").value="";$$("rs").textContent="読込に失敗しているため書出しできません。リンクを最後まで貼り直して「読込」してください";return;}return old();};
-rc.addEventListener("input",()=>{if(!rc.value)bad=false;});}
+const xs=E("div");xs.id="xs";xs.style.cssText="font-size:12px;color:#ffd60a;margin:4px 0";topP.append(xs);
+const call=async(u,k)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(u)+"&key="+encodeURIComponent(k),{signal:c.signal}),j=await r.json();return j.status===200&&j.shorturl?{ok:j.shorturl}:{ng:"x.gdの応答 "+j.status+" "+(j.message||"")};}catch(e){return{ng:"通信エラー "+e.message,net:true};}finally{clearTimeout(t);}};
+ex.onclick=async()=>{xs.textContent="";await old();const long=url.value,k=get();if(!long)return;if(!k){xs.textContent="x.gd：キー未保存のため、内蔵の短縮URLです";return;}if(!/^https?:/.test(long))return;url.value="x.gdで短縮中…";
+const a=await call(long,k);if(a.ok){url.value=a.ok;xs.textContent="x.gd：短縮しました（"+long.length+"文字 → "+a.ok.length+"文字）";return;}url.value=long;
+// 原因の切り分け：短いURLでも失敗するかを確かめる
+const b=await call(location.origin+location.pathname,k);xs.textContent="x.gd失敗（"+a.ng+"／元URL "+long.length+"文字）。"+(b.ok?"短いURLは成功するので、URLが長すぎる可能性があります":b.net?"短いURLも通信できません。ブラウザからの呼び出しが許可されていないか、通信の問題です":"短いURLも失敗するので、キーか利用制限を確認してください（"+b.ng+"）");};}
+document.head.append(E("style",`.fld.xk input{flex:1;width:0;min-height:40px}.fld.xk button{height:40px}.xst{font-size:12px;color:#ffd60a;word-break:break-all}`));
+document.head.append(E("style",`.fld.xk{gap:12px;margin:14px 0 8px;align-items:center}.fld.xk input{height:44px;min-height:44px;box-sizing:border-box}.fld.xk button{width:88px;height:44px;font-size:13px}#xs{margin:8px 0 2px!important;line-height:1.5}`));
+// 入力例は区切りのよい所で改行する
+for(const[id,t]of[["i","ここに調べたい積み方(setup)の\nテト譜リンクv115@…を貼り付け\n(URL・複数行OK)"],["io","ここにテト譜のリンクv115@…を貼り付け"],["src","ここに地形のテト譜リンク\nv115@…を貼り付け\n（空欄ならエディタ盤面）"],["ru","URL：「書出し」で\n外部サイト用のリンクが出ます"],["rc","Data：ここに手順の\nテト譜リンクv115@…を貼り付け"]])$$(id).placeholder=t;
+document.head.append(E("style",`::placeholder{line-height:1.2}.fld textarea{padding:6px 8px}#te #io{padding:8px}.fld.xk textarea{flex:1;width:0;height:52px!important;margin:0;padding:6px 8px;resize:none}#xk:not(:placeholder-shown){-webkit-text-security:disc}`));
+// 見出しは区切りのよい所で改行する
+{const h=[...document.querySelectorAll("h3")].find(e=>e.textContent.includes("一括変換")),t=E("span","積み方(Setup)の一括変換<br>成功率チェック");h.firstChild.replaceWith(t);}
 </script>
 </body>
 </html>
