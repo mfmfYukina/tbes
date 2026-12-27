@@ -751,14 +751,26 @@ const m=location.search.match(/[?&]z=([01][A-Za-z0-9_-]+)/);if(m){tab("tr");expa
 {const get=()=>{try{return localStorage.getItem("xgdKey")||"";}catch(e){return"";}};
 const key=E("input");key.type="password";key.id="xk";key.autocomplete="off";key.placeholder="x.gd APIキー（任意）";
 const msg=t=>$$("rs").textContent=t;
-const sv=Btn("キー保存",()=>{const v=key.value.trim();try{v?localStorage.setItem("xgdKey",v):localStorage.removeItem("xgdKey");key.value="";state();msg(v?"キーをこの端末に保存しました":"キーを削除しました");}catch(e){msg("このブラウザではキーを保存できません");}});
-const state=()=>key.placeholder=get()?"x.gdキー保存済み（空で保存すると削除）":"x.gd APIキー（任意）";state();
+const sv=Btn("キー保存",()=>{const v=key.value.normalize("NFKC").replace(/\s/g,"").toLowerCase();if(v&&!/^[0-9a-f]{32}$/.test(v)){msg(`キーは半角の英数字32文字です（入力は${v.length}文字）。保存していません。コピーし直してください`);return;}try{v?localStorage.setItem("xgdKey",v):localStorage.removeItem("xgdKey");key.value="";state();msg(v?`キーを保存しました（末尾 ${v.slice(-4)}）`:"キーを削除しました");}catch(e){msg("このブラウザではキーを保存できません");}});
+const state=()=>key.placeholder=get()?`キー保存済み（末尾 ${get().slice(-4)}）空で保存→削除`:"x.gd APIキー（任意）";state();
 topP.append(box("fld xk",key,sv));
 const ex=[...topP.querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
 ex.onclick=async()=>{await old();const long=url.value,k=get();if(!k||!/^https?:/.test(long))return;url.value="x.gdで短縮中…";
 try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const j=await(await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(long)+"&key="+encodeURIComponent(k),{signal:c.signal})).json();clearTimeout(t);
-if(j.status!==200||!j.shorturl)throw new Error(j.status+" "+(j.message||""));url.value=j.shorturl;msg("x.gdで短縮しました");}catch(e){url.value=long;msg("x.gdで短縮できませんでした（"+e.message+"）。内蔵の短縮URLを表示しています");}};}
-document.head.append(E("style",`.fld.xk input{flex:1;width:0;min-height:40px}.fld.xk button{height:40px}`));
+if(j.status!==200||!j.shorturl)throw new Error(j.status+" "+(j.message||""));url.value=j.shorturl;msg("x.gdで短縮しました");}catch(e){url.value=long;msg(/^401/.test(e.message)?`x.gdがキーを無効と判定しました（末尾 ${k.slice(-4)}）。メールの手続きが完了しているか確認し、キーを保存し直してください。内蔵の短縮URLを表示しています`:"x.gdで短縮できませんでした（"+e.message+"）。内蔵の短縮URLを表示しています");}};}
+document.head.append(E("style",`.fld.xk{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #444}.fld.xk input{flex:1;min-width:0;width:0;height:44px;min-height:44px;margin:0;box-sizing:border-box;border:1px solid #555;border-radius:8px}.fld.xk button{flex:none;height:44px;min-height:44px;margin:0;padding:0 14px;white-space:nowrap}`));
+</script>
+<script>
+// 読込の入力を整える（改行・空白の混入、%表記）。読込に失敗した状態では書出ししない
+{let bad=false;
+const clean=t=>{if(/%(40|3F|2F|2B)/i.test(t))try{t=decodeURIComponent(t);}catch(e){}
+const h=[...t.matchAll(/[vmd]115@/g)];if(h.length!==1)return t;const tail=t.slice(h[0].index+5);
+return/^[A-Za-z0-9+\/?\s]+(#r=[A-Za-z0-9+\/=\s]+)?$/.test(tail)?h[0][0]+tail.replace(/\s+/g,""):t;};
+const load0=load;load=r=>{const c=clean(r.code);bad=true;load0(c===r.code?r:{...r,code:c});bad=false;};
+for(const id of["mb","mr"])$$(id).addEventListener("click",()=>{if(man)bad=false;});
+const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick;
+ex.onclick=()=>{if(bad&&!man){$$("ru").value="";$$("rs").textContent="読込に失敗しているため書出しできません。リンクを最後まで貼り直して「読込」してください";return;}return old();};
+rc.addEventListener("input",()=>{if(!rc.value)bad=false;});}
 </script>
 </body>
 </html>
