@@ -377,13 +377,15 @@ function start(f){stop();$$("rs").textContent="";man={f:f.slice(),q:[...$$("mq")
 $$("mb").onclick=()=>start(board);$$("mr").onclick=()=>{if(man)return view();if(frames.length)start(lock(frames[at].b,0,null));};
 function ctl(a){if(!man||man.over)return;const{r,x,y}=man,n=N[man.t];
 if(a==="l"&&free(r,x-1,y))man.x--;if(a==="r"&&free(r,x+1,y))man.x++;if(a==="d"&&free(r,x,y-1))man.y--;
-if(["cw","ccw","180"].includes(a)&&n!=="O"){const to=(r+(a==="cw"?1:a==="ccw"?3:2))%4,ks=a==="180"?[[0,0],[0,1],[1,0],[-1,0],[0,-1]]:(n==="I"?KI:K)[""+r+to];for(const[kx,ky]of ks){const nx=x+kx+(n==="I"?IB[to][0]-IB[r][0]:0),ny=y+ky+(n==="I"?IB[to][1]-IB[r][1]:0);if(free(to,nx,ny)){Object.assign(man,{r:to,x:nx,y:ny});break;}}}
+if(["cw","ccw","180"].includes(a)&&n!=="O"){const to=(r+(a==="cw"?1:a==="ccw"?3:2))%4,ks=a==="180"?K180[""+r+to]:(n==="I"?KI:K)[""+r+to];for(const[kx,ky]of ks){const nx=x+kx+(n==="I"?IB[to][0]-IB[r][0]:0),ny=y+ky+(n==="I"?IB[to][1]-IB[r][1]:0);if(free(to,nx,ny)){Object.assign(man,{r:to,x:nx,y:ny});break;}}}
 if(a==="h"&&$$("hold").checked&&!man.held){const h=man.h;man.h=n;man.held=true;spawn(h);}
 if(a==="hd"){while(free(man.r,man.x,man.y-1))man.y--;man.f=lock(man.f,0,{t:man.t,c:cells(n,man.r,man.x,man.y)});man.held=false;spawn();}view();}
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>ctl(b.dataset.c));
 function tab(id){document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===id));if(window.scrollTo)window.scrollTo(0,0);document.querySelectorAll(".tab").forEach(e=>e.hidden=e.id!==id);$$("qp").hidden=id!=="tc";if(id!=="tr")stop();}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 ed();draw($$("rv"),nil());tab("te");
+// TETR.IO (SRS+) の180°キック表。右が+x、上が+y
+var K180={"02":[[0,0],[0,1],[1,1],[-1,1],[1,0],[-1,0]],"20":[[0,0],[0,-1],[-1,-1],[1,-1],[-1,0],[1,0]],"13":[[0,0],[1,0],[1,2],[1,1],[0,2],[0,1]],"31":[[0,0],[-1,0],[-1,2],[-1,1],[0,2],[0,1]]};
 </script>
 <script>
 const E=(t,h,c)=>{const e=document.createElement(t);if(h)e.innerHTML=h;if(c)e.className=c;return e;},Btn=(h,f,c)=>{const b=E("button",h,c);b.type="button";b.onclick=f;return b;},box=(c,...k)=>{const d=E("div","",c);d.append(...k);return d;};
@@ -721,6 +723,9 @@ document.head.append(E("style",`#tr,#tr *{-webkit-user-select:none;user-select:n
 document.head.append(E("style",`#tr:not(.played) #rt{visibility:hidden!important}`));
 // 画面が別の内容になったら時間を隠す（次に細かい動きを再生するまで）
 {const off=()=>tr.classList.remove("played"),load4=load;load=r=>{off();load4(r);};for(const id of["mb","mr"])$$(id).addEventListener("click",off);}
+// 手動のツモ順の欄を1行まるごと使う
+$$("mq").parentNode.classList.add("sr");
+document.head.append(E("style",`.ops .ctl.sr{flex-wrap:wrap}.ops .ctl.sr #mq{flex:1 0 100%;width:100%;box-sizing:border-box}`));
 </script>
 <script>
 // URL短縮：テト譜と操作記録を詰めて圧縮（?z=）。復元すると元のDataと完全に一致する
