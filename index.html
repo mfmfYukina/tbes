@@ -370,10 +370,10 @@ $$("play").onclick=()=>{if(timer)return stop();if(!frames.length)return;if(man||
 $$("spd").onchange=()=>{if(timer){stop();$$("play").onclick();}};
 // 手動操作
 const free=(r,x,y)=>cells(N[man.t],r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!man.f[idx(a,b)]);
-function bag(){while(man.q.length<7){const a=[...P];while(a.length)man.q.push(a.splice(Math.random()*a.length|0,1)[0]);}}
+function bag(){while(man.q.length<7){if(man.loop){man.q.push(...man.loop);continue;}const a=[...P];while(a.length)man.q.push(a.splice(Math.random()*a.length|0,1)[0]);}}
 function spawn(p){if(!p){bag();p=man.q.shift();bag();}Object.assign(man,{t:ti(p),r:0,x:4,y:19});if(!free(0,4,19)){$$("rs").textContent="これ以上出現できません";man.over=true;}}
 function view(){const f=man.f.slice();let gy=man.y;const gh=new Set();if(!man.over){while(free(man.r,man.x,gy-1))gy--;cells(N[man.t],man.r,man.x,gy).forEach(([a,b])=>gh.add(idx(a,b)));cells(N[man.t],man.r,man.x,man.y).forEach(([a,b])=>f[idx(a,b)]=man.t);}draw($$("rv"),f,gh);info(man.h,man.q.slice(0,5).join(""));$$("pos").textContent="手動操作中";}
-function start(f){stop();$$("rs").textContent="";man={f:f.slice(),q:[...$$("mq").value.toUpperCase().replace(/[^IOTSZJL]/g,"")],h:"",held:false};spawn();tab("tr");view();}
+function start(f){stop();$$("rs").textContent="";man={f:f.slice(),q:[...$$("mq").value.toUpperCase().replace(/[^IOTSZJL]/g,"")],h:"",held:false,loop:loopQ()};spawn();tab("tr");view();}
 $$("mb").onclick=()=>start(board);$$("mr").onclick=()=>{if(man)return view();if(frames.length)start(lock(frames[at].b,0,null));};
 function ctl(a){if(!man||man.over)return;const{r,x,y}=man,n=N[man.t];
 if(a==="l"&&free(r,x-1,y))man.x--;if(a==="r"&&free(r,x+1,y))man.x++;if(a==="d"&&free(r,x,y-1))man.y--;
@@ -386,6 +386,7 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t))
 ed();draw($$("rv"),nil());tab("te");
 // TETR.IO (SRS+) の180°キック表。右が+x、上が+y
 var K180={"02":[[0,0],[0,1],[1,1],[-1,1],[1,0],[-1,0]],"20":[[0,0],[0,-1],[-1,-1],[1,-1],[-1,0],[1,0]],"13":[[0,0],[1,0],[1,2],[1,1],[0,2],[0,1]],"31":[[0,0],[-1,0],[-1,2],[-1,1],[0,2],[0,1]]};
+var loopQ=()=>{const c=document.getElementById("mqr");return c&&c.checked?document.getElementById("mq").value.toUpperCase().replace(/[^IOTSZJL]/g,""):"";};
 </script>
 <script>
 const E=(t,h,c)=>{const e=document.createElement(t);if(h)e.innerHTML=h;if(c)e.className=c;return e;},Btn=(h,f,c)=>{const b=E("button",h,c);b.type="button";b.onclick=f;return b;},box=(c,...k)=>{const d=E("div","",c);d.append(...k);return d;};
@@ -554,7 +555,7 @@ const restore=s=>{man={...s,f:s.f.slice(),q:s.q.slice()};turn=s;view();};
 const begin=fn=>()=>{const old=man;fn();if(man&&man!==old){hist=[];future=[];setTimeout(()=>init=turn);man.log=[{b:man.f.slice(),hold:man.h,next:N[man.t]+man.q.slice(0,6).join(""),w:0,k:0},{...disp(),w:1,k:0}];turn=snap();start0=man.f.slice();botP.hidden=false;tr.classList.add("opsOn");}};
 let init=null;const fresh_=()=>{hist=[];future=[];start0=man.f.slice();man.log=[{b:man.f.slice(),hold:man.h,next:N[man.t]+man.q.slice(0,6).join(""),w:0,k:0},{...disp(),w:1,k:0}];turn=snap();view();};
 window.G={undo:()=>undoM(),redo:()=>redoM(),restart:()=>{if(!man||!init)return;restore(init);hist=[];future=[];start0=man.f.slice();},reset:()=>{if(!man)return;Object.assign(man,{f:nil(),over:false,r:0,x:4,y:19});$$("rs").textContent="";fresh_();}};
-const mbtn=$$("mb"),mrb=$$("mr");mbtn.onclick=begin(mbtn.onclick);mrb.onclick=begin(()=>{if(!frames.length)return;const f=frames[at],field=lock(f.b,0,null),list=[...(f.next||"")];let hold=f.hold||"",cur=list.shift();if(!cur&&hold){cur=hold;hold="";}stop();$$("rs").textContent="";man={f:field,q:list,h:hold,held:false};spawn(cur);view();});mbtn.textContent="盤面から";mrb.textContent="この手から";
+const mbtn=$$("mb"),mrb=$$("mr");mbtn.onclick=begin(mbtn.onclick);mrb.onclick=begin(()=>{if(!frames.length)return;const f=frames[at],field=lock(f.b,0,null),list=[...(f.next||"")];let hold=f.hold||"",cur=list.shift();if(!cur&&hold){cur=hold;hold="";}stop();$$("rs").textContent="";man={f:field,q:list,h:hold,held:false,loop:loopQ()};spawn(cur);view();});mbtn.textContent="盤面から";mrb.textContent="この手から";
 const ctl0=ctl;ctl=a=>{if(!man)return;if(man.over)return;if(a!=="hd"){const k=sig();ctl0(a);if(sig()!==k)rec(a);return;}const n=N[man.t],f=man.f;let y=man.y;while(free(man.r,man.x,y-1))y--;const c=cells(n,man.r,man.x,y),op={t:man.t,r:man.r,x:man.x,y,c};const g=f.slice();c.forEach(([X,Y])=>g[idx(X,Y)]=man.t);ctl0(a);recDrop(g);hist.push({s:turn,op,hold:man.h,next:man.q.slice(0,7).join("")});future=[];turn=snap();};
 const undoM=()=>{if(!man||!hist.length)return;const h=hist.pop();future.push({h,after:turn});restore(h.s);},redoM=()=>{if(!man||!future.length)return;const{h,after}=future.pop();hist.push(h);restore(after);};
 const play=$$("play"),play0=play.onclick;play.onclick=()=>{if(man&&hist.length){const h=hist.slice();load({code:enc(start0,h.map(e=>e.op)),path:h,q:h[0].s.q&&N[h[0].s.t]+h[0].s.q.slice(0,6).join("")});}play0();};
@@ -581,7 +582,7 @@ const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功�
 addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のv115@…を上の欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換する</b>：1パターン1行のcover用コードに変換<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンの率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、下の「上の変換結果のsetup率とMinimum」で、このツール内で率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※率は一番上の入力欄のsetupから計算するので、変換前でも押せます");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「この順を繰り返す」をONにすると、直接指定した順を「ツモ個数」の数まで繰り返します<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
 addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことも通ることも禁止の色<br><b>下穴の蓋を許容</b>：OFFは、最後に新しい穴がふさがる手順を除外。屋根を残すTスピン形はONに。Fill・Freeで形を指定した時、指定外のマスは蓋と数えません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：左右反転した結果も別枠で表示<br><b>出力</b>：探索開始　<b>コピー</b>：結果をコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
@@ -726,6 +727,10 @@ document.head.append(E("style",`#tr:not(.played) #rt{visibility:hidden!important
 // 手動のツモ順の欄を1行まるごと使う
 $$("mq").parentNode.classList.add("sr");
 document.head.append(E("style",`.ops .ctl.sr{flex-wrap:wrap}.ops .ctl.sr #mq{flex:1 0 100%;width:100%;box-sizing:border-box}`));
+// 指定したミノ順を2巡目以降も繰り返す
+{const mk=id=>E("label",`<input type="checkbox" id="${id}"> この順を繰り返す`),m=mk("mqr"),q=mk("qsr"),qs=$$("qs"),pn=$$("pn");$$("mq").after(m);qs.after(q);
+const grey=()=>{pn.disabled=!!qs.value.trim()&&!$$("qsr").checked;pn.style.opacity=pn.disabled?.3:1;};qs.addEventListener("input",grey);$$("qsr").addEventListener("change",grey);
+const qu1=queues;queues=()=>{const a=qu1();if(!$$("qsr").checked||!qs.value.trim())return a;const n=+pn.value;return[...new Set(a.map(s=>s.repeat(Math.ceil(n/s.length)).slice(0,n)))];};}
 </script>
 <script>
 // URL短縮：テト譜と操作記録を詰めて圧縮（?z=）。復元すると元のDataと完全に一致する
@@ -740,6 +745,20 @@ window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"){if(!window.Decompre
 if(/^https?:$/.test(location.protocol)){const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
 ex.onclick=async()=>{old();const data=rc.value,long=url.value;if(!data)return;url.value="短縮中…";try{const s=location.origin+location.pathname+"?z="+await shorten(data);url.value=s.length<long.length?s:long;$$("rs").textContent=`URL ${long.length}文字 → ${url.value.length}文字`;}catch(e){url.value=long;}};
 const m=location.search.match(/[?&]z=([01][A-Za-z0-9_-]+)/);if(m){tab("tr");expand(m[1]).then(d=>{rc.value=d;load({code:d});}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
+</script>
+<script>
+// x.gd短縮：APIキーはコードに書かず、この端末のブラウザにだけ保存する
+{const get=()=>{try{return localStorage.getItem("xgdKey")||"";}catch(e){return"";}};
+const key=E("input");key.type="password";key.id="xk";key.autocomplete="off";key.placeholder="x.gd APIキー（任意）";
+const msg=t=>$$("rs").textContent=t;
+const sv=Btn("キー保存",()=>{const v=key.value.trim();try{v?localStorage.setItem("xgdKey",v):localStorage.removeItem("xgdKey");key.value="";state();msg(v?"キーをこの端末に保存しました":"キーを削除しました");}catch(e){msg("このブラウザではキーを保存できません");}});
+const state=()=>key.placeholder=get()?"x.gdキー保存済み（空で保存すると削除）":"x.gd APIキー（任意）";state();
+topP.append(box("fld xk",key,sv));
+const ex=[...topP.querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
+ex.onclick=async()=>{await old();const long=url.value,k=get();if(!k||!/^https?:/.test(long))return;url.value="x.gdで短縮中…";
+try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);const j=await(await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(long)+"&key="+encodeURIComponent(k),{signal:c.signal})).json();clearTimeout(t);
+if(j.status!==200||!j.shorturl)throw new Error(j.status+" "+(j.message||""));url.value=j.shorturl;msg("x.gdで短縮しました");}catch(e){url.value=long;msg("x.gdで短縮できませんでした（"+e.message+"）。内蔵の短縮URLを表示しています");}};}
+document.head.append(E("style",`.fld.xk input{flex:1;width:0;min-height:40px}.fld.xk button{height:40px}`));
 </script>
 </body>
 </html>
