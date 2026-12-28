@@ -307,7 +307,7 @@ if(!out.length)throw new Error("条件に合うツモがありません");return
 // 置けるかの共通判定
 const toOp=(t,c)=>{const n=N[t],k=key(c);for(let r=0;r<4;r++)for(const[a,b]of SHAPE[n][r]){const x=c[0][0]-a,y=c[0][1]-b;if(key(cells(n,r,x,y))===k)return{t,r,x,y,c};}};
 function tryPut(f,rs,t,orig,voids){const c=orig.map(([x,y])=>[x,rs.indexOf(y)]);if(c.some(([x,y])=>y<0||f[idx(x,y)]))return null;const h=f.slice();for(const i of voids){const y=rs.indexOf(22-Math.floor(i/10));if(y>=0)h[idx(i%10,y)]=8;}
-if(c.some(([x,y])=>h[idx(x,y)])||!c.some(([x,y])=>!y||f[idx(x,y-1)])||!reach(h,N[t],c))return null;
+if(c.some(([x,y])=>h[idx(x,y)])||!c.some(([x,y])=>!y||f[idx(x,y-1)])||!reach(f,N[t],c))return null;
 const g=f.slice();c.forEach(([x,y])=>g[idx(x,y)]=t);const left=rs.filter((_,y)=>!g.slice(idx(0,y),idx(0,y)+10).every(v=>v));return{g:clearLines(g),rs:left,op:toOp(t,c)};}
 const ROWS=()=>Array.from({length:23},(_,y)=>y);
 function coverer(base,pcs,voids,hold){const st=new Map([[0,{f:base,rs:ROWS()}]]),mv=new Map(),all=(1<<pcs.length)-1;
@@ -425,14 +425,14 @@ qs.after(Btn("？ 記法",()=>{const m=E("div");m.id="modal";m.innerHTML="<div><
 const ht=$$("ht");ht.prepend(new Option("1","1"));$$("cVoid").value="5";
 const cp=$$("cp");cp.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></svg> コピー';
 const ck=(id,t)=>`<label><input type="checkbox" id="${id}">${t}</label>`;
-$$("roles").after(E("div",ck("auto","最大件数を自動")+ck("lid","下穴の蓋を許容（リカバリー不可も許可）")));
+$$("roles").after(E("div",ck("auto","最大件数を自動")+ck("lid","下穴の蓋を許容（リカバリー不可も含める）")));
 $$("rate").parentNode.before(E("div",ck("calc","TSS / TSD / TST率を計算して表示")+"<div id=reqs>"+[1,2,3].map(i=>ck("req"+i,["TSS","TSD","TST"][i-1]+"必須")).join("")+"</div>"));
 [1,2,3].forEach(i=>$$("req"+i).onchange=e=>{if(e.target.checked)[1,2,3].forEach(j=>{if(j!==i)$$("req"+j).checked=false;});});
 const put0=tryPut;
 function spun(f,h,op){let n=0;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const x=op.x+a,y=op.y+b;if(x<0||x>9||y<0||f[idx(x,y)])n++;}if(n<3)return false;
 const free=(r,x,y)=>cells("T",r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!h[idx(a,b)]),want=key(op.c),seen=new Set(),q=[];const push=(r,x,y)=>{const k=r+","+x+","+y;if(!seen.has(k)&&free(r,x,y)){seen.add(k);q.push([r,x,y]);}};push(0,4,20);
 while(q.length){const[r,x,y]=q.pop();push(r,x-1,y);push(r,x+1,y);push(r,x,y-1);for(const to of[(r+1)%4,(r+3)%4])for(const[a,b]of K[""+r+to]){if(free(to,x+a,y+b)){if(!free(to,x+a,y+b-1)&&key(cells("T",to,x+a,y+b))===want)return true;push(to,x+a,y+b);break;}}}return false;}
-tryPut=(f,rs,t,o,v)=>{const r=put0(f,rs,t,o,v);if(r&&t===5){const lines=rs.length-r.rs.length;if(lines){const h=f.slice();for(const i of v){const y=rs.indexOf(22-Math.floor(i/10));if(y>=0)h[idx(i%10,y)]=8;}r.spin=spun(f,h,r.op)?lines:0;}}return r;};
+tryPut=(f,rs,t,o,v)=>{const r=put0(f,rs,t,o,v);if(r&&t===5){const lines=rs.length-r.rs.length;if(lines){const h=f.slice();for(const i of v){const y=rs.indexOf(22-Math.floor(i/10));if(y>=0)h[idx(i%10,y)]=8;}r.spin=spun(f,f,r.op)?lines:0;}}return r;};
 coverer=(base,pcs,voids,hold,req=0)=>{const st=new Map([[0,{f:base,rs:ROWS()}]]),mv=new Map(),all=(1<<pcs.length)-1;
 const put=(m,k)=>{const id=m*16+k;if(!mv.has(id)){const s=st.get(m),r=tryPut(s.f,s.rs,pcs[k].t,pcs[k].c,voids);if(r&&!st.has(m|1<<k))st.set(m|1<<k,{f:r.g,rs:r.rs});mv.set(id,r);}return mv.get(id);};
 return q=>{const bad=new Set(),out=[];const go=(m,i,h,ok)=>{if(m===all)return ok;const id=m+","+i+","+h+ok;if(bad.has(id))return false;const o=[];if(i<q.length){o.push([q[i],i+1,h]);if(hold){if(h)o.push([h,i+1,q[i]]);else if(i+1<q.length)o.push([q[i+1],i+2,q[i]]);}}else if(h)o.push([h,i,""]);
@@ -497,7 +497,7 @@ tab("te");
 {const k=[...pal.children],[e,x,a,r]=[k[0],k[8],k[9],k[10]];e.textContent="E";x.textContent="G";r.textContent="R";a.style.color="#000";e.style.color="#fff";pal.append(a,...k.slice(1,8),x,e,r);}
 // 枠の残像を消し、盤面外タップで選択解除
 const draw0=draw;draw=(c,f,g)=>{const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,300,660);draw0(c,f,g);};
-document.addEventListener("pointerdown",e=>{if(sel&&e.target!==cv&&!e.target.closest("#pal")){sel=null;drag=null;ed2();}});
+document.addEventListener("pointerdown",e=>{if(sel&&e.target!==cv&&!e.target.closest("#pal,.rowsel,[data-a=undo],[data-a=redo]")){sel=null;drag=null;ed2();}});
 $$("auto").checked=true;
 // 引く個数8〜10(次の巡を含む。多すぎるので5040通りを抽出)
 for(const n of[8,9,10])$$("pn").add(new Option(n,n));
@@ -586,8 +586,8 @@ const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功�
 addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換して手順を出力</b>：1パターン1行のコードに変換し、そのままセットアップ率と最小パターンを手順つきで出力<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、上の2つのボタンで、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※セットアップ率と最小パターンは、下の出力欄に表示されます");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返します<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
-addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことも通ることも禁止の色<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：探索して完成形の図面を出力　<b>コピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：必ず含むミノ　<b>除外</b>：含めないミノ<br><b>直接指定欄</b>（入力すると個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます。地形に入らない場合は入る数だけ置きます");
+addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：探索して完成形の図面を出力　<b>コピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
 const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
@@ -820,7 +820,7 @@ cur=q.view||null;load5(q);shown=!!cur;if(shown){draw(rv,cur);info("",frames[0].n
 const show5=show;show=i=>{shown=false;show5(i);};
 const w0=withLog;withLog=base=>{if(cur&&!man&&!det){const d=parse(codes(base));return encView(cur,d.raw[0],d.pages.map((p,i)=>added(p,d.raw[i])));}return w0(base);};
 for(const id of["mb","mr"])$$(id).addEventListener("click",()=>{cur=null;shown=false;},true);
-const pb=$$("play"),play5=pb.onclick;pb.onclick=()=>{if(shown&&!timer){show(0);pb.textContent="❚❚";timer=setTimeout(()=>{timer=null;play5();},500);return;}play5();};}
+const pb=$$("play"),play5=pb.onclick;pb.onclick=()=>{if(shown&&!timer){show(0);pb.textContent="❚❚";timer=setTimeout(()=>{timer=null;play5();},100);return;}play5();};}
 document.head.append(E("style",`#tc h3.hq>span{white-space:nowrap}#modal>div{padding-bottom:0!important}#modal>div>small:last-child{bottom:0}`));
 {const solve5=solve;solve=(src,Q)=>{if(!isShape(src))return solve5(src,Q);
 const base=src.map(v=>v===8?8:0),all=tilings(src).filter(t=>t.length);if(!all.length)throw new Error("色のマスを4マスずつのミノに分けられません");
@@ -848,14 +848,29 @@ document.head.append(E("style",`.row.eq.quad>button{height:56px;font-size:13px;p
 for(const b of document.querySelectorAll("#te .side button"))if(/^[▲▼◀▶]$/.test(b.textContent))b.classList.add("arw");
 document.head.append(E("style",`@media(max-width:375px){#tr.game .gb.rst.arm{font-size:12px}}`));
 // 「盤面から」「この手から」は横並び
-document.head.append(E("style",`.ops .ctl.sr label{flex:0 0 100%}.ops .ctl.sr button{flex:1 1 40%!important;white-space:nowrap}`));
-document.head.append(E("style",`#tr.opsOn:not(.game) .stage .mini canvas~canvas{margin-top:1px!important}`));
+document.head.append(E("style",``));
+document.head.append(E("style",``));
 // 行やRの範囲を選んでいる間は、その中だけ塗れる
-var canPaint=i=>{const x=i%10,y=22-Math.floor(i/10),p=window.rowPick?rowPick():-1;return(p<0||y===p)&&(!sel||x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3]);};
+var canPaint=i=>{const x=i%10,y=22-Math.floor(i/10),p=window.rowPick?rowPick():-1;return p<0&&!sel||y===p||!!sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3];};
 paint=e=>{const[x,y]=cellAt_(e);if(canPaint(idx(x,y))){board[idx(x,y)]=brush;}ed2();};
 var cellAt_=e=>{const r=$$("cv").getBoundingClientRect();return[Math.max(0,Math.min(9,Math.floor((e.clientX-r.left)/r.width*10))),Math.max(0,Math.min(21,21-Math.floor((e.clientY-r.top)/r.height*22)))];};
 // 何も変わらなかった操作は、Undoの履歴に残さない
 {const c=$$("cv"),up=c.onpointerup;c.onpointerup=c.onpointercancel=e=>{up(e);if(undo.length&&undo[undo.length-1].join()===board.join())undo.pop();ed2();};}
+</script>
+<script>
+// Undo/Redoの後も範囲の枠を残す
+for(const k of["undo","redo"]){const f=act[k];act[k]=()=>{f();ed2();};}
+// 盤面タブは実際の画面の空きを測って盤面と左右の列の大きさを決める
+{const te=$$("te"),fit=()=>{if(te.hidden||!te.clientHeight)return;const main=te.querySelector(".edit");let other=0;for(const e of te.children)if(e!==main&&e.offsetHeight){const s=getComputedStyle(e);other+=e.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom)+4;}
+const c=Math.max(8,Math.min((te.clientHeight-other-6)/22,(te.clientWidth-126)/10));te.style.setProperty("--c",c+"px");};
+const later_=()=>requestAnimationFrame(fit);if(window.ResizeObserver)new ResizeObserver(later_).observe(te);addEventListener("resize",later_);if(window.visualViewport)visualViewport.addEventListener("resize",later_);new MutationObserver(later_).observe($$("es"),{childList:true});const t7=tab;tab=id=>{t7(id);later_();};later_();}
+$$("b1").parentNode.classList.add("top3");$$("Out").parentNode.classList.add("bot4");
+for(const b of $$("b1").parentNode.children)if(b.textContent==="リンク全消し")b.innerHTML="リンク<br>全消し";
+document.head.append(E("style",`.ops .ctl.sr{gap:4px}.ops .ctl.sr label{flex:0 0 auto;margin:0;font-size:15px;white-space:nowrap}.ops .ctl.sr button{flex:1 1 0!important;width:0;padding:0;white-space:nowrap}@media(max-width:375px){.ops .ctl.sr label{font-size:13px}.ops .ctl.sr button{font-size:14px!important}}
+body #te .pcol #pal button{font-size:20px!important}body #te .edit>.side:not(.two){gap:4px}body #te .pcol #pal{gap:4px}
+body #te .edit>.side:not(.two) button{font-size:min(16px,calc(var(--c)*.8))!important}body #te .edit>.side:not(.two) button.arr,body #te .edit>.side:not(.two) button.arw{font-size:24px!important}
+body #te .four button{height:48px}body #te .four button:nth-child(-n+3){font-size:min(18px,calc((100vw - 40px)/5/4.5))!important}
+body .row.eq.top3>button{font-size:17px!important;height:56px;line-height:1.3}body .row.eq.bot4>button{font-size:min(15px,calc((100vw - 46px)/4/5.6))!important;height:54px;line-height:1.3}`));
 </script>
 </body>
 </html>
