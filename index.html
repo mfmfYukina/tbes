@@ -1182,5 +1182,21 @@ body.busy button:not(.q):not(.stopc),body.busy input,body.busy select,body.busy 
 document.head.append(E("style",`#tr .line.mid label{min-height:0!important;top:0;height:40px;box-sizing:border-box}.stage .mini .q.br{bottom:4px}`));
 document.head.append(E("style",`.stw{position:relative}.stw>textarea{display:block}.stopc{display:none;position:absolute;left:50%;bottom:12px;margin:0 0 0 -70px;width:140px;height:46px;padding:0;font-size:17px;background:#d9443f;z-index:6;box-shadow:0 2px 8px #000a}body.busy .stopc{display:block}`));
 </script>
+<script>
+// ===== 引っ張って更新・画面ごとのスクロールを止める =====
+{let sx=0,sy=0;
+// 指の下で、その向きにまだ中身を動かせる欄（入力欄・説明文・開いた入力パネル）があるか
+const canScroll=(t,dy)=>{for(let e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollHeight<=e.clientHeight+1)continue;const o=getComputedStyle(e).overflowY;if(o!=="auto"&&o!=="scroll")continue;if(dy>0?e.scrollTop>0:e.scrollTop+e.clientHeight<e.scrollHeight-1)return true;}return false;};
+document.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;},{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{if(!e.cancelable||e.touches.length!==1)return;const el=e.target.nodeType===1?e.target:e.target.parentElement;if(!el||el.closest("input[type=range]"))return;
+const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy,modal=el.closest("#modal"),fixed=document.body.classList.contains("play")||modal;
+// 盤面・再生タブ：欄の中身が動かせる時だけ許可。解析タブ：一番上から下へ引っ張る時だけ止める
+if(fixed?Math.abs(dx)>Math.abs(dy)||!canScroll(el,dy):dy>0&&window.scrollY<=0&&!canScroll(el,dy))e.preventDefault();},{capture:true,passive:false});
+// 盤面・再生タブで画面がずれたら元に戻す（文字入力中は、入力欄が隠れないように触らない）
+const typing=()=>{const a=document.activeElement;return a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])");};
+const home=()=>{if(document.body.classList.contains("play")&&!typing()&&(window.scrollY||window.scrollX))window.scrollTo(0,0);};
+window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));}
+document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,.over,#modal,#modal>div{overscroll-behavior:contain}`));
+</script>
 </body>
 </html>
