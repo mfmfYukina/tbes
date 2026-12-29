@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Setup → Cover 変換</title>
+<title>TetrisAllinOneEditor</title>
 <style>
 body{font-family:sans-serif;padding:14px;background:#121212;color:#eee}
 textarea{width:100%;height:120px;background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:8px;box-sizing:border-box;font-size:16px}
@@ -585,7 +585,7 @@ const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功�
 addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換して手順を出力</b>：1パターン1行のコードに変換し、そのままセットアップ率と最小パターンを手順つきで出力<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、「変換して手順を出力」だけで、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※セットアップ率と最小パターンは、下の出力欄に表示されます");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ<br><b>除外</b>：ツモに来ないミノ<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br>※直接指定の時、必須・除外は無効、不使用は有効です。不使用のミノを使う指定の形は対象外です<br><b>直接指定欄</b>（入力するとツモ個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ<br><b>除外</b>：ツモに来ないミノ<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br>※直接指定の時、必須・除外は無効、不使用は有効です。不使用のミノを使う指定の形は対象外です<br>※不使用を選んだミノは、必須・除外を選べません<br><b>直接指定欄</b>（入力するとツモ個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
 addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：解ごとに完成形の図面1ページだけを出力（手順なし）　<b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（全体像の解は図面だけを表示）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
@@ -890,6 +890,38 @@ mv1.remove();mv2.remove();
 {const load8=load;load=r=>{load8(r);const c=r.code.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(r.code.includes("#r=")||!c||c.length!==1)return;const d=dec(c[0].slice(5));if(d.length!==1||d[0].join()!==d.raw[0].join())return;
 frames=[{b:d[0],hold:"",next:""}];show(0);pos.textContent="完成形の図面（1ページ）";};
 const b=$$("play"),f=b.onclick;b.onclick=()=>{if(!man&&frames.length===1)return;f();};}
+</script>
+<script>
+// 拡大防止：入力欄の選択、ダブルタップ、画面の回転
+{const m=document.querySelector('meta[name="viewport"]');m.content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no";
+const redo=()=>{for(const t of[250,700])setTimeout(()=>{window.dispatchEvent(new Event("resize"));},t);};
+window.addEventListener("orientationchange",redo);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",redo);}
+document.head.append(E("style",`html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body,div,label,span,h3,small,table,td,p,a{touch-action:manipulation}button,select,input,textarea{touch-action:manipulation}input,textarea,select{font-size:16px!important}#tr.game .pad,.pad,.pk,.grip,#cv,.rowsel,.ops,.ops .ctl button{touch-action:none}`));
+// 2本指の拡大と横スクロールを止める
+for(const n of["gesturestart","gesturechange","gestureend"])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+window.addEventListener("scroll",()=>{if(window.scrollX)window.scrollTo(0,window.scrollY);},{passive:true});
+document.head.append(E("style",`html{overflow-x:hidden}html,body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}html,body,div,label,span,h3,small,table,td,p,a,button,select,input,textarea{touch-action:pan-y}#sl{touch-action:none}
+#rot{position:fixed;inset:0;z-index:9999;background:#121212;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.8;touch-action:none}#rot[hidden]{display:none}`));
+// 横向きはブラウザから固定できないので、スマホでは案内を重ねて画面を保つ
+{const r=E("div","<div>画面を縦向きに戻してください</div>");r.id="rot";document.body.append(r);
+const check=()=>{const o=screen.orientation,land=typeof window.orientation==="number"?Math.abs(window.orientation)===90:!!o&&o.type.startsWith("landscape");r.hidden=!(land&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600);};
+window.addEventListener("orientationchange",check);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",check);check();}
+document.head.append(E("style",`@media(max-width:350px){#tc h3.hq{font-size:16px;gap:16px}.line{flex-wrap:wrap}}`));
+</script>
+<script>
+// 長押しの部分選択・コピー表示を全タブで止める（入力欄は除く）
+{const field=e=>e.target.closest&&e.target.closest("textarea,input:not([type=checkbox]):not([type=range])");
+for(const n of["selectstart","contextmenu"])document.addEventListener(n,e=>{if(!field(e))e.preventDefault();});}
+// 全コピー：欄を選択状態にせずコピーする
+{const old=$$("b2"),b=old.cloneNode(true);old.replaceWith(b);b.onclick=()=>{const o=$$("o");copy(o,$$("s"));o.setSelectionRange(0,0);o.blur();getSelection().removeAllRanges();};}
+// 不使用のミノは、必須と除外を選べない
+{const sync=()=>{for(const c of P){const g=id=>$$(id).querySelector(`input[value="${c}"]`),u=g("unu").checked,m=g("must"),x=g("ex");if(u)m.checked=x.checked=false;m.disabled=u||x.checked;x.disabled=u||m.checked;for(const i of[m,x])i.parentNode.style.opacity=i.disabled?.3:1;}};
+for(const id of["must","ex","unu"])$$(id).addEventListener("change",sync);sync();}
+{const s=$$("qp").innerHTML.length;}
+document.head.append(E("style",`*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+select:not(#spd){-webkit-appearance:none;appearance:none;color:#fff;border:1px solid #fff;border-radius:18px;padding:2px 30px 2px 12px;background:#222 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center}`));
+document.head.append(E("style",`#roles{display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap}#roles label{margin:0}#roles select{padding:2px 22px 2px 8px;background-position:right 6px center}`));
 </script>
 </body>
 </html>
