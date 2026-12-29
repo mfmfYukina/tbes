@@ -287,7 +287,7 @@ const rows=f=>Array.from({length:22},(_,y)=>f.slice(idx(0,y),idx(0,y)+10));
 const from=rs=>{const f=nil();for(let y=0;y<22;y++)(rs[y]||[]).forEach((v,x)=>f[idx(x,y)]=v);return f;};
 const act={fill:()=>{const r=rows(board);r[row]=Array(10).fill(8);set(from(r));},del:()=>{const r=rows(board);r.splice(row,1);set(from(r));},up:()=>set(from([[],...rows(board)])),down:()=>set(from(rows(board).slice(1))),mir:()=>set(from(rows(board).map(r=>r.reverse().map(v=>M[v])))),clr:()=>set(nil()),
 undo:()=>{if(undo.length){redo.push(board);board=undo.pop();ed();}},redo:()=>{if(redo.length){undo.push(board);board=redo.pop();ed();}},
-imp:()=>guard("es",()=>{set(pagesOf($$("io").value)[0].slice());}),exp:()=>{$$("io").value=encBoard(board);}};
+imp:()=>guard("es",()=>{set(picked("io").slice());}),exp:()=>{$$("io").value=encBoard(board);}};
 document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act[b.dataset.a]());
 function guard(s,fn){try{$$(s).textContent="";fn();}catch(e){$$(s).textContent="エラー: "+e.message;}}
 function pagesOf(t){const c=t.match(/[vmd]115@[A-Za-z0-9+\/?]+/g);if(!c)throw new Error("v115@ コードがありません");return c.flatMap(s=>dec(s.slice(5)));}
@@ -353,7 +353,7 @@ const tried=new Set();for(const m of places){if((used[m.p]||0)>=max[m.p])continu
 const r=tryPut(f,rs,ti(m.p),orig,voids);if(!r)continue;const id=[...pcs.map(p=>p.t+":"+key(p.c)),ti(m.p)+":"+key(orig)].sort().join("|");if(seen.has(id))continue;seen.add(id);
 used[m.p]=(used[m.p]||0)+1;pcs.push({t:ti(m.p),c:orig});go(r.g,r.rs,need-orig.filter(([x,y])=>fill.has(idx(x,y))).length);pcs.pop();used[m.p]--;}};const free0=!fill.size&&!free.size;for(let h=free0?2:23;h<=(free0?H:23);h++){lim=h;nodes=0;seen.clear();go(base,ROWS(),fill.size);}
 return{list:[...sols.values()].map((p,i)=>({name:"解"+(i+1),base,pcs:p,voids:[...voids]})),cut};}
-$$("Out").onclick=()=>later("as",()=>{results=[];$$("res").textContent="";const src=$$("src").value.trim()?pagesOf($$("src").value)[0]:board,Q=queues(),cap=Math.max(1,+$$("cap").value||1);let text="",cut=false;
+$$("Out").onclick=()=>later("as",()=>{results=[];$$("res").textContent="";const src=$$("src").value.trim()?picked("src"):board,Q=queues(),cap=Math.max(1,+$$("cap").value||1);let text="",cut=false;
 const jobs=[["",src,Q]];if($$("mirror").checked)jobs.push(["ミラー ",from(rows(src).map(r=>r.reverse().map(v=>isShape(src)?M[v]:v))),Q.map(q=>[...q].map(c=>N[M[ti(c)]]).join(""))]);
 const solved=jobs.map(([t,s,q])=>{const r=solve(s,q);cut=cut||r.cut;return{t,q,list:r.list};});
 if(solved.length>1)text+=report(solved.flatMap(j=>j.list.map(d=>({...d,name:j.t+d.name}))),Q,cap,"ミラー込み ")+"\n";
@@ -471,11 +471,11 @@ const tr=$$("tr"),rv=$$("rv"),kids=[...tr.children],[rc,ldRow,hn,,pos,sl,ctlRow,
 const holdBox=box("mini",E("div","HOLD"),E("canvas")),nextBox=box("mini",E("div","NEXT"),...Array.from({length:7},(_,i)=>E("canvas","",i?"":"first")));
 const topP=box("over",rc,ldRow),botP=box("over",mq,mRow,mv1,mv2);topP.hidden=botP.hidden=true;topP.style.top="26px";botP.style.bottom="26px";
 const spd=$$("spd");spd.innerHTML=[.25,.5,1,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-let pi=-1;const pp=Btn("|&lt;&lt;",()=>load(results[pi-1])),pn=Btn("&gt;&gt;|",()=>load(results[pi+1]));ctlRow.className="ctl";ctlRow.prepend(pp);ctlRow.insertBefore(pn,spd);
+let pi=-1,curList=null;const grp=()=>curList||results;const pp=Btn("|&lt;&lt;",()=>load(grp()[pi-1])),pn=Btn("&gt;&gt;|",()=>load(grp()[pi+1]));ctlRow.className="ctl";ctlRow.prepend(pp);ctlRow.insertBefore(pn,spd);
 tr.append(Btn("▼ 入力欄を開閉",()=>topP.hidden=!topP.hidden,"bar"),box("stage",holdBox,rv,nextBox),pos,rs,sl,ctlRow,Btn("▲ 操作パネルを開閉",()=>botP.hidden=!botP.hidden,"bar"),topP,botP);hn.remove();
 function mini(c,p){c.width=36;c.height=18;const g=c.getContext("2d");if(!p)return;const s=SHAPE[p][0],_=0;g.fillStyle=COL[ti(p)];for(const[x,y]of s)g.fillRect((p==="I"?9:p==="O"?9:13)+x*9,9-y*9,8,8);}
 info=(h,n)=>{if(man)n=man.q.slice(0,7).join("");mini(holdBox.children[1],h);for(let i=0;i<7;i++)mini(nextBox.children[i+1],(n||"")[i]);};
-const nav=()=>{pp.disabled=pi<=0;pn.disabled=pi<0||pi>=results.length-1;};
+const nav=()=>{pp.disabled=pi<=0;pn.disabled=pi<0||pi>=grp().length-1;};
 const load0=load;load=r=>{pi=results.indexOf(r);load0(r);nav();};
 const tab0=tab;tab=id=>{tab0(id);document.body.classList.toggle("play",id==="tr");topP.hidden=botP.hidden=true;nav();};
 ed2();
@@ -507,7 +507,7 @@ if(!out.size)throw new Error("条件に合うツモがありません");SMP=true
 const rep0=report;report=(c,Q,cap,t)=>(SMP?"※全ツモから"+Q.length+"通りを抽出した推定値\n":"")+rep0(c,Q,cap,t);
 // Fill/Freeのマスがある時は高さを使わないのでグレーにする
 ht.parentNode.firstChild.textContent="高さ";
-function syncHt(){let f=board;try{if($$("src").value.trim())f=pagesOf($$("src").value)[0];}catch(e){}ht.disabled=["Fill","Free"].some(n=>$$("on"+n).checked&&f.includes(+$$("c"+n).value));ht.style.opacity=ht.disabled?.3:1;}
+function syncHt(){let f=board;try{if($$("src").value.trim())f=picked("src");}catch(e){}ht.disabled=["Fill","Free"].some(n=>$$("on"+n).checked&&f.includes(+$$("c"+n).value));ht.style.opacity=ht.disabled?.3:1;}
 $$("roles").addEventListener("change",syncHt);$$("src").addEventListener("input",syncHt);
 const tab2=tab;tab=id=>{tab2(id);syncHt();};
 document.head.append(E("style",`#spd{text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
@@ -523,7 +523,7 @@ const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
 // 盤面
 ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
 const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
-main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行を埋める／行削除：選択した行が対象<br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のリンクを入力欄に入力<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
+main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行を埋める／行削除：選択した行が対象<br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にテト譜リンク以外を直接入力すると、その部分だけ自動で消去されます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
 pal.children[9].click();
 // 解析
 $$("pn").parentNode.firstChild.textContent="ツモ個数 ";
@@ -541,10 +541,10 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「手順を出力」の▶から開くと最初に完成形を表示し、▶で置く前の盤面から再生します<br>「全体像を出力」の▶は、完成形の図面だけを表示します<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のリンクを入力<br>読込：入力欄のテト譜を再生<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手の後に行を消すか（解析の手順の解を開くとONになります）<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>手動のツモ順：入力した順でミノが来ます。「このミノ順を繰り返す」ONで2巡目以降も同じ順<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「手順を出力」の▶から開くと最初に完成形を表示し、▶で置く前の盤面から再生します<br>「全体像を出力」の▶は、完成形の図面だけを表示します<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解析パターン<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。全体像（完成形の図面）だけの時は1本につなげ、続けて見られます（解析の「全体像を出力」の▶も同じ。書出しは全ページ分になります）<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手の後に行を消すか（解析の手順の解を開くとONになります）<br><b>手動操作</b><br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>手動のツモ順：入力した順でミノが来ます。「このミノ順を繰り返す」ONで2巡目以降も同じ順<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
-rcRow.append(Btn("書出し",()=>{rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
+rcRow.append(Btn("書出し",()=>{if(curList&&!man){rc.value=curList.map(r=>r.code).join("\n");return;}rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
 const lc=E("label",'<input type="checkbox" id="lastclr"><span>最終手の<br>ライン消去</span>');{const w=box("line mid");pos.before(w);w.append(pos,lc);}
 show=i=>{man=null;if(!frames.length)return;at=Math.max(0,Math.min(frames.length-1,i));const f=frames[at];draw(rv,at&&at===frames.length-1&&$$("lastclr").checked?lock(f.b,0,null):f.b);info(f.hold,f.next);sl.max=frames.length-1;sl.value=at;pos.textContent=`${at} / ${frames.length-1}手目`;};
 $$("lastclr").onchange=()=>{if(!man)show(at);};
@@ -576,17 +576,16 @@ const fit3=()=>{const r=Math.max(8,Math.min((innerWidth-172)/10,(innerWidth-22)/
 </script>
 <script>
 {const help=(t,h)=>{const m=E("div",`<div><b>${t}</b><br>${h}<br><small>枠の外をタップで閉じる</small></div>`);m.id="modal";const o=document.body.style.overflow;document.body.style.overflow="hidden";m.onclick=e=>{if(e.target===m){m.remove();document.body.style.overflow=o;}};m.addEventListener("touchmove",e=>{const p=m.firstChild;if(!p.contains(e.target)||p.scrollHeight<=p.clientHeight)e.preventDefault();},{passive:false});document.body.append(m);};
-const paste=async(el,msg)=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;el.value=t;el.dispatchEvent(new Event("input"));msg("貼り付けました");}catch(e){el.focus();msg("自動で貼り付けできません。入力欄を長押しして「ペースト」してください");}};
-const say=id=>t=>$$(id).textContent=t,PB=(el,id,c)=>Btn("貼り付け",()=>paste(el,say(id)),c);
+const PB=(el,id,c)=>Btn("貼り付け",()=>pasteInto(el),c);
 const head=t=>[...document.querySelectorAll("h3")].find(h=>h.textContent.includes(t));
 const addQ=(h,t,body)=>{h.className="hq";h.append(Btn("？",()=>help(t,body),"q"));};
 $$("io").placeholder="ここにテト譜のリンクv115@…を貼り付け";$$("src").placeholder="ここに地形のテト譜リンクv115@…を貼り付け（空欄ならエディタ盤面）";$$("rc").placeholder="ここに手順のテト譜リンクv115@…を貼り付け";$$("i").placeholder="ここに調べたい積み方(setup)のテト譜リンクv115@…を貼り付け(URL・複数行OK)";
 const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功率チェック";
-addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のリンクを入力<br><b>変換して手順を出力</b>：1パターン1行のコードに変換し、そのままセットアップ率と最小パターンを手順つきで出力<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、「変換して手順を出力」だけで、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※セットアップ率と最小パターンは、下の出力欄に表示されます");
+addQ(h1,"一括変換の使い方","tetgramなどの盤面エディタで作った、ある地形の全パターン（1ページ＝1パターン、色つきミノで置く形）のテト譜リンク(v115@…)を上の入力欄に貼ります。<br><b>貼り付け</b>：コピー中のテト譜リンクを、今の内容の下に改行して追加<br><b>変換して手順を出力</b>：1パターン1行のコードに変換し、そのままセットアップ率と最小パターンを手順つきで出力<br><b>全コピー</b>：変換結果をコピー。tetgramなどのcover（セットアップ率）に貼ると、全パターンのセットアップ率を一度に確認できます<br><b>リンク全消し</b>：入力欄と結果を空に<br><br>外部ツールを使わなくても、「変換して手順を出力」だけで、このツール内でセットアップ率を計算し、必要最小限のパターンも選出されます。選出された組み方（消し方）は、再生タブで1手ずつ確認できます。<br>※入力欄にテト譜リンク以外を直接入力すると、その部分だけ自動で消去されます<br>※セットアップ率と最小パターンは、下の出力欄に表示されます");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ<br><b>除外</b>：ツモに来ないミノ<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br>※直接指定の時、必須・除外は無効、不使用は有効です。不使用のミノを使う指定の形は対象外です<br>※不使用を選んだミノは、必須・除外を選べません<br><b>直接指定欄</b>（入力するとツモ個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
-addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け／リンク全消し</b>で入力・消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：解ごとに完成形の図面1ページだけを出力（手順なし）　<b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（全体像の解は図面だけを表示）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ<br><b>除外</b>：ツモに来ないミノ<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br>※直接指定欄に合わない内容を入力すると、その部分だけ自動で消去されます<br>※直接指定の時、必須・除外は無効、不使用は有効です。不使用のミノを使う指定の形は対象外です<br>※不使用を選んだミノは、必須・除外を選べません<br><b>直接指定欄</b>（入力するとツモ個数・必須・除外より優先）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
+addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け</b>：今の内容の下に改行して追加（探索には最後に追加した分を使います）　<b>リンク全消し</b>：消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>手順を出力</b>：探索して手順のテト譜を出力　<b>全体像を出力</b>：解ごとに完成形の図面1ページだけを出力（手順なし）　<b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー　<b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（全体像の解は図面だけを表示）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
 const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
@@ -616,7 +615,7 @@ const need=fn=>()=>{if(pick<0){$$("es").textContent="先に盤面左の四角で
 act.fill=need(act.fill);act.del=need(act.del);
 act.gray=()=>set(board.map(v=>v?8:0));ab("clr").after(Btn("グレー",()=>act.gray()));
 const help=main.querySelector("button.q");help.classList.remove("br");main.append(box("pcol",pal,help));
-ioRow.prepend(Btn("貼り付け",async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;io.value=t;$$("es").textContent="貼り付けました";}catch(e){io.focus();$$("es").textContent="自動で貼り付けできません。入力欄を長押しして「ペースト」してください";}}));ioRow.className="ctl four";
+ioRow.prepend(Btn("貼り付け",()=>pasteInto(io)));ioRow.className="ctl four";
 const mini0=mini;mini=(c,p)=>{mini0(c,p);if(p==="I"){const g=c.getContext("2d");g.clearRect(0,0,36,18);g.fillStyle=COL[1];for(let i=0;i<4;i++)g.fillRect(i*9,5,8,8);}};}
 document.head.append(E("style",`.edit{gap:4px}.cvw{position:relative;flex:none;line-height:0}.hl{position:absolute;left:0;right:0;height:4.545%;border:2px solid #ffd60a;box-sizing:border-box;pointer-events:none}
 .rowsel{display:flex;flex-direction:column;width:20px;height:calc(var(--c)*22)}.rowsel button{flex:1;min-height:0;margin:0;padding:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:0}.rowsel button::before{content:"";width:11px;height:11px;border:1px solid #aaa;border-radius:2px}.rowsel button.on::before{background:#ffd60a;border-color:#ffd60a}
@@ -672,7 +671,7 @@ const url=E("textarea");url.id="ru";url.readOnly=true;url.placeholder="URL：「
 const cpb=find("コピー"),ic=cpb.innerHTML.match(/<svg.*<\/svg>/)[0];cpb.innerHTML="Data<br>"+ic+"コピー";
 const cpu=Btn("URL<br>"+ic+"コピー",()=>copy(url,$$("rs")));
 const r1=box("fld",url,cpu),r2=box("fld");rc.before(r1,r2);r2.append(rc,cpb);
-const ex=find("書出し"),exf=ex.onclick;ex.onclick=()=>{exf();url.value=(rc.value.split("#r=")[0].match(/[vmd]115@[A-Za-z0-9+\/?]+/g)||[]).map(c=>"https://fumen.zui.jp/?"+c).join("\n");if(web&&url.value)url.value=location.origin+location.pathname+"?"+rc.value.replace(/\n/g,",");};
+const ex=find("書出し"),exf=ex.onclick;ex.onclick=()=>{exf();url.value=(rc.value.replace(/#r=[A-Za-z0-9+\/=]+/g,"").match(/[vmd]115@[A-Za-z0-9+\/?]+/g)||[]).map(c=>"https://fumen.zui.jp/?"+c).join("\n");if(web&&url.value)url.value=location.origin+location.pathname+"?"+rc.value.replace(/\n/g,",");};
 find("全消し").onclick=()=>{rc.value="";url.value="";};}
 document.head.append(E("style",`.fld{display:flex;gap:4px;margin-bottom:4px}.fld textarea{flex:1;width:0;height:52px!important;margin:0}.fld button{width:64px;flex:none;margin:0;padding:0;font-size:11px;line-height:1.3}`));
 // ネット上に置いた場合は、URLのテト譜をこのエディタで開く
@@ -758,7 +757,9 @@ window.shorten=async data=>{const raw=pack(data);let z="2"+b64(raw);if(window.Co
 window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"||z[0]==="3"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u,z[0]==="2"||z[0]==="3");};
 if(/^https?:$/.test(location.protocol)){const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
 ex.onclick=async()=>{old();const data=rc.value,long=url.value;if(!data)return;url.value="短縮中…";try{const s=location.origin+location.pathname+"?z="+await shorten(data);url.value=s.length<long.length?s:long;$$("rs").textContent=`URL ${long.length}文字 → ${url.value.length}文字`;}catch(e){url.value=long;}};
-const m=location.search.match(/[?&]z=([0-3][A-Za-z0-9_-]+)/);if(m){tab("tr");expand(m[1]).then(d=>{rc.value=d;load({code:d});}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
+// 記録つきのリンクが複数ある時は、1本ずつ縮めて「.」でつなぐ
+{const s1=shorten,e1=expand;window.shorten=async d=>{const l=d.split("\n");return d.includes("#r=")&&l.length>1?(await Promise.all(l.map(s1))).join("."):s1(d);};window.expand=async z=>(await Promise.all(z.split(".").map(e1))).join("\n");}
+const m=location.search.match(/[?&]z=([0-3][A-Za-z0-9_.-]+)/);if(m){tab("tr");expand(m[1]).then(async d=>{await new Promise(r=>setTimeout(r));rc.value=d;openRc();}).catch(e=>$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message);}}}
 </script>
 <script>
 // x.gd短縮：APIキーはコードに書かず、この端末のブラウザにだけ保存する
@@ -911,7 +912,7 @@ document.head.append(E("style",`@media(max-width:350px){#tc h3.hq{font-size:16px
 </script>
 <script>
 // 長押しの部分選択・コピー表示を全タブで止める（入力欄は除く）
-{const field=e=>e.target.closest&&e.target.closest("textarea,input:not([type=checkbox]):not([type=range])");
+{const field=e=>{const n=e.target.closest?e.target:e.target.parentElement;return n&&n.closest("textarea,input:not([type=checkbox]):not([type=range]),#modal>div");};
 for(const n of["selectstart","contextmenu"])document.addEventListener(n,e=>{if(!field(e))e.preventDefault();});}
 // 全コピー：欄を選択状態にせずコピーする
 {const old=$$("b2"),b=old.cloneNode(true);old.replaceWith(b);b.onclick=()=>{const o=$$("o");copy(o,$$("s"));o.setSelectionRange(0,0);o.blur();getSelection().removeAllRanges();};}
@@ -922,6 +923,91 @@ for(const id of["must","ex","unu"])$$(id).addEventListener("change",sync);sync()
 document.head.append(E("style",`*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 select:not(#spd){-webkit-appearance:none;appearance:none;color:#fff;border:1px solid #fff;border-radius:18px;padding:2px 30px 2px 12px;background:#222 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center}`));
 document.head.append(E("style",`#roles{display:flex;gap:8px;flex-wrap:nowrap;white-space:nowrap}#roles label{margin:0}#roles select{padding:2px 22px 2px 8px;background-position:right 6px center}`));
+</script>
+<script>
+// 盤面タブのメッセージ：入力欄の2行目に重ねて3秒だけ出す（盤面の大きさは変えない）
+{const es=$$("es"),w=box("iow");io.before(w);w.append(io,es);let t=0;
+new MutationObserver(()=>{clearTimeout(t);if(es.textContent)t=setTimeout(()=>es.textContent="",3000);}).observe(es,{childList:true});}
+// 入力欄の中身が変わったら欄全体を描き直す（Safariで入力例が途中で切れるのを防ぐ）
+{const again=e=>{const n=e.repaint_=(e.repaint_||0)+1;requestAnimationFrame(()=>{e.style.backgroundColor="#232323";setTimeout(()=>{if(e.repaint_===n)e.style.backgroundColor="";},80);});};
+for(const e of document.querySelectorAll("textarea,input:not([type=checkbox]):not([type=range])")){const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),"value");
+Object.defineProperty(e,"value",{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,v);again(this);}});e.addEventListener("input",()=>{if(!e.value)again(e);});}}
+// 完成形の図面は、どの再生ボタンを押しても表示を変えない
+{let sheet=null;const load9=load,show9=show,name="完成形の図面（1ページ）";
+load=r=>{sheet=null;load9(r);if(pos.textContent===name)sheet=frames;};
+show=i=>{show9(i);if(sheet&&frames===sheet)pos.textContent=name;};}
+document.head.append(E("style",`.iow{position:relative;flex:none}#te .iow #io{display:block;width:100%}
+#es{position:absolute;left:1px;right:1px;bottom:1px;padding:3px 8px 6px;background:#222;border-radius:0 0 6px 6px;color:#ffd60a;font-size:12px;line-height:1.4;pointer-events:none}#es:empty{display:none}
+#modal>div,#modal>div *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}`));
+</script>
+<script>
+// ===== 貼り付けと入力チェック =====
+// テト譜リンク（URL付き・操作記録 #r= 付きも可）を取り出す
+var LINK=/(?:https?:\/\/\S*?)?([vmd]115@[A-Za-z0-9+\/?]+(?:#r=[A-Za-z0-9+\/=]+)?)/g;
+var linksOf=t=>[...t.matchAll(LINK)].map(m=>m[1]);
+var okLink=(()=>{const m=new Map();return c=>{if(!m.has(c)){let k=true;try{const[a,b]=c.split("#r=");dec(a.slice(5));if(b)unpack(b);}catch(e){k=false;}m.set(c,k);}return m.get(c);};})();
+var onlyLinks=t=>linksOf(t).length>0&&/^[\s,]*$/.test(t.replace(LINK,"")),isLinks=t=>onlyLinks(t)&&linksOf(t).every(okLink);
+// 合わない部分だけを除いて、正しいリンクを残す（リンクの直後に書き足した文字は、入力前のリンクに戻す）
+var keepLinks=(t,base)=>{const known=linksOf(base||"").filter(okLink).sort((a,b)=>b.length-a.length);return[...t.matchAll(LINK)].map(m=>{const c=m[1];if(okLink(c))return m[0];const k=known.find(k=>c.startsWith(k));return k?m[0].slice(0,m[0].length-c.length)+k:"";}).filter(Boolean).join("\n");};
+// 追記された時は「最後に追加した分の先頭」を読込の対象にする
+var noteLinks=el=>{const n=linksOf(el.value),o=el.links_||[];if(n.join()!==o.join()){let k=0;while(k<o.length&&k<n.length&&n[k]===o[k])k++;el.fresh_=Math.max(0,Math.min(k,n.length-1));el.links_=n;}return el.fresh_||0;};
+var picked=id=>{const el=$$(id),l=linksOf(el.value);if(!l.length)throw new Error("v115@ コードがありません");return pagesOf(l[noteLinks(el)])[0];};
+// 再生：複数のリンクは1本ずつのパターンとして |<< >>| で切り替える。全部が全体像（図面）の時だけ1本につなげる
+var joined=()=>!!curList&&!!curList.figs;
+var isFig=c=>{if(c.includes("#r="))return false;const d=dec(c.slice(5));return d.length===1&&d[0].join()===d.raw[0].join();};
+var gpos=()=>{const g=curList,r=g&&g[pi];if(!r||man||!g.figs)return;sl.max=g.length-1;sl.value=pi;pos.textContent=`完成形の図面（${pi+1} / ${g.length}ページ）`;};
+{const load10=load;load=r=>{curList=null;load10(r);curList=r.grp||null;if(!curList&&results.length>1&&results.includes(r)&&results.every(x=>x.full)){curList=results;curList.figs=true;}pi=grp().indexOf(r);nav();gpos();};
+window.openRc=()=>{const el=$$("rc"),l=linksOf(el.value);if(!l.length)throw new Error("v115@ コードがありません");for(const c of l)dec(c.split("#r=")[0].slice(5));const g=l.map(code=>({code}));
+if(g.length>1){g.figs=l.every(isFig);for(const r of g)r.grp=g;}load(g[noteLinks(el)]);};
+const show10=show;show=i=>{show10(i);gpos();};
+const go=n=>{n=Math.max(0,Math.min(curList.length-1,n));if(n===pi)return show(0);const h=topP.hidden;load(curList[n]);topP.hidden=h;};
+const over=(id,f)=>{const b=$$(id),o=b.onclick;b.onclick=()=>{if(!joined())return o();stop();go(f());};};
+over("first",()=>0);over("prev",()=>pi-1);over("nxt",()=>pi+1);over("lastb",()=>curList.length-1);
+const si=sl.oninput;sl.oninput=e=>{if(!joined())return si(e);stop();go(+e.target.value);};
+const b=$$("play"),old=b.onclick,step=()=>{b.textContent="❚❚";timer=setTimeout(()=>{timer=null;go(pi+1);if(pi<curList.length-1)step();else{stop();}},700/+spd.value);};
+b.onclick=()=>{if(!joined()||man){return old();}if(timer){return stop();}if(pi>=curList.length-1)go(0);step();};}
+$$("ld").onclick=()=>guard("rs",openRc);
+// 欄に重ねて3秒だけ出すメッセージ
+var toast=(el,t)=>{const p=el.parentElement;if(el.toast_)el.toast_.remove();if(getComputedStyle(p).position==="static")p.style.position="relative";const d=el.toast_=E("div","","toast");d.textContent=t;p.append(d);
+const one=el.tagName==="INPUT";d.style.left=el.offsetLeft+1+"px";d.style.width=el.offsetWidth-2+"px";if(one){d.style.height=el.offsetHeight-2+"px";d.style.top=el.offsetTop+1+"px";d.classList.add("one");}else d.style.top=el.offsetTop+el.offsetHeight-d.offsetHeight-1+"px";setTimeout(()=>d.remove(),3000);};
+const NOLINK="テト譜リンク (v115@…) ではありません。\nテト譜リンク (v115@…) を",CUTLINK="テト譜リンク (v115@…) 以外の部分を消しました",BROKEN="テト譜リンクが途中で切れているか、壊れています。\nもう一度コピーして貼り付けてください";
+const ONEQ=/^(\*|\[\^?[IOTSZJL]+\]|[IOTSZJL]+)(P[1-7]|!)?$/,okq=k=>ONEQ.test(k.toUpperCase().replace(/\s/g,""));
+const back=(v,b)=>b&&v.startsWith(b)?b:null,link=say=>({ok:isLinks,ng:NOLINK,cut:CUTLINK,fix:keepLinks,say});
+const FIELD={io:link(t=>$$("es").textContent=t),i:link(t=>$$("s").textContent=t),src:link(t=>toast($$("src"),t)),rc:link(t=>$$("rs").textContent=t),
+qs:{ok:t=>t.split(",").every(okq),fix:(v,b)=>back(v,b)||v.split(",").filter(okq).join(","),ng:"ツモ指定ではありません。例：*p7、[IOLJ]p4",cut:"ツモ指定に合わない部分を消しました",say:t=>toast($$("qs"),t)},
+mq:{ok:t=>/^[IOTSZJL\s,]+$/i.test(t),fix:(v,b)=>{const c=v.replace(/[^IOTSZJL\s,]/gi,"");return b&&c===b?b:back(v,b)||(v.match(/^[IOTSZJL\s,]+/i)||[""])[0].trim();},ng:"ミノの文字 (I O T S Z J L) だけを入力してください",cut:"ミノの文字 (I O T S Z J L) 以外を消しました",say:t=>toast($$("mq"),t)},
+cap:{ok:t=>/^[1-9]\d*$/.test(t),fix:(v,b)=>back(v,b)||"",ng:"選出数の上限は、1以上の整数を入力してください",cut:"選出数の上限に合わない部分を消しました",say:t=>$$("as").textContent=t}};
+let ngAt={};
+// 入力し終わった時に調べ、合わない部分だけを消す。正しい部分がなければ全消去になる
+function check(id,pasted){const el=$$(id),f=FIELD[id],v=el.value;el.dirty_=false;const bad=v.trim()?!f.ok(v):!!(el.validity&&el.validity.badInput);
+if(bad){const k=f.fix(v,el.base_);el.value=k;el.dispatchEvent(new CustomEvent("input"));if(k){delete ngAt[id];f.say(f.cut);}else{f.say(f.ng!==NOLINK?f.ng:onlyLinks(v)?(pasted?BROKEN:BROKEN.replace("もう一度コピーして貼り付けてください","リンク全体を入力してください")):NOLINK+(pasted?"貼り付けてください":"入力してください"));ngAt[id]=Date.now();}}
+else{delete ngAt[id];if(!v.trim()&&v)el.value="";}el.base_=el.value;if(f.ok===isLinks)noteLinks(el);return!bad;}
+// 入力中・改行・アプリの切り替えでは調べない。欄を離れた時に調べる
+for(const id in FIELD){const el=$$(id),leave=()=>setTimeout(()=>{if(el.dirty_&&!document.hidden&&document.activeElement!==el)check(id);},60);
+el.addEventListener("focus",()=>{if(!el.dirty_)el.base_=el.value;});el.addEventListener("input",e=>{if(e instanceof InputEvent){el.dirty_=true;if(e.inputType==="insertFromPaste")check(id,true);}});
+el.addEventListener("change",leave);el.addEventListener("blur",leave);if(el.tagName==="INPUT")el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&el.dirty_)check(id);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(leave,400);});}
+// 合わない内容のまま実行ボタンを押した時は、消去してメッセージだけ出す
+{const uses=[[document.querySelector("[data-a=imp]"),["io"]],[$$("ld"),["rc"]],[$$("b1"),["i","qs"]],[$$("Out"),["src","qs","cap"]],[$$("ovOut"),["src","qs","cap"]],[$$("mb"),["mq"]],[$$("mr"),["mq"]]];
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;for(const id in FIELD)if($$(id).dirty_)check(id);const u=uses.find(u=>u[0]===b);if(u&&u[1].some(id=>Date.now()-(ngAt[id]||0)<700)){e.stopImmediatePropagation();e.preventDefault();}},true);}
+// 貼り付けボタン：今の内容を残し、改行してから追加する
+async function pasteInto(el){const f=FIELD[el.id],t0=Date.now();let t;
+try{if(!navigator.clipboard||!navigator.clipboard.readText)throw 0;t=await navigator.clipboard.readText();}
+catch(e){let denied=!e;try{if((await navigator.permissions.query({name:"clipboard-read"})).state==="denied")denied=true;}catch(x){}
+// 空の時は許可の吹き出しが出ずにすぐ失敗する。吹き出しを閉じた時は時間がかかる
+f.say(!denied&&Date.now()-t0<250?EMPTY:"貼り付けが許可されませんでした。\n入力欄を長押しして「ペースト」してください");return;}
+t=t.trim();if(!t)return f.say(EMPTY);if(/115%40/i.test(t))try{t=decodeURIComponent(t);}catch(e){}
+if(!f.ok(t))return f.say(onlyLinks(t)?BROKEN:NOLINK+"貼り付けてください");
+delete ngAt[el.id];noteLinks(el);const old=el.value.trimEnd();el.value=old?old+"\n"+t:t;el.dispatchEvent(new CustomEvent("input"));noteLinks(el);el.base_=el.value;el.scrollTop=el.scrollHeight;f.say(old?"改行して追加しました":"貼り付けました");}
+const EMPTY="クリップボードが空です。コピーしてから貼り付けてください";
+// 全消しボタンはリセットと同じ赤
+for(const b of document.querySelectorAll("button"))if(b.textContent.replace(/\s/g,"")==="リンク全消し")b.classList.add("danger");
+document.head.append(E("style",`button.danger{background:#d9443f!important}.toast{position:absolute;box-sizing:border-box;z-index:5;padding:3px 8px 6px;background:#222;border-radius:0 0 6px 6px;color:#ffd60a;font-size:12px;line-height:1.4;white-space:pre-line;pointer-events:none}.toast.one{display:flex;align-items:center;padding:0 8px;border-radius:0}
+#es{white-space:pre-line}#es.full{top:1px;border-radius:6px;padding-top:8px}#xs{white-space:pre-line}#s,#xs,#es,.toast,#as{word-break:keep-all;overflow-wrap:anywhere}
+#roles{gap:4px;margin-right:-14px;justify-content:flex-start}#roles label{gap:2px;flex:none}#roles input{margin:0 2px 0 0}#roles select{width:clamp(46px,calc((100vw - 218px)/3),56px);padding-left:9px;background-position:right 7px center}`));
+{const es=$$("es");new MutationObserver(()=>{es.classList.remove("full");if(es.offsetHeight>32)es.classList.add("full");}).observe(es,{childList:true});}
+// リンクから開いた時も、複数なら1本ずつにする
+if($$("rc").value)guard("rs",openRc);
 </script>
 </body>
 </html>
