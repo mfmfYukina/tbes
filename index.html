@@ -14,7 +14,7 @@ body>nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#
 nav,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav button,.row button{flex:1;width:auto;min-width:56px;min-height:48px;margin:3px 0;padding:8px}
 canvas{display:block;width:100%;max-width:min(100%,32vh);min-width:240px;margin:6px auto;touch-action:none;background:#000}button{touch-action:manipulation}
 select,input{font-size:16px;min-height:36px;background:#222;color:#fff}label{display:inline-flex;gap:3px;align-items:center;min-height:44px;margin-right:8px}
-#pal button{min-width:44px;flex:0 1 18%;color:#000}#pal .on{outline:3px solid #fff;outline-offset:-4px}[hidden]{display:none}
+#pal button{min-width:44px;flex:0 1 18%;color:#000}[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1276,7 +1276,7 @@ document.head.append(E("style",`#pal #palE.press{box-shadow:inset 0 0 12px 3px #
 const r=[...pal.children].find(b=>b.textContent==="R"),show=()=>m.textContent=r.classList.contains("on")?"選択："+(cellMode?"1マス":"四角"):"";
 const place=()=>{if(cv.offsetWidth)m.style.right=Math.round(h.getBoundingClientRect().right-cv.getBoundingClientRect().right)+"px";};
 new MutationObserver(show).observe(r,{attributes:true,attributeFilter:["class"]});if(window.ResizeObserver){const o=new ResizeObserver(place);o.observe(cv);o.observe(h);}addEventListener("resize",place);place();show();}
-document.head.append(E("style",`#rmode{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;line-height:1;font-weight:bold;color:#ff9a4d}@media(max-width:374px){#rmode{font-size:10px}}
+document.head.append(E("style",`#rmode{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;line-height:1;font-weight:bold;color:#fff}@media(max-width:374px){#rmode{font-size:10px}}
 .pcol>.q{position:relative;top:21px}`));
 </script>
 <script>
@@ -1303,9 +1303,12 @@ if(done&&!moved&&v===10&&cellMode&&onSel){msk.delete(idx(...first));if(!msk.size
 up(e);if(board.join()===b0&&redo0.length)redo=redo0;};
 // 選択中に色を選んだら、次の操作を案内する
 pal.addEventListener("click",()=>{if(msk.size&&brush<9)say(brush?`白枠の中を1回タップすると、全部${NM[brush]}に`:"白枠の中を1回タップすると、全部消えます");});}
-// 白いボタン（A・R）は白枠が見えないので、選択中はオレンジの枠にする
-for(const b of pal.children)if(b.textContent==="A"||b.textContent==="R")b.classList.add("wht");
-document.head.append(E("style",`#pal .wht.on{outline-color:#ff6a00}`));
+// A＝I〜Sの全色（上から赤・オレンジ・黄・黄緑・水色・青・紫）、R＝白（範囲選択の枠と同じ色）。Rの選択中は、白枠の内側に黒い線を付ける
+{const p=t=>[...pal.children].find(b=>b.textContent===t),C=[4,2,3,7,1,6,5].map(i=>COL[i]);
+p("A").style.background="linear-gradient(to bottom,"+C.map((h,i)=>`${h} ${i*100/7}% ${(i+1)*100/7}%`).join()+")";p("R").style.background="#fff";p("R").classList.add("wht");}
+// 選択中の白枠：ボタンの一番外側をすき間なく囲む（枠の下に色を敷かないので、角からも色がにじまない）。白いRだけ、枠の内側に黒い線を1本入れる
+{const r="inset 0 0 0 var(--in,1px) #000";
+document.head.append(E("style",`#pal button{box-sizing:border-box;padding:0;line-height:.9}#pal button.on{border:3px solid #fff;background-clip:padding-box!important;background-origin:padding-box!important;padding:0}#pal .wht.on{box-shadow:${r}}#pal .wht.on.press{box-shadow:${r},inset 0 0 14px 4px #0009!important}@media(max-height:620px){body #te .pcol #pal .wht{--in:.67px;padding:0;line-height:1;font-size:16px!important}}`));}
 </script>
 </body>
 </html>
