@@ -14,7 +14,7 @@ body>nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:#
 nav,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}nav button,.row button{flex:1;width:auto;min-width:56px;min-height:48px;margin:3px 0;padding:8px}
 canvas{display:block;width:100%;max-width:min(100%,32vh);min-width:240px;margin:6px auto;touch-action:none;background:#000}button{touch-action:manipulation}
 select,input{font-size:16px;min-height:36px;background:#222;color:#fff}label{display:inline-flex;gap:3px;align-items:center;min-height:44px;margin-right:8px}
-#pal button{min-width:44px;flex:0 1 18%;color:#000}#pal button:first-child{color:#fff}#pal .on{outline:3px solid #fff;outline-offset:-4px}[hidden]{display:none}
+#pal button{min-width:44px;flex:0 1 18%;color:#000}#pal .on{outline:3px solid #fff;outline-offset:-4px}[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -433,17 +433,26 @@ const L=box("side"),R=box("side two");ab("up").textContent="▲";ab("down").text
 act.left=()=>set(from(rows(board).map(r=>[...r.slice(1),0])));act.right=()=>set(from(rows(board).map(r=>[0,...r.slice(0,9)])));
 L.append(...["undo","redo","fill","del","mir","clr","up","down"].map(ab),Btn("◀",()=>act.left()),Btn("▶",()=>act.right()));
 const main=box("edit",L,cv,pal);te.prepend(main);
-[["A",9],["矩形",10]].forEach(([t,v])=>{const b=Btn(t,()=>{brush=v;if(v===10)sel=null;ed2();[...pal.children].forEach(c=>c.classList.toggle("on",c===b));});b.style.background="#fff";pal.append(b);});
+[["A",9],["矩形",10]].forEach(([t,v])=>{const b=Btn(t,()=>{brush=v;if(v===10){sel=null;noMsk();}ed2();[...pal.children].forEach(c=>c.classList.toggle("on",c===b));});b.style.background="#fff";pal.append(b);});
 [...pal.children].slice(0,9).forEach(b=>{const f=b.onclick;b.onclick=()=>{f();ed2();};});
 const io=$$("io"),ioRow=box("ctl",ab("imp"),ab("exp"),Btn("全選択コピー",()=>copy(io,$$("es"))),Btn("クリア",()=>io.value=""));io.after(ioRow);io.style.height="64px";
 let sel=null,drag=null,path=[];
+let msk=new Set(),lim=null; // msk：Rの2本指操作で選んだマス　lim：その時に対象にした範囲
+const noMsk=()=>{msk=new Set();lim=null;};
+function drawMsk(g){const at=i=>[i%10,Math.floor(i/10)-1];g.save();
+if(lim){g.setLineDash([9,7]);g.lineWidth=3;g.strokeStyle="#fffa";for(const i of lim){const[x,r]=at(i);edge(g,i,lim,x,r,1.5);}g.setLineDash([]);}
+for(const[w,c,d]of[[7,"#000",3.5],[4,"#fff",2]]){g.lineWidth=w;g.strokeStyle=c;g.lineCap="square";for(const i of msk){const[x,r]=at(i);edge(g,i,msk,x,r,d);}}g.restore();}
+function edge(g,i,S,x,r,d){const X=x*30,Y=r*30,on=(u,v)=>u>=0&&u<10&&S.has(i+u-x+v*10),l=(a,b,c,e)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.stroke();},L=on(x-1,0),R=on(x+1,0),U=on(x,-1),D=on(x,1),a=X+(L?0:d),b=X+30-(R?0:d),c=Y+(U?0:d),e=Y+30-(D?0:d);
+if(!L)l(X+d,c,X+d,e);if(!R)l(X+30-d,c,X+30-d,e);if(!U)l(a,Y+d,b,Y+d);if(!D)l(a,Y+30-d,b,Y+30-d);}
 const cellAt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(9,Math.floor((e.clientX-r.left)/r.width*10))),Math.max(0,Math.min(21,21-Math.floor((e.clientY-r.top)/r.height*22)))];};
-function ed2(){ed();const g=cv.getContext("2d");g.fillStyle="#fff8";for(const i of path)g.fillRect(i%10*30+4,(21-22+Math.floor(i/10))*30+4,22,22);if(sel){g.strokeStyle="#fff";g.lineWidth=4;g.strokeRect(sel[0]*30,(21-sel[3])*30,(sel[2]-sel[0]+1)*30,(sel[3]-sel[1]+1)*30);g.lineWidth=1;}}
+function ed2(){ed();const g=cv.getContext("2d");g.fillStyle="#fff8";for(const i of path)g.fillRect(i%10*30+4,(21-22+Math.floor(i/10))*30+4,22,22);if(sel){g.strokeStyle="#fff";g.lineWidth=4;g.strokeRect(sel[0]*30,(21-sel[3])*30,(sel[2]-sel[0]+1)*30,(sel[3]-sel[1]+1)*30);g.lineWidth=1;}if(msk.size)drawMsk(g);}
 const d0=cv.onpointerdown,m0=cv.onpointermove,u0=cv.onpointerup;
 cv.onpointerdown=e=>{if(brush<9)return d0(e);cv.setPointerCapture(e.pointerId);const[x,y]=cellAt(e);row=y;
-if(brush===9){path=canPaint(idx(x,y))?[idx(x,y)]:[];drag={};}else if(sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3])drag={x,y,s:sel.slice(),b:board.slice(),moved:false};else{drag={x,y};sel=[x,y,x,y];}ed2();};
+if(brush===9){path=canPaint(idx(x,y))?[idx(x,y)]:[];drag={};}else if(msk.has(idx(x,y)))drag={x,y,k:[...msk],b:board.slice(),moved:false};else if(sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3])drag={x,y,s:sel.slice(),b:board.slice(),moved:false};else{noMsk();drag={x,y};sel=[x,y,x,y];}ed2();};
 cv.onpointermove=e=>{if(brush<9)return m0(e);if(!drag)return;const[x,y]=cellAt(e);
 if(brush===9){const i=idx(x,y);if(!path.includes(i)&&path.length<4&&canPaint(i))path.push(i);}
+else if(drag.k){const X=drag.k.map(i=>i%10),Y=drag.k.map(i=>22-Math.floor(i/10)),dx=Math.max(-Math.min(...X),Math.min(9-Math.max(...X),x-drag.x)),dy=Math.max(-Math.min(...Y),Math.min(21-Math.max(...Y),y-drag.y));if((dx||dy)&&!drag.moved){save();drag.moved=true;}
+const n=drag.b.slice(),to=i=>i+dx-dy*10;for(const i of drag.k)n[i]=0;for(const i of drag.k)if(drag.b[i])n[to(i)]=drag.b[i];board=n;msk=new Set(drag.k.map(to));}
 else if(drag.s){const[a,b,c,d]=drag.s,dx=Math.max(-a,Math.min(9-c,x-drag.x)),dy=Math.max(-b,Math.min(21-d,y-drag.y));if((dx||dy)&&!drag.moved){save();drag.moved=true;}const n=drag.b.slice();for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)n[idx(i,j)]=0;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)n[idx(i+dx,j+dy)]=drag.b[idx(i,j)];board=n;sel=[a+dx,b+dy,c+dx,d+dy];}
 else sel=[Math.min(x,drag.x),Math.min(y,drag.y),Math.max(x,drag.x),Math.max(y,drag.y)];ed2();};
 cv.onpointerup=cv.onpointercancel=e=>{if(brush<9)return u0(e);if(brush===9&&drag){const pts=path.map(i=>[i%10,22-Math.floor(i/10)]),norm=c=>{const x=Math.min(...c.map(p=>p[0])),y=Math.min(...c.map(p=>p[1]));return c.map(p=>(p[0]-x)+":"+(p[1]-y)).sort().join();};
@@ -529,7 +538,7 @@ tab("te");
 {const k=[...pal.children],[e,x,a,r]=[k[0],k[8],k[9],k[10]];e.textContent="E";x.textContent="G";r.textContent="R";a.style.color="#000";e.style.color="#fff";pal.append(a,...k.slice(1,8),x,e,r);}
 // 枠の残像を消し、盤面外タップで選択解除
 const draw0=draw;draw=(c,f,g)=>{const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,300,660);draw0(c,f,g);};
-document.addEventListener("pointerdown",e=>{if(sel&&e.target!==cv&&!e.target.closest("#pal,.rowsel,[data-a=undo],[data-a=redo]")){sel=null;drag=null;ed2();}});
+document.addEventListener("pointerdown",e=>{if((sel||msk.size)&&e.target!==cv&&!e.target.closest("#pal,.rowsel,[data-a=undo],[data-a=redo]")){sel=null;noMsk();drag=null;ed2();}});
 $$("auto").checked=true;
 // 引く個数8〜10(次の巡を含む。多すぎるので5040通りを抽出)
 for(const n of[8,9,10])$$("pn").add(new Option(n,n));
@@ -560,7 +569,7 @@ const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
 // 盤面
 ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
 const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
-main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (I〜S) を押して離す。Eを押したまま続けて別の色も消せます<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
+main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (I〜G) を押して離す。Eを押したまま続けて別の色も消せます<br><b>特定の色を全部選択</b>：パレットのRを選択 → もう一度Rを押したまま、選びたい色 (I〜G) を押して離す。続けて別の色も追加でき、同じ色をもう一度押すと外れます<br>・先にRの範囲や行の⬜︎を選んでおくと、その中の色だけを選べます<br>・選択後は、別の色を選んでなぞると選んだマスだけ塗り替え、Rのまま選んだマスをドラッグすると移動、Rをタップか盤面の外で解除<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
 pal.children[9].click();
 // 解析
 $$("pn").parentNode.firstChild.textContent="ツモ個数 ";
@@ -896,7 +905,7 @@ document.head.append(E("style",`@media(max-width:375px){#tr.game .gb.rst.arm{fon
 document.head.append(E("style",``));
 document.head.append(E("style",``));
 // 行やRの範囲を選んでいる間は、その中だけ塗れる
-var canPaint=i=>{const x=i%10,y=22-Math.floor(i/10),p=window.rowPick?rowPick():-1;return p<0&&!sel||y===p||!!sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3];};
+var canPaint=i=>{const x=i%10,y=22-Math.floor(i/10),p=window.rowPick?rowPick():-1;return p<0&&!sel&&!msk.size||msk.has(i)||y===p||!!sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3];};
 paint=e=>{const[x,y]=cellAt_(e);if(canPaint(idx(x,y))){board[idx(x,y)]=brush;}ed2();};
 var cellAt_=e=>{const r=$$("cv").getBoundingClientRect();return[Math.max(0,Math.min(9,Math.floor((e.clientX-r.left)/r.width*10))),Math.max(0,Math.min(21,21-Math.floor((e.clientY-r.top)/r.height*22)))];};
 // 何も変わらなかった操作は、Undoの履歴に残さない
@@ -1217,31 +1226,40 @@ document.addEventListener("touchcancel",()=>{cur=null;last=now();lastTap=false;}
 <script>
 // ===== 盤面タブ：左のボタンと、2本指の操作 =====
 {const col=document.querySelector(".rowsel"),b=Btn("行追加",()=>act.add());b.dataset.a="add";ab("fill").before(b);ab("fill").remove();ab("del").remove();
-const NAME={I:"水色",L:"オレンジ",O:"黄色",Z:"赤",T:"紫",J:"青",S:"緑"},es=$$("es"),say=t=>{delete es.dataset.hold;es.textContent=t;};
+const NAME={I:"水色",L:"オレンジ",O:"黄色",Z:"赤",T:"紫",J:"青",S:"緑",G:"グレー"},es=$$("es"),say=t=>{delete es.dataset.hold;es.textContent=t;};
 // 案内は指を押している間だけ出し、離したらすぐ元の文言に戻す
 const guide=t=>{es.dataset.hold="1";es.textContent=t;},unguide=()=>{clearTimeout(tip);if(es.dataset.hold){delete es.dataset.hold;es.textContent="";}};
-let eHold=null,rowHold=null,used=false,down=new Map(),tip=0;
+let rHold=null,rUsed=false,eHold=null,rowHold=null,used=false,down=new Map(),tip=0;
 const hint=f=>{clearTimeout(tip);tip=setTimeout(f,350);},inside=(b,e)=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
-const wipe=c=>{const t=ti(c);if(!board.includes(t))return say(`${NAME[c]} (${c}) は盤面にありません`);set(board.map(v=>v===t?0:v));ed2();say(`${NAME[c]} (${c}) を全部消しました`);};
+const wipe=c=>{const t=c==="G"?8:ti(c);if(!board.includes(t))return say(`${NAME[c]} (${c}) は盤面にありません`);set(board.map(v=>v===t?0:v));ed2();say(`${NAME[c]} (${c}) を全部消しました`);};
+const mark=c=>{const t=c==="G"?8:ti(c),p=rowPick(),n=`${NAME[c]} (${c})`,A=new Set();
+if(sel||p>=0){for(let y=0;y<22;y++)for(let x=0;x<10;x++)if(y===p||sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3])A.add(idx(x,y));}
+const L=A.size?A:lim,hit=board.map((v,i)=>i).filter(i=>i>=10&&i<230&&board[i]===t&&(!L||L.has(i)));if(!hit.length)return say(`${n} は${L?"範囲の中":"盤面"}にありません`);
+rUsed=true;lim=L;sel=null;rowSet(-1);const off=hit.every(i=>msk.has(i));hit.forEach(i=>off?msk.delete(i):msk.add(i));if(!msk.size)lim=null;ed2();say(off?`${n} の選択を外しました`:`${n} を全部選択しました`);};
 const rowDo=k=>{const y=rowPick();if(y<0)return;used=true;(k==="E"?act.del:act.fill)();ed2();say(`${y+1}段目を${k==="E"?"削除しました":"埋めました"}`);};
 // 盤面左の⬜︎を押している間
 col.addEventListener("pointerdown",e=>{rowHold=e.pointerId;used=false;hint(()=>{const y=rowPick();if(rowHold===null||y<0||brush!==0&&brush!==8)return;guide(brush===0?`このまま E を押すと ${y+1}段目を削除`:`このまま G を押すと ${y+1}段目を埋める`);});});
 const rowEnd=e=>{if(e.pointerId!==rowHold)return;rowHold=null;unguide();if(used){used=false;rowSet(-1);}};col.addEventListener("pointerup",rowEnd);col.addEventListener("pointercancel",rowEnd);
 // パレット：押した時に状態を決め、同じ場所で離した時だけ実行する
-pal.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const k=b.textContent,multi=rowHold!==null||down.size>0;let job=null;
+pal.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const k=b.textContent;if(k==="R")rUsed=false;const multi=rowHold!==null||down.size>0;let job=null;
 if(rowHold!==null&&(k==="E"&&brush===0||k==="G"&&brush===8))job=()=>{if(rowHold!==null)rowDo(k);};
 else if(eHold!==null&&NAME[k])job=()=>{if(eHold!==null)wipe(k);};
-else if(k==="E"&&brush===0&&!multi){eHold=e.pointerId;hint(()=>{if(eHold!==null)guide("このまま I〜S を押すと、その色を全部消去");});}
+else if(k==="E"&&brush===0&&!multi){eHold=e.pointerId;hint(()=>{if(eHold!==null)guide("このまま I〜G を押すと、その色を全部消去");});}
+else if(rHold!==null&&NAME[k])job=()=>{if(rHold!==null)mark(k);};
+else if(k==="R"&&brush===10&&!multi){rHold=e.pointerId;hint(()=>{if(rHold!==null)guide("このまま I〜G を押すと、その色を全部選択");});}
 else if(multi)job=()=>b.click();
 if(job)clearTimeout(tip);down.set(e.pointerId,{b,job});});
-const palEnd=e=>{const d=down.get(e.pointerId);if(!d)return;down.delete(e.pointerId);if(d.job){if(e.type==="pointerup"&&inside(d.b,e))d.job();if(d.job&&e.type==="pointerup")mute={b:d.b,t:performance.now()};}if(e.pointerId===eHold){eHold=null;unguide();}};
+const palEnd=e=>{const d=down.get(e.pointerId);if(!d)return;down.delete(e.pointerId);if(d.job){if(e.type==="pointerup"&&inside(d.b,e))d.job();if(d.job&&e.type==="pointerup")mute={b:d.b,t:performance.now()};}if(e.pointerId===eHold){eHold=null;unguide();}if(e.pointerId===rHold){rHold=null;unguide();}};
+// 色を選んだ後にRから指を離しても、選択を消さない
+{const b=[...pal.children].find(b=>b.textContent==="R"),f=b.onclick;b.onclick=()=>{if(rUsed){rUsed=false;return;}f();};}
+for(const k of["undo","redo"]){const f=act[k];act[k]=()=>{f();ed2();};}
 let mute=null;document.addEventListener("pointerup",palEnd);document.addEventListener("pointercancel",palEnd);
 // 2本指の操作に続けて出る標準のクリックで、パレットの選択が変わらないようにする
 document.addEventListener("click",e=>{if(mute&&e.isTrusted&&performance.now()-mute.t<350&&mute.b.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();}},true);
 pal.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});}
 document.head.append(E("style",`#pal,#pal button{touch-action:none!important}`));
 // 黒いEは暗い影が見えないので、押している間は内側を白く光らせる
-{const e=[...pal.children].find(b=>b.textContent==="E");e.id="palE";
+{const e=[...pal.children].find(b=>b.textContent==="E");e.id="palE";{const p=t=>[...pal.children].find(b=>b.textContent===t);pal.append(p("A"),e,p("R"));} // 並び：I〜S・G・A・E・R（GとEを離して、2本指で押しやすくする）
 document.head.append(E("style",`#pal #palE.press{box-shadow:inset 0 0 12px 3px #fffd,inset 0 0 0 1px #fff!important;filter:none}`));}
 </script>
 </body>
