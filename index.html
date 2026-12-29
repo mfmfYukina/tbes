@@ -560,7 +560,7 @@ const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
 // 盤面
 ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
 const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
-main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行を埋める／行削除：選択した行が対象<br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
+main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (I〜S) を押して離す。Eを押したまま続けて別の色も消せます<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
 pal.children[9].click();
 // 解析
 $$("pn").parentNode.firstChild.textContent="ツモ個数 ";
@@ -641,15 +641,15 @@ document.head.append(E("style",`.hq{display:flex;align-items:center;gap:34px}.hq
 const cvw=box("cvw"),hl=box("hl"),col=box("rowsel"),L=main.firstChild;cv.before(cvw);cvw.append(cv,hl);
 const mark=()=>{[...col.children].forEach((b,i)=>b.classList.toggle("on",21-i===pick));hl.hidden=pick<0;hl.style.top=(21-pick)/22*100+"%";};
 for(let i=0;i<22;i++){const b=Btn("",null);b.setAttribute("aria-label",(22-i)+"段目を選択");col.append(b);}
-cvw.before(col);mark();window.rowPick=()=>pick;
+cvw.before(col);mark();window.rowPick=()=>pick;window.rowSet=n=>{pick=n;mark();};
 // タップでも、押したまま上下にスライドしても選べる（選択中の行をタップすると解除）
 let sl_=null;const rowAt=e=>{const r=col.getBoundingClientRect();return 21-Math.max(0,Math.min(21,Math.floor((e.clientY-r.top)/r.height*22)));};
 col.onpointerdown=e=>{e.preventDefault();try{col.setPointerCapture(e.pointerId);}catch(x){}const y=rowAt(e);sl_={y,was:y===pick,moved:false};pick=y;$$("es").textContent="";mark();};
 col.onpointermove=e=>{if(!sl_)return;const y=rowAt(e);if(y!==pick){sl_.moved=true;pick=y;mark();}};
 col.onpointerup=()=>{if(sl_&&sl_.was&&!sl_.moved){pick=-1;mark();}sl_=null;};col.onpointercancel=()=>sl_=null;
 col.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});col.oncontextmenu=e=>e.preventDefault();
-const need=fn=>()=>{if(pick<0){$$("es").textContent="先に盤面左の四角で行を選択してください";return;}row=pick;fn();};
-act.fill=need(act.fill);act.del=need(act.del);
+const need=fn=>()=>{if(pick<0){$$("es").textContent="先に盤面左の⬜︎で行を選択してください";return;}row=pick;fn();};
+act.add=need(()=>{const r=rows(board);r.splice(row,0,Array(10).fill(0));set(from(r.slice(0,22)));});act.fill=need(act.fill);act.del=need(act.del);
 act.gray=()=>set(board.map(v=>v?8:0));ab("clr").after(Btn("グレー",()=>act.gray()));
 const help=main.querySelector("button.q");help.classList.remove("br");main.append(box("pcol",pal,help));
 ioRow.prepend(Btn("貼り付け",()=>pasteInto(io)));ioRow.className="ctl four";
@@ -980,7 +980,7 @@ document.head.append(E("style",`#roles{display:flex;gap:8px;flex-wrap:nowrap;whi
 <script>
 // 盤面タブのメッセージ：入力欄の2行目に重ねて3秒だけ出す（盤面の大きさは変えない）
 {const es=$$("es"),w=box("iow");io.before(w);w.append(io,es);let t=0;
-new MutationObserver(()=>{clearTimeout(t);if(es.textContent)t=setTimeout(()=>es.textContent="",3000);}).observe(es,{childList:true});}
+new MutationObserver(()=>{clearTimeout(t);if(es.textContent&&!es.dataset.hold)t=setTimeout(()=>es.textContent="",3000);}).observe(es,{childList:true});}
 // 入力欄の中身が変わったら欄全体を描き直す（Safariで入力例が途中で切れるのを防ぐ）
 {const again=e=>{const n=e.repaint_=(e.repaint_||0)+1;requestAnimationFrame(()=>{e.style.backgroundColor="#232323";setTimeout(()=>{if(e.repaint_===n)e.style.backgroundColor="";},80);});};
 for(const e of document.querySelectorAll("textarea,input:not([type=checkbox]):not([type=range])")){const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),"value");
@@ -1170,10 +1170,10 @@ for(const n of["pointerdown","pointerup","mousedown","mouseup","touchstart","tou
 window.addEventListener("focusin",e=>{if(busy&&!okT(e.target)&&ctrl(e.target))e.target.blur();},true);
 const shut=f=>(...a)=>busy?undefined:f(...a);for(const k in act)act[k]=shut(act[k]);tab=shut(tab);load=shut(load);}
 // ===== 押している間の見た目 =====
-{let b=null,t0=0;const off=()=>{const x=b;b=null;if(x)setTimeout(()=>x.classList.remove("press"),Math.max(0,90-(performance.now()-t0)));};
-document.addEventListener("pointerdown",e=>{off();const x=e.target.closest&&e.target.closest("button");if(!x||x.disabled||x.closest(".rowsel")||x.matches(".pk,.grip"))return;b=x;t0=performance.now();x.classList.add("press");},true);
-document.addEventListener("pointermove",e=>{if(!b)return;const r=b.getBoundingClientRect();if(e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)off();},true);
-for(const n of["pointerup","pointercancel"])document.addEventListener(n,off,true);
+{const P=new Map(),off=id=>{const p=P.get(id);if(!p)return;P.delete(id);setTimeout(()=>{if(![...P.values()].some(q=>q.x===p.x))p.x.classList.remove("press");},Math.max(0,90-(performance.now()-p.t)));};
+document.addEventListener("pointerdown",e=>{off(e.pointerId);const x=e.target.closest&&e.target.closest("button");if(!x||x.disabled||x.closest(".rowsel")||x.matches(".pk,.grip"))return;P.set(e.pointerId,{x,t:performance.now()});x.classList.add("press");},true);
+document.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p)return;const r=p.x.getBoundingClientRect();if(e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)off(e.pointerId);},true);
+for(const n of["pointerup","pointercancel"])document.addEventListener(n,e=>off(e.pointerId),true);
 const g=document.querySelector(".grip");g.addEventListener("pointerdown",()=>g.classList.add("on"));for(const n of["pointerup","pointercancel","lostpointercapture"])g.addEventListener(n,()=>g.classList.remove("on"));}
 document.head.append(E("style",`button.press{box-shadow:inset 0 4px 7px #000b,inset 0 -2px 3px #fff5,inset 0 0 0 1px #0006!important;filter:brightness(.8);transform:translateY(1px) scale(.97)}
 .pk.on,.grip.on{filter:none;box-shadow:0 0 0 4px #ffd60a!important;z-index:2}
@@ -1213,6 +1213,36 @@ document.addEventListener("touchend",e=>{const c=cur;cur=null;last=now();lastTap
 const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])"))a.blur();if(c.moved)return;
 const p=e.changedTouches[0],hit=document.elementFromPoint(p.clientX,p.clientY),b=c.t.closest("button,label,input[type=checkbox],#modal");if(b&&hit&&(b===hit||b.contains(hit)))b.click();},{capture:true,passive:false});
 document.addEventListener("touchcancel",()=>{cur=null;last=now();lastTap=false;},true);}
+</script>
+<script>
+// ===== 盤面タブ：左のボタンと、2本指の操作 =====
+{const col=document.querySelector(".rowsel"),b=Btn("行追加",()=>act.add());b.dataset.a="add";ab("fill").before(b);ab("fill").remove();ab("del").remove();
+const NAME={I:"水色",L:"オレンジ",O:"黄色",Z:"赤",T:"紫",J:"青",S:"緑"},es=$$("es"),say=t=>{delete es.dataset.hold;es.textContent=t;};
+// 案内は指を押している間だけ出し、離したらすぐ元の文言に戻す
+const guide=t=>{es.dataset.hold="1";es.textContent=t;},unguide=()=>{clearTimeout(tip);if(es.dataset.hold){delete es.dataset.hold;es.textContent="";}};
+let eHold=null,rowHold=null,used=false,down=new Map(),tip=0;
+const hint=f=>{clearTimeout(tip);tip=setTimeout(f,350);},inside=(b,e)=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
+const wipe=c=>{const t=ti(c);if(!board.includes(t))return say(`${NAME[c]} (${c}) は盤面にありません`);set(board.map(v=>v===t?0:v));ed2();say(`${NAME[c]} (${c}) を全部消しました`);};
+const rowDo=k=>{const y=rowPick();if(y<0)return;used=true;(k==="E"?act.del:act.fill)();ed2();say(`${y+1}段目を${k==="E"?"削除しました":"埋めました"}`);};
+// 盤面左の⬜︎を押している間
+col.addEventListener("pointerdown",e=>{rowHold=e.pointerId;used=false;hint(()=>{const y=rowPick();if(rowHold===null||y<0||brush!==0&&brush!==8)return;guide(brush===0?`このまま E を押すと ${y+1}段目を削除`:`このまま G を押すと ${y+1}段目を埋める`);});});
+const rowEnd=e=>{if(e.pointerId!==rowHold)return;rowHold=null;unguide();if(used){used=false;rowSet(-1);}};col.addEventListener("pointerup",rowEnd);col.addEventListener("pointercancel",rowEnd);
+// パレット：押した時に状態を決め、同じ場所で離した時だけ実行する
+pal.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const k=b.textContent,multi=rowHold!==null||down.size>0;let job=null;
+if(rowHold!==null&&(k==="E"&&brush===0||k==="G"&&brush===8))job=()=>{if(rowHold!==null)rowDo(k);};
+else if(eHold!==null&&NAME[k])job=()=>{if(eHold!==null)wipe(k);};
+else if(k==="E"&&brush===0&&!multi){eHold=e.pointerId;hint(()=>{if(eHold!==null)guide("このまま I〜S を押すと、その色を全部消去");});}
+else if(multi)job=()=>b.click();
+if(job)clearTimeout(tip);down.set(e.pointerId,{b,job});});
+const palEnd=e=>{const d=down.get(e.pointerId);if(!d)return;down.delete(e.pointerId);if(d.job){if(e.type==="pointerup"&&inside(d.b,e))d.job();if(d.job&&e.type==="pointerup")mute={b:d.b,t:performance.now()};}if(e.pointerId===eHold){eHold=null;unguide();}};
+let mute=null;document.addEventListener("pointerup",palEnd);document.addEventListener("pointercancel",palEnd);
+// 2本指の操作に続けて出る標準のクリックで、パレットの選択が変わらないようにする
+document.addEventListener("click",e=>{if(mute&&e.isTrusted&&performance.now()-mute.t<350&&mute.b.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();}},true);
+pal.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});}
+document.head.append(E("style",`#pal,#pal button{touch-action:none!important}`));
+// 黒いEは暗い影が見えないので、押している間は内側を白く光らせる
+{const e=[...pal.children].find(b=>b.textContent==="E");e.id="palE";
+document.head.append(E("style",`#pal #palE.press{box-shadow:inset 0 0 12px 3px #fffd,inset 0 0 0 1px #fff!important;filter:none}`));}
 </script>
 </body>
 </html>
