@@ -1311,6 +1311,10 @@ p("A").style.background="linear-gradient(to bottom,"+C.map((h,i)=>`${h} ${i*100/
 document.head.append(E("style",`#pal button{box-sizing:border-box;padding:0;line-height:.9}#pal button.on{border:3px solid #fff;background-clip:padding-box!important;background-origin:padding-box!important;padding:0}#pal .wht.on{box-shadow:${r}}#pal .wht.on.press{box-shadow:${r},inset 0 0 14px 4px #0009!important}@media(max-height:620px){body #te .pcol #pal .wht{--in:.67px;padding:0;line-height:1;font-size:16px!important}}`));}
 // 開いた直後は、パレットを何も選んでいない状態にする（-1＝未選択）
 brush=-1;for(const b of pal.children)b.classList.remove("on");
+// 「読込」「書出し」の先頭にマークを付ける（受け皿に入る矢印＝読込、出る矢印＝書出し）
+{const svg=d=>`<svg class="io-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5V21h19v-6.5"/><path d="${d}"/></svg>`,IN=svg("M12 2.5v12.5M7 10.2l5 5 5-5"),OUT=svg("M12 15V2.8M7 7.6l5-5 5 5");
+for(const b of document.querySelectorAll("button")){const t=b.textContent.trim();if(t==="読込"||t==="書出し"){b.insertAdjacentHTML("afterbegin",t==="読込"?IN:OUT);b.classList.add("io-b");}}
+document.head.append(E("style",`button.io-b{white-space:nowrap;padding-left:0!important;padding-right:0!important}.io-i{width:1em;height:1em;margin-right:.18em;vertical-align:-.1em;pointer-events:none}`));}
 </script>
 </body>
 </html>
