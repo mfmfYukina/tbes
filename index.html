@@ -1198,5 +1198,21 @@ const home=()=>{if(document.body.classList.contains("play")&&!typing()&&(window.
 window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));}
 document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,.over,#modal,#modal>div{overscroll-behavior:contain}`));
 </script>
+<script>
+// ===== 素早い連続タップで拡大鏡が出るのを防ぐ =====
+// 前のタッチから0.7秒以内のタッチだけ標準の動作を止め、代わりにここでボタンを押す
+{let last=-1e9,lastTap=false,cur=null;const now=()=>performance.now(),el=e=>e.target.nodeType===1?e.target:e.target.parentElement;
+const native=t=>t.closest("textarea,select,input:not([type=checkbox]),#modal>div"); // 文字の入力・選択に使う所は標準のまま
+const own=t=>tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
+document.addEventListener("touchstart",e=>{const t=el(e);cur=null;if(!t||e.touches.length!==1)return;const p=e.touches[0],quick=now()-last<700&&(lastTap||document.body.classList.contains("play"));
+cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
+document.addEventListener("touchmove",e=>{if(!cur)return;const p=e.touches[0];if(Math.hypot(p.clientX-cur.x,p.clientY-cur.y)>10)cur.moved=true;
+// 解析タブ：止めたタッチでもスクロールはできるようにする
+if(cur.mine&&cur.moved&&!document.body.classList.contains("play")&&!document.querySelector("#modal"))window.scrollBy(0,cur.py-p.clientY);cur.py=p.clientY;},{capture:true,passive:true});
+document.addEventListener("touchend",e=>{const c=cur;cur=null;last=now();lastTap=!!c&&!c.moved;if(!c||!c.mine)return;if(e.cancelable)e.preventDefault();
+const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])"))a.blur();if(c.moved)return;
+const p=e.changedTouches[0],hit=document.elementFromPoint(p.clientX,p.clientY),b=c.t.closest("button,label,input[type=checkbox],#modal");if(b&&hit&&(b===hit||b.contains(hit)))b.click();},{capture:true,passive:false});
+document.addEventListener("touchcancel",()=>{cur=null;last=now();lastTap=false;},true);}
+</script>
 </body>
 </html>
