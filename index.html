@@ -571,7 +571,7 @@ const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
 // 盤面
 ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
 const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
-main.append(qb("盤面タブの使い方","E：消去　I〜S：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (I〜G) を押して離す。Eを押したまま続けて別の色も消せます<br><b>特定の色を全部選択</b>：パレットのRを選択 → もう一度Rを押したまま、選びたい色 (I〜G) を押して離す。続けて別の色も追加でき、同じ色をもう一度押すと外れます<br>・先にRの範囲や行の⬜︎を選んでおくと、その中の色だけを選べます<br><b>1マスずつ選択</b>：パレットのRを選択 → もう一度Rを押したまま、Aを押して離すと切り替わります（盤面の右下に、今の選び方を表示。同じ操作で四角の選択に戻ります）<br>・空いているマスをタップかなぞると追加、選んだマスをタップすると外れます<br>・四角で選んだ範囲や、色で選んだマスに足したり外したりもできます<br><b>選んだマスをまとめて塗り替え</b>：上の操作で選んだ後、パレットで別の色を選び、白枠の中のマスを1回タップすると、選んだマスが全部その色に変わります（Eなら全部消えます）<br>・なぞった時は、通ったマスだけ変わります<br>・白枠の外は塗れません。Rのまま白枠の中をドラッグすると移動、Rを短くタップか盤面の外で解除<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
+main.append(qb("盤面タブの使い方","E：消去　Z〜T：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (Z〜G) を押して離す。Eを押したまま続けて別の色も消せます<br><b>特定の色を全部選択</b>：パレットのRを選択 → もう一度Rを押したまま、選びたい色 (Z〜G) を押して離す。続けて別の色も追加でき、同じ色をもう一度押すと外れます<br>・先にRの範囲や行の⬜︎を選んでおくと、その中の色だけを選べます<br><b>1マスずつ選択</b>：パレットのRを選択 → もう一度Rを押したまま、Aを押して離すと切り替わります（盤面の右下に、今の選び方を表示。同じ操作で四角の選択に戻ります）<br>・空いているマスをタップかなぞると追加、選んだマスをタップすると外れます<br>・四角で選んだ範囲や、色で選んだマスに足したり外したりもできます<br><b>選んだマスをまとめて塗り替え</b>：上の操作で選んだ後、パレットで別の色を選び、白枠の中のマスを1回タップすると、選んだマスが全部その色に変わります（Eなら全部消えます）<br>・なぞった時は、通ったマスだけ変わります<br>・白枠の外は塗れません。Rのまま白枠の中をドラッグすると移動、Rを短くタップか盤面の外で解除<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、URL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
 pal.children[9].click();
 // 解析
 $$("pn").parentNode.firstChild.textContent="ツモ個数 ";
@@ -1254,10 +1254,10 @@ const rowEnd=e=>{if(e.pointerId!==rowHold)return;rowHold=null;unguide();if(used)
 pal.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const k=b.textContent;if(k==="R")rUsed=false;const multi=rowHold!==null||down.size>0;let job=null;
 if(rowHold!==null&&(k==="E"&&brush===0||k==="G"&&brush===8))job=()=>{if(rowHold!==null)rowDo(k);};
 else if(eHold!==null&&NAME[k])job=()=>{if(eHold!==null)wipe(k);};
-else if(k==="E"&&brush===0&&!multi){eHold=e.pointerId;hint(()=>{if(eHold!==null)guide("このまま I〜G を押すと、その色を全部消去");});}
+else if(k==="E"&&brush===0&&!multi){eHold=e.pointerId;hint(()=>{if(eHold!==null)guide("このまま Z〜G を押すと、その色を全部消去");});}
 else if(rHold!==null&&NAME[k]){rUsed=true;job=()=>{if(rHold!==null)mark(k);};} // 押し間違えて外で離しても、今の選択は消さない
 else if(rHold!==null&&k==="A"){rUsed=true;job=()=>{if(rHold!==null)swap();};}
-else if(k==="R"&&brush===10&&!multi){rHold=e.pointerId;if(e.pointerType==="touch")job=()=>b.click();hint(()=>{if(rHold!==null&&msk.size)rUsed=true;if(rHold!==null)guide("このまま I〜G：その色を全部選択　A："+(cellMode?"四角の選択に戻す":"1マスずつ選択"));});}
+else if(k==="R"&&brush===10&&!multi){rHold=e.pointerId;if(e.pointerType==="touch")job=()=>b.click();hint(()=>{if(rHold!==null&&msk.size)rUsed=true;if(rHold!==null)guide("このまま Z〜G：その色を全部選択　A："+(cellMode?"四角の選択に戻す":"1マスずつ選択"));});}
 else if(multi||e.pointerType==="touch")job=()=>b.click();
 if(job&&e.pointerId!==rHold)clearTimeout(tip);down.set(e.pointerId,{b,job});});
 const palEnd=e=>{const d=down.get(e.pointerId);if(!d)return;down.delete(e.pointerId);if(d.job&&e.type==="pointerup"&&inside(d.b,e))d.job();if(e.pointerId===eHold){eHold=null;unguide();}if(e.pointerId===rHold){rHold=null;unguide();}};
@@ -1269,7 +1269,7 @@ document.addEventListener("pointerup",palEnd);document.addEventListener("pointer
 pal.addEventListener("touchstart",e=>{if(e.cancelable)e.preventDefault();},{passive:false});}
 document.head.append(E("style",`#pal,#pal button{touch-action:none!important}`));
 // 黒いEは暗い影が見えないので、押している間は内側を白く光らせる
-{const e=[...pal.children].find(b=>b.textContent==="E");e.id="palE";{const p=t=>[...pal.children].find(b=>b.textContent===t);pal.append(p("A"),e,p("R"));} // 並び：I〜S・G・A・E・R（GとEを離して、2本指で押しやすくする）
+{const e=[...pal.children].find(b=>b.textContent==="E");e.id="palE";{const p=t=>[...pal.children].find(b=>b.textContent===t);pal.append(...[..."ZLOSIJTGA"].map(p),e,p("R"));} // 並び：Aの虹色と同じ 赤〜紫、その下にG・A・E・R（GとEを離して、2本指で押しやすくする）
 document.head.append(E("style",`#pal #palE.press{box-shadow:inset 0 0 12px 3px #fffd,inset 0 0 0 1px #fff!important;filter:none}`));}
 // 今の選び方は、盤面の右下（盤面の右端に右揃え）に表示する。Rを選択中だけ出す
 {const h=[...$$("te").querySelectorAll("small")].find(e=>e.textContent.startsWith("行の操作は")),m=E("span","");m.id="rmode";h.style.position="relative";h.append(m);
