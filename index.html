@@ -615,10 +615,10 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,3,4,5,8,10,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環も考慮して計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します<br><br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環も考慮して計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消（設置とホールドを1回ずつ戻す・やり直す）<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します<br><br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
-rcRow.append(Btn("書出し",()=>{if(curList&&!man){rc.value=curList.map(r=>r.code).join("\n");return;}rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
+rcRow.append(Btn("書出し",()=>{if(curList&&!man){rc.value=curList.map(r=>r.code).join("\n");return;}rc.value=withLog(man?(hist.some(h=>h.op)?enc(start0,hist.filter(h=>h.op).map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
 const lc=E("label",'<input type="checkbox" id="lastclr"><span>最終手の<br>ライン消去</span>');{const w=box("line mid");pos.before(w);w.append(pos,lc);}
 show=i=>{man=null;if(!frames.length)return;at=Math.max(0,Math.min(frames.length-1,i));const f=frames[at];draw(rv,at&&at===frames.length-1&&$$("lastclr").checked?lock(f.b,0,null):f.b);info(f.hold,f.next);sl.max=frames.length-1;sl.value=at;pos.textContent=`${at} / ${frames.length-1}手目`;};
 $$("lastclr").onchange=()=>{if(!man&&!viewShown())show(at);};
@@ -633,9 +633,9 @@ const begin=fn=>()=>{const old=man;fn();if(man&&man!==old){hist=[];future=[];set
 let init=null;const fresh_=()=>{hist=[];future=[];start0=man.f.slice();man.log=[{b:man.f.slice(),hold:man.h,next:N[man.t]+man.q.slice(0,6).join(""),w:0,k:0},{...disp(),w:1,k:0}];turn=snap();view();};
 window.G={undo:()=>undoM(),redo:()=>redoM(),restart:()=>{if(!man||!init)return;restore(init);hist=[];future=[];start0=man.f.slice();},reset:()=>{if(!man)return;Object.assign(man,{f:nil(),over:false,r:0,x:4,y:19,held:false,h:"",q:resetQ()});bag();man.t=ti(man.q.shift());bag();$$("rs").textContent="";fresh_();}};
 const mbtn=$$("mb"),mrb=$$("mr");mbtn.onclick=begin(mbtn.onclick);mrb.onclick=begin(()=>{if(!frames.length)return;const f=frames[at],field=lock(f.b,0,null),list=[...(f.next||"")];let hold=f.hold||"",cur=list.shift();if(!cur&&hold){cur=hold;hold="";}stop();$$("rs").textContent="";man={f:field,q:list,h:hold,held:false,loop:loopQ()};spawn(cur);view();});mbtn.textContent="盤面から";mrb.textContent="この手から";
-const ctl0=ctl;ctl=a=>{if(!man)return;if(man.over)return;if(a!=="hd"){const k=sig();ctl0(a);if(sig()!==k)rec(a);return;}const n=N[man.t],f=man.f;let y=man.y;while(free(man.r,man.x,y-1))y--;const c=cells(n,man.r,man.x,y),op={t:man.t,r:man.r,x:man.x,y,c};const g=f.slice();c.forEach(([X,Y])=>g[idx(X,Y)]=man.t);ctl0(a);recDrop(g);hist.push({s:turn,op,hold:man.h,next:man.q.slice(0,7).join("")});future=[];turn=snap();};
+const ctl0=ctl;ctl=a=>{if(!man)return;if(man.over)return;if(a!=="hd"){const k=sig(),b4=a==="h"&&!man.held?snap():null;ctl0(a);if(sig()!==k)rec(a);if(b4&&man.held){hist.push({s:b4});future=[];turn=snap();}return;}const n=N[man.t],f=man.f;let y=man.y;while(free(man.r,man.x,y-1))y--;const c=cells(n,man.r,man.x,y),op={t:man.t,r:man.r,x:man.x,y,c};const g=f.slice();c.forEach(([X,Y])=>g[idx(X,Y)]=man.t);ctl0(a);recDrop(g);hist.push({s:turn,op,hold:man.h,next:man.q.slice(0,7).join("")});future=[];turn=snap();};
 const undoM=()=>{if(!man||!hist.length)return;const h=hist.pop();future.push({h,after:turn});restore(h.s);},redoM=()=>{if(!man||!future.length)return;const{h,after}=future.pop();hist.push(h);restore(after);};
-const play=$$("play"),play0=play.onclick;play.onclick=()=>{if(man&&hist.length){const h=hist.slice();load({code:enc(start0,h.map(e=>e.op)),path:h,q:h[0].s.q&&N[h[0].s.t]+h[0].s.q.slice(0,6).join("")});}play0();};
+const play=$$("play"),play0=play.onclick;play.onclick=()=>{const h=hist.filter(e=>e.op),f0=hist[0];if(man&&h.length)load({code:enc(start0,h.map(e=>e.op)),path:h,q:f0.s.q&&N[f0.s.t]+f0.s.q.slice(0,6).join("")});play0();};
 let t1,t2;const halt=()=>{clearTimeout(t1);clearInterval(t2);};
 document.querySelectorAll("[data-c]").forEach(b=>{const a=b.dataset.c;if(!["l","r","d"].includes(a))return;b.onclick=null;b.onpointerdown=e=>{e.preventDefault();halt();try{b.setPointerCapture(e.pointerId);}catch(x){}ctl(a);t1=setTimeout(()=>t2=setInterval(()=>ctl(a),33),117);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=halt;b.oncontextmenu=e=>e.preventDefault();});
 botP.className="ops";botP.style.bottom="";const sr=box("ctl",mq,mbtn,mrb);mRow.remove();botP.replaceChildren(sr,mv1,mv2,box("ctl",Btn("一手戻す",undoM),Btn("戻しを取消",redoM)));mv1.className=mv2.className="ctl";
@@ -1299,7 +1299,7 @@ document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matche
 // 前のタッチから0.7秒以内のタッチだけ標準の動作を止め、代わりにここでボタンを押す
 {let last=-1e9,lastTap=false,cur=null;const now=()=>performance.now(),el=e=>e.target.nodeType===1?e.target:e.target.parentElement;
 const native=t=>t.closest("textarea,select,input:not([type=checkbox]),#modal>div"); // 文字の入力・選択に使う所は標準のまま
-const own=t=>!!t.closest("#sbar")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
+const own=t=>!!t.closest("#sbar,#selpop")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
 document.addEventListener("touchstart",e=>{const t=el(e);cur=null;if(!t||e.touches.length!==1)return;const p=e.touches[0],quick=now()-last<700&&(lastTap||document.body.classList.contains("play"));
 cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
 document.addEventListener("touchmove",e=>{if(!cur)return;const p=e.touches[0];if(Math.hypot(p.clientX-cur.x,p.clientY-cur.y)>10)cur.moved=true;
@@ -1416,19 +1416,23 @@ document.head.append(E("style",`@media(max-width:339px){.mirl label:nth-of-type(
 const mark=()=>{const a=editing();document.body.classList.toggle("typing",!!a);document.querySelectorAll(".inscroll").forEach(e=>e!==a&&e.classList.remove("inscroll"));if(a)a.classList.toggle("inscroll",a.tagName==="TEXTAREA"&&a.scrollHeight>a.clientHeight+1);};
 for(const n of["focusin","input"])document.addEventListener(n,mark,true);document.addEventListener("focusout",()=>setTimeout(mark,0),true);
 document.head.append(E("style",`html:has(body.typing),html body.typing.typing,html body.typing.typing *{touch-action:none!important}html body.typing.typing textarea.inscroll,html body.typing.typing #modal>div,html body.typing.typing #modal>div *{touch-action:pan-y!important}html body.typing.typing input:focus{touch-action:pan-x!important}html body.typing.typing input[type=range]{touch-action:manipulation!important}`));
-// 2. それでもiPhoneが画面を動かした時は、元の位置に戻す。キーボードが出る時の自動の移動（入力欄が見える位置へ）は邪魔しない
-const vv=window.visualViewport,pos=()=>vv?vv.pageTop:window.scrollY;let base=null,hold=false,quiet=0,timer=0,giveUp=false,raf=0;
-const settle=ms=>{quiet=performance.now()+ms;base=null;clearTimeout(timer);timer=setTimeout(()=>{if(editing())base=pos();},ms);};
-document.addEventListener("focusin",()=>{giveUp=false;hold=false;if(editing())settle(700);},true);
-document.addEventListener("focusout",()=>{base=null;hold=false;clearTimeout(timer);},true);
-if(vv)vv.addEventListener("resize",()=>{if(editing())settle(500);});
-document.addEventListener("input",()=>{if(!hold&&editing())settle(300);},true); // 改行などで欄が動いた時は、その位置を新しい基準にする
-document.addEventListener("touchstart",()=>{if(!editing())return;hold=true;if(performance.now()>quiet)base=pos();},{capture:true,passive:true});
-document.addEventListener("touchend",e=>{if(!e.touches.length)setTimeout(()=>{hold=false;},500);},{capture:true,passive:true});
-// touchcancel（拡大鏡に切り替わった合図）の後は指を離したことが分からないので、次に触るか入力するまで固定を続ける
-const back=()=>{raf=0;const a=editing();if(!a||!hold||giveUp||base===null||document.querySelector("#modal"))return;const d=pos()-base;if(Math.abs(d)<2)return;window.scrollTo(0,window.scrollY-d);
-setTimeout(()=>{const b=base===null?0:Math.abs(pos()-base);if(b>Math.abs(d)+30){giveUp=true;a.scrollIntoView({block:"nearest"});}},120);};
-const moved=()=>{if(!raf)raf=requestAnimationFrame(back);};window.addEventListener("scroll",moved,{passive:true});if(vv)vv.addEventListener("scroll",moved);}
+// 2. それでもiPhoneが画面を動かした時は、動いた分だけ中身を逆にずらして、見た目の位置を保つ（元の位置へ戻す命令は、iPhoneでは効かない）
+const vv=window.visualViewport;let S=null,T=0,timer=0,raf=0;
+const m=()=>!vv?window.scrollY:document.body.classList.contains("play")?vv.offsetTop:vv.pageTop;
+const put=t=>{t=Math.abs(t)<1?0:Math.round(t);if(t===T)return;T=t;document.body.style.transform=t?`translateY(${t}px)`:"";};
+const seen=()=>{const a=editing();if(!a||!vv)return true;const r=a.getBoundingClientRect(),t=vv.offsetTop,b=t+vv.height;return Math.min(r.bottom,b)-Math.max(r.top,t)>Math.min(30,r.height*.6);};
+// 入力欄を選んだ直後やキーボードが出る時の、iPhoneの自動の移動が終わってから固定する
+const settle=ms=>{S=null;clearTimeout(timer);timer=setTimeout(()=>{if(!editing())return;S=m()-T;if(!seen()){put(0);S=m();}},ms);};
+const hold=()=>{raf=0;if(S===null||!editing()||document.querySelector("#modal"))return;put(m()-S);if(!seen()){put(0);S=m();}};
+const moved=()=>{if(S!==null&&!raf)raf=requestAnimationFrame(hold);};
+document.addEventListener("focusin",()=>{if(editing())settle(700);},true);
+document.addEventListener("focusout",()=>{S=null;clearTimeout(timer);put(0);},true);
+if(vv){vv.addEventListener("resize",()=>{if(editing())settle(500);});vv.addEventListener("scroll",moved);}window.addEventListener("scroll",moved,{passive:true});
+document.addEventListener("input",()=>{if(editing()&&!T)settle(300);},true); // 改行などで欄が動いた時は、その位置を新しい基準にする
+document.addEventListener("touchmove",moved,{capture:true,passive:true});setInterval(()=>{if(S!==null&&Math.abs(m()-S-T)>=1)moved();},60); // 動いた通知が来ない時の備え
+// 3. 入力欄を素早く2回触って長押しした時は、拡大鏡を出さない（1回の長押しでは今まで通り出る）
+let last=-1e9,lx=0,ly=0;document.addEventListener("touchstart",e=>{const a=editing(),t=e.touches[0];if(a&&e.target===a&&e.touches.length===1&&performance.now()-last<700&&Math.hypot(t.clientX-lx,t.clientY-ly)<60&&e.cancelable)e.preventDefault();lx=t.clientX;ly=t.clientY;},{capture:true,passive:false});
+for(const n of["touchend","touchcancel"])document.addEventListener(n,()=>{last=performance.now();},{capture:true,passive:true});}
 // ===== 解析タブのスクロールバー =====
 // iPhone標準のバーは、つかんで動かすと端を越えてしまうので隠し、端で必ず止まるバーに置き換える
 if(matchMedia("(pointer:coarse)").matches){const bar=E("div","<i></i>");bar.id="sbar";document.body.append(bar);const root=document.documentElement,on=()=>!document.body.classList.contains("play")&&!document.body.classList.contains("typing")&&!document.querySelector("#modal");
@@ -1441,6 +1445,29 @@ bar.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault();if(!grab
 for(const n of["touchend","touchcancel"])bar.addEventListener(n,()=>{grab=null;bar.classList.remove("grab");show();});
 const t0=tab;tab=id=>{t0(id);grab=null;bar.classList.remove("show","grab");};
 document.head.append(E("style",`html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#sbar{position:fixed;top:0;right:0;width:22px;z-index:8;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sbar.show{opacity:1;pointer-events:auto}#sbar i{position:absolute;top:0;bottom:0;right:3px;width:4px;border-radius:4px;background:#8c8c8c;transition:width .12s}#sbar.grab i{width:9px;background:#b5b5b5}`));}
+</script>
+<script>
+// ===== プルダウン =====
+// iPhone標準のリストは余白までスクロールできてしまうので、タッチの時は中身ぴったりのリストを出す（値はもとのselectのまま）
+{let pop=null,down=null;const close=()=>{if(pop){pop.remove();pop=null;}};
+const open=s=>{close();const L=[...s.options].filter(o=>!o.hidden),W=innerWidth,H=innerHeight,h=Math.max(32,Math.min(46,Math.floor((H-24)/L.length))),box=E("div","");pop=E("div","");pop.id="selpop";
+for(const o of L){const b=E("div",`<i>${o.index===s.selectedIndex?"✓":""}</i><span></span>`);b.lastChild.textContent=o.text;b.style.height=h+"px";b.dataset.i=o.index;if(o.index===s.selectedIndex)b.className="cur";box.append(b);}
+pop.append(box);document.body.append(pop);const r=s.getBoundingClientRect(),ph=Math.min(L.length*h,H-16);box.style.height=ph+"px";box.style.overflowY=L.length*h>ph?"auto":"hidden";
+const w=box.offsetWidth;box.style.left=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2))+"px";
+const up=r.top-ph-6,dn=r.bottom+6;box.style.top=(dn+ph<=H-8?dn:up>=8?up:Math.max(8,Math.min(H-ph-8,r.top+r.height/2-ph/2)))+"px";
+const c=box.querySelector(".cur");if(c)box.scrollTop=c.offsetTop-ph/2+h/2;
+let st=null;const at=e=>{const t=e.changedTouches[0],q=document.elementFromPoint(t.clientX,t.clientY);return q&&q.closest("#selpop>div>div");},mk=x=>box.querySelectorAll(".hot").forEach(e=>e!==x&&e.classList.remove("hot"));
+pop.addEventListener("touchstart",e=>{e.preventDefault();const t=e.touches[0];st={y:t.clientY,s:box.scrollTop,m:false,out:!box.contains(e.target)};const x=at(e);mk(x);if(x)x.classList.add("hot");},{passive:false});
+pop.addEventListener("touchmove",e=>{e.preventDefault();if(!st)return;const dy=st.y-e.touches[0].clientY;if(box.scrollHeight>box.clientHeight+1){if(Math.abs(dy)>8)st.m=true;if(st.m){box.scrollTop=st.s+dy;mk(null);}}else{const x=at(e);mk(x);if(x)x.classList.add("hot");}},{passive:false}); // 全部見えている時は動かず、指を滑らせて選べる
+pop.addEventListener("touchend",e=>{e.preventDefault();if(!st)return;const x=at(e),q=st;st=null;mk(null);if(q.out&&!x)return close();if(q.m||!x)return;close();pick(s,+x.dataset.i);},{passive:false});
+pop.addEventListener("click",e=>{const x=e.target.closest("#selpop>div>div");close();if(x)pick(s,+x.dataset.i);});};
+const pick=(s,i)=>{if(s.selectedIndex===i)return;s.selectedIndex=i;for(const n of["input","change"])s.dispatchEvent(new Event(n,{bubbles:true}));};
+const sel=e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;return t&&t.closest("select");};
+document.addEventListener("touchstart",e=>{const s=sel(e),t=e.touches[0];down=s&&e.touches.length===1?{s,x:t.clientX,y:t.clientY}:null;},{capture:true,passive:true});
+document.addEventListener("touchend",e=>{const d=down,t=e.changedTouches[0];down=null;if(!d||pop)return;const moved=Math.hypot(t.clientX-d.x,t.clientY-d.y)>10;if(e.cancelable)e.preventDefault();if(moved||d.s.disabled)return;const a=document.activeElement;if(a&&a!==document.body)a.blur();open(d.s);},{capture:true,passive:false});
+document.addEventListener("touchcancel",()=>{down=null;},true);window.addEventListener("resize",close);document.addEventListener("visibilitychange",close);
+const t0=tab;tab=id=>{close();t0(id);};
+document.head.append(E("style",`#selpop{position:fixed;inset:0;z-index:9000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#selpop>div{position:absolute;min-width:120px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#2c2c2e;border-radius:14px;box-shadow:0 8px 30px #000c,0 0 0 1px #555;overscroll-behavior:none;scrollbar-width:none}#selpop>div>div{display:flex;align-items:center;gap:8px;padding:0 18px 0 12px;font-size:17px;color:#fff;white-space:nowrap;box-sizing:border-box;border-top:1px solid #444}#selpop>div>div:first-child{border-top:0;border-radius:14px 14px 0 0}#selpop>div>div:last-child{border-radius:0 0 14px 14px}#selpop i{width:18px;font-style:normal;color:#5aa2ff}#selpop .cur{font-weight:bold}#selpop .hot{background:#3b82f6}#selpop .hot i{color:#fff}`));}
 </script>
 </body>
 </html>
