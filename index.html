@@ -82,7 +82,7 @@ function dec(code){
       if(same)rep=rd(1);
     }
     const v=rd(3),t=v%8,r=FROT[Math.floor(v/8)%4],loc=Math.floor(v/32)%240,fl=Math.floor(v/7680);
-    if(fl&8){const len=rd(2);for(let i=0;i<Math.ceil(len/4);i++)rd(5);}
+    if(fl&8){const len=rd(2);let cs="";for(let i=0;i<Math.ceil(len/4);i++){let w=rd(5);for(let k=0;k<4;k++){cs+=String.fromCharCode(w%96+32);w=Math.floor(w/96);}}(pages.cm=pages.cm||[]).push(cs.slice(0,len));}
     let piece=null;
     if(t){
       const n=N[t],[ax,ay]=adj(n,r);
@@ -445,7 +445,7 @@ const data=cands.map(d=>({...d,...scan(d,req)})).filter(d=>d.set);if(!data.lengt
 const m=minimum(data.map(d=>d.set),cap),pct=v=>(bits(v)/Q.length*100).toFixed(2)+"%";
 const spins=list=>$$("calc").checked?[1,2,3].map(s=>["TSS","TSD","TST"][s-1]+" "+pct(list.reduce((u,d)=>u|scan(d,s).set,0n))).join(" / ")+"\n":"";
 let t=`${title}全体 ${pct(m.all)} (${bits(m.all)}/${Q.length}) / 選出${m.best.length}件 ${pct(m.got)}${m.exact?"":" ※近似"}\n`+spins(data);
-for(const i of m.best){const d=data[i],view=d.base.slice();d.pcs.forEach(p=>p.c.forEach(([x,y])=>view[idx(x,y)]=p.t));d.path=coverer(d.base,d.pcs,d.voids,hold,req)(d.q0);const code=enc(d.base,d.path.map(p=>p.op)),r={code,path:d.path,q:d.q0.slice(0,7),view};t+=`# ${d.name}（${d.pcs.length}ミノ） ${pct(d.set)}\n${spins([d])}${encView(view,d.base,d.path.map(p=>p.op))}\n`;results.push(r);$$("res").append(Btn(`▶ ${title}${d.name} ${pct(d.set)}`,()=>load(r)));}return t;};
+for(const i of m.best){const d=data[i],view=d.base.slice();d.pcs.forEach(p=>p.c.forEach(([x,y])=>view[idx(x,y)]=p.t));d.path=coverer(d.base,d.pcs,d.voids,hold,req)(d.q0);const code=enc(d.base,d.path.map(p=>p.op)),r={code,path:d.path,q:d.q0.slice(0,7),view,queue:d.q0};t+=`# ${d.name}（${d.pcs.length}ミノ） ${pct(d.set)}\n${spins([d])}${encView(view,d.base,d.path.map(p=>p.op),d.q0)}\n`;results.push(r);$$("res").append(Btn(`▶ ${title}${d.name} ${pct(d.set)}`,()=>load(r)));}return t;};
 function newHole(base,g,rs,only){const cov=(f,x,y)=>{if(f[idx(x,y)])return false;for(let v=y+1;v<23;v++)if(f[idx(x,v)])return true;return false;};return rs.some((o,y)=>{for(let x=0;x<10;x++)if(cov(g,x,y)&&!cov(base,x,o)&&(!only||only.has(idx(x,o))))return true;return false;});}
 solve=(src,Q)=>{const pick=n=>new Set($$("on"+n).checked?src.map((v,i)=>v===+$$("c"+n).value?i:-1).filter(i=>i>=0):[]);
 const fill=pick("Fill"),free=pick("Free"),voids=pick("Void"),base=src.map(v=>v===8?8:0),H=+ht.value,allow=$$("lid").checked,manual=fill.size||free.size;
@@ -539,8 +539,8 @@ $$("src").after(h1,h2,h3);
 const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};auto.onchange=grey;grey();
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
-spd.innerHTML=[.25,.5,.75,1,1.5,2,4,8,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1手ずつ（0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンクか https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手の後に行を消すか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します","q br"));
+spd.innerHTML=[.25,.5,.75,1,1.5,2,3,4,5,8,10,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンクか https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「盤面から」か「この手から」で開始<br>左右移動とソフトドロップは長押しで連続<br>操作中は▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>中央の十字をドラッグすると左右の間隔と高さを調整<br>左の列：初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
 rcRow.append(Btn("書出し",()=>{if(curList&&!man){rc.value=curList.map(r=>r.code).join("\n");return;}rc.value=withLog(man?(hist.length?enc(start0,hist.map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
@@ -808,8 +808,8 @@ newHole=(base,g,rs)=>rs.some((o,y)=>{for(let x=0;x<10;x++)if(covered(g,x,y)&&!co
 const parse=list=>{const all=list.map(c=>dec(c.slice(5)));return{pages:all.flat(),raw:all.flatMap(a=>a.raw)};};
 const added=(page,field)=>{const c=[];let t=0;page.forEach((v,j)=>{if(v&&v!==field[j]){t=v;c.push([j%10,22-Math.floor(j/10)]);}});return c.length===4?toOp(t,c):null;};
 const isView=({pages:p,raw:r})=>p.length>2&&r[0].some(v=>v>0&&v<8)&&p[0].join()===r[0].join()&&p[1].join()===r[1].join()&&r[1].every((v,i)=>v===(r[0][i]===8?8:0));
-const encView=(view,base,ops)=>{let s="",prev=nil();const wr=(v,n)=>{for(let i=0;i<n;i++){s+=B[v%64];v=Math.floor(v/64);}};
-const page=(f,op,fl)=>{let same=true;for(let k=0;k<240;){const d=f[k]-prev[k];let l=1;while(k+l<240&&f[k+l]-prev[k+l]===d)l++;if(d)same=false;wr((d+8)*240+l-1,2);k+=l;}if(same)wr(0,1);let v=16;if(op){const n=N[op.t],[ax,ay]=adj(n,op.r);v=op.t+FROT[op.r]*8+idx(op.x-ax,op.y-ay)*32;}wr(v+fl*7680,3);prev=op?lock(f,0,op):fl&16?f:lock(f,0,null);};
+const encView=(view,base,ops,queue)=>{let s="",prev=nil(),first=true;const wr=(v,n)=>{for(let i=0;i<n;i++){s+=B[v%64];v=Math.floor(v/64);}};
+const page=(f,op,fl)=>{let same=true;for(let k=0;k<240;){const d=f[k]-prev[k];let l=1;while(k+l<240&&f[k+l]-prev[k+l]===d)l++;if(d)same=false;wr((d+8)*240+l-1,2);k+=l;}if(same)wr(0,1);let v=16;if(op){const n=N[op.t],[ax,ay]=adj(n,op.r);v=op.t+FROT[op.r]*8+idx(op.x-ax,op.y-ay)*32;}const cm=op&&first&&queue?escape(`#Q=[](${queue[0]})${queue.slice(1)}`):"";if(op)first=false;wr(v+(fl+(cm?8:0))*7680,3);if(cm){wr(cm.length,2);for(let i=0;i<cm.length;i+=4){let w=0;for(let k=3;k>=0;k--)w=w*96+(i+k<cm.length?cm.charCodeAt(i+k)-32:0);wr(w,5);}}prev=op?lock(f,0,op):fl&16?f:lock(f,0,null);};
 page(view,null,20);let f=base;page(f,null,0);for(const op of ops){page(f,op,0);f=lock(f,0,op);}
 let out=s.slice(0,42),rest=s.slice(42);if(rest)out+="?"+rest.match(/.{1,47}/g).join("?");return"v115@"+out;};
 let cur=null,shown=false;Object.assign(window,{encView,viewShown:()=>shown,hasView:()=>!!cur,showView:()=>{stop();show(0);shown=true;draw(rv,cur);info("",frames[0].next);},
@@ -820,7 +820,7 @@ const load5=load;load=r=>{let q=r;const c=codes(r.code);
 if(!r.code.includes("#r=")&&c.length){const d=parse(c);if(isView(d)){const base=d.raw[1],ops=[];for(let i=2;i<d.pages.length;i++)ops.push(added(d.pages[i],d.raw[i]));if(ops.every(o=>o))q={code:enc(base,ops),view:d.raw[0]};}}
 cur=q.view||null;load5(q);shown=!!cur;if(shown){draw(rv,cur);info("",frames[0].next);}};
 const show5=show;show=i=>{shown=false;show5(i);};
-const w0=withLog;withLog=base=>{if(cur&&!man&&!det){const d=parse(codes(base));return encView(cur,d.raw[0],d.pages.map((p,i)=>added(p,d.raw[i])));}return w0(base);};
+const w0=withLog;withLog=base=>{if(cur&&!man&&!det){const d=parse(codes(base));return encView(cur,d.raw[0],d.pages.map((p,i)=>added(p,d.raw[i])),window.curQ);}return w0(base);};
 for(const id of["mb","mr"])$$(id).addEventListener("click",()=>{cur=null;shown=false;},true);
 const pb=$$("play"),play5=pb.onclick;pb.onclick=()=>{if(shown&&!timer){show(0);pb.textContent="❚❚";timer=setTimeout(()=>{timer=null;play5();},100);return;}play5();};}
 document.head.append(E("style",`#tc h3.hq>span{white-space:nowrap}#modal>div{padding-bottom:0!important}#modal>div>small:last-child{bottom:0}`));
@@ -865,7 +865,7 @@ document.head.append(E("style",`.ops .ctl.sr{gap:4px}.ops .ctl.sr label{flex:0 0
 body #te .pcol #pal button{font-size:20px!important}body #te .edit>.side:not(.two){gap:4px}body #te .pcol #pal{gap:4px}
 body #te .edit>.side:not(.two) button{font-size:min(16px,calc(var(--c)*.8))!important}body #te .edit>.side:not(.two) button.arr,body #te .edit>.side:not(.two) button.arw{font-size:24px!important}
 body #te .four button{height:48px}body #te .four button:nth-child(-n+3){font-size:min(18px,calc((100vw - 40px)/5/4.5))!important}
-body .row.eq.top3>button{font-size:17px!important;height:56px;line-height:1.3}body .row.eq.bot3>#Out{font-size:24px!important;letter-spacing:4px;text-indent:4px}`));
+body .row.eq.top3>button{font-size:17px!important;height:56px;line-height:1.3}body .row.eq.bot3>#Out{font-size:21px!important;letter-spacing:3px;text-indent:3px}`));
 // 「盤面から」「この手から」は下の「ソフト」「ハード」と同じ位置と幅
 document.head.append(E("style",`body .ops .ctl.sr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}body .ops .ctl.sr #mq{grid-column:1/-1;width:100%}body .ops .ctl.sr label{grid-column:1/3}body .ops .ctl.sr button{width:100%;min-width:0}`));
 $$("lid").parentNode.id="lidl";
@@ -1043,6 +1043,36 @@ document.head.append(E("style",`button.danger{background:#d9443f!important}.toas
 // リンクから開いた時も、複数なら1本ずつにする
 {const t=takeTrip(),z=/[?&]z=/.test(location.search);if(t&&z)window.takeBack=d=>backTrip(t,d,location.href);else if(t){const d=$$("rc").value,h=location.href;$$("rc").value="";backTrip(t,isLinks(d)?d:"",h);}else if($$("rc").value)guard("rs",openRc);}
 document.head.append(E("style",`@media(max-width:350px){body .row.eq.top3>button{font-size:15px!important}}`));
+// 指が盤面の外にある間は、塗り・A・Rのどれも反応しない（盤面内に戻れば続きから）
+{const c=$$("cv"),mv=c.onpointermove;c.onpointermove=e=>{const r=c.getBoundingClientRect();if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;mv(e);};}
+</script>
+<script>
+// ===== コマ送り：ホールドとライン消去を省略しない =====
+var curQ="",komas=null,kp=0;
+{const quiz=t=>{for(const c of t.match(/[vmd]115@[A-Za-z0-9+\/?]+/g)||[])try{for(const m of dec(c.slice(5)).cm||[]){const q=unescape(m).match(/^#Q=\[([IOTSZJL]?)\]\(([IOTSZJL]?)\)([IOTSZJL]*)/);if(q)return{h:q[1],q:q[2]+q[3]};}}catch(e){}return null;};
+const full=b=>{for(let y=0;y<22;y++)if(b.slice(idx(0,y),idx(0,y)+10).every(v=>v))return true;return false;};
+const after=b=>lock(b,0,null),withMino=(b,p)=>{const n=b.slice();if(p)for(const[x,y]of cells(p,0,4,19))if(!n[idx(x,y)])n[idx(x,y)]=ti(p);return n;};
+// 置いた順とツモ順から、どの手でホールドしたかを割り出す
+const holds=q=>{let cur=q.q[0]||"",i=1,h=q.h;const out=[];for(let k=1;k<frames.length;k++){const b=k>1?after(frames[k-1].b):frames[0].b,j=frames[k].b.findIndex((v,x)=>v&&v<8&&v!==b[x]),p=j<0?"":N[frames[k].b[j]];if(!p)return null;
+const was={cur,hold:h,next:q.q.slice(i,i+7)};let held=false;if(p!==cur){held=true;if(h===p)h=cur;else if(!h&&q.q[i]===p){h=cur;i++;}else return null;}
+out.push({held,p,was,hold:h,next:q.q.slice(i,i+7)});cur=q.q[i]||"";i++;}return out;};
+const build=q=>{komas=null;kp=0;if(det||man||frames.length<2)return;const H=q&&q.q?holds(q):null,L=frames.length-1;if(H){frames[0].hold=q.h;frames[0].next=q.q.slice(0,7);H.forEach((x,i)=>{frames[i+1].hold=x.hold;frames[i+1].next=x.next;});}
+komas=[{k:0,...frames[0]}];for(let k=1;k<=L;k++){const f=frames[k],x=H&&H[k-1],b=k>1?after(frames[k-1].b):frames[0].b;
+if(x&&x.held){if(x.was.cur)komas.push({k,b:withMino(b,x.was.cur),hold:x.was.hold,next:x.was.next});komas.push({k,b:withMino(b,x.p),hold:x.hold,next:x.next});}
+komas.push({k,b:f.b,hold:f.hold,next:f.next,put:true});
+if(full(f.b)){const c=after(f.b);if(k<L?c.every((v,i)=>!v||frames[k+1].b[i]===v):$$("lastclr").checked)komas.push({k,b:c,hold:f.hold,next:f.next});}}};
+const on=()=>!!komas&&!man&&!joined(),bar=()=>{sl.max=komas.length-1;sl.value=kp;};
+const showK=n=>{kp=Math.max(0,Math.min(komas.length-1,n));const c=komas[kp];show11(c.k);draw(rv,c.b);info(c.hold,c.next);bar();};
+const show11=show;show=i=>{show11(i);if(!komas)return;const n=komas.findIndex(c=>c.k===at&&(c.put||!at));if(n>=0)showK(n);};
+let lastQ=null;const load11=load;load=r=>{komas=null;lastQ=quiz(r.code)||(r.queue?{h:"",q:r.queue}:null);curQ=lastQ&&!lastQ.h?lastQ.q:"";load11(r);if(joined())return;build(lastQ);if(!komas)return;bar();info(viewShown()?"":komas[0].hold,komas[0].next);};
+const over=(id,f)=>{const b=$$(id),o=b.onclick;b.onclick=()=>on()&&!viewShown()?(stop(),f(o)):o();};
+over("first",()=>showK(0));over("nxt",()=>showK(kp+1));over("lastb",()=>showK(komas.length-1));over("prev",o=>kp?showK(kp-1):o());
+{const b=$$("lastb"),o=b.onclick;b.onclick=()=>{if(on()){stop();return showK(komas.length-1);}o();};}
+const si=sl.oninput;sl.oninput=e=>{if(!on())return si(e);stop();showK(+e.target.value);};
+$$("lastclr").onchange=()=>{if(man)return;const v=viewShown();if(!komas){if(!v)show(at);return;}const n=kp;build(lastQ);if(v)bar();else showK(n);};
+const b=$$("play"),old=b.onclick,go=()=>{b.textContent="❚❚";timer=setInterval(()=>kp<komas.length-1?showK(kp+1):stop(),700/+spd.value);};
+b.onclick=()=>{if(!on())return old();if(timer)return stop();if(viewShown()){showK(0);b.textContent="❚❚";timer=setTimeout(()=>{timer=null;go();},100);return;}if(kp>=komas.length-1)showK(0);go();};}
+if($$("rc").value&&frames.length&&!man&&!window.takeBack)guard("rs",openRc);
 </script>
 </body>
 </html>
