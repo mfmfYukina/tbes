@@ -1292,23 +1292,25 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)heal();});w
 {const c=$$("cv"),dn=c.onpointerdown,mv=c.onpointermove,up=c.onpointerup,NM=["","水色 (I)","オレンジ (L)","黄色 (O)","赤 (Z)","紫 (T)","青 (J)","緑 (S)","グレー (G)"],say=t=>$$("es").textContent=t;
 let onSel=false,id=null,first=null,prev=null,moved=false,tapFill=false,redo0=[],b0="";
 const out=e=>{const r=c.getBoundingClientRect();return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom;};
-c.onpointerdown=e=>{if(id!==null&&id!==e.pointerId)return; // 盤面は1本の指だけで操作する
+c.onpointerdown=e=>{if(brush<0)return say("塗る・消す・範囲選択は、先に右のパレットをタップ");if(id!==null&&id!==e.pointerId)return; // 盤面は1本の指だけで操作する
 id=e.pointerId;first=prev=cellAt_(e);moved=false;tapFill=brush<9&&msk.has(idx(...first));onSel=brush===10&&msk.has(idx(...first));redo0=redo.slice();b0=board.join();dn(e);};
-c.onpointermove=e=>{if(e.pointerId!==id)return mv(e);if(out(e)){prev=null;moved=true;return;}const q=cellAt_(e);if(q[0]!==first[0]||q[1]!==first[1])moved=true;
+c.onpointermove=e=>{if(brush<0)return;if(e.pointerId!==id)return mv(e);if(out(e)){prev=null;moved=true;return;}const q=cellAt_(e);if(q[0]!==first[0]||q[1]!==first[1])moved=true;
 if(prev&&(brush<=9||cellMode&&!onSel)){const dx=q[0]-prev[0],dy=q[1]-prev[1],m=Math.max(Math.abs(dx),Math.abs(dy));if(brush!==9||!dx||!dy)for(let j=1;j<m;j++){const i=idx(prev[0]+Math.round(dx*j/m),prev[1]+Math.round(dy*j/m));if(brush===10){msk.add(i);continue;}if(!canPaint(i))continue;if(brush<9)board[i]=brush;else if(!path.includes(i)&&path.length<4)path.push(i);}}
 prev=q;mv(e);};
-c.onpointerup=c.onpointercancel=e=>{if(id!==null&&e.pointerId!==id)return;const done=id!==null&&e.type==="pointerup",v=brush;id=null;
+c.onpointerup=c.onpointercancel=e=>{if(brush<0)return;if(id!==null&&e.pointerId!==id)return;const done=id!==null&&e.type==="pointerup",v=brush;id=null;
 if(done&&!moved&&v<9&&msk.size){if(tapFill){for(const i of msk)board[i]=v;say(board.join()===b0?"もう全部その色です":v?`選んだ${msk.size}マスを${NM[v]}にしました`:`選んだ${msk.size}マスを消しました`);}else if(!canPaint(idx(...first)))say("白枠の中だけ塗れます（解除は R をタップ）");}
 if(done&&!moved&&v===10&&cellMode&&onSel){msk.delete(idx(...first));if(!msk.size)lim=null;}
 up(e);if(board.join()===b0&&redo0.length)redo=redo0;};
 // 選択中に色を選んだら、次の操作を案内する
-pal.addEventListener("click",()=>{if(msk.size&&brush<9)say(brush?`白枠の中を1回タップすると、全部${NM[brush]}に`:"白枠の中を1回タップすると、全部消えます");});}
+pal.addEventListener("click",()=>{if(msk.size&&brush>=0&&brush<9)say(brush?`白枠の中を1回タップすると、全部${NM[brush]}に`:"白枠の中を1回タップすると、全部消えます");});}
 // A＝I〜Sの全色（上から赤・オレンジ・黄・黄緑・水色・青・紫）、R＝白（範囲選択の枠と同じ色）。Rの選択中は、白枠の内側に黒い線を付ける
 {const p=t=>[...pal.children].find(b=>b.textContent===t),C=[4,2,3,7,1,6,5].map(i=>COL[i]);
 p("A").style.background="linear-gradient(to bottom,"+C.map((h,i)=>`${h} ${i*100/7}% ${(i+1)*100/7}%`).join()+")";p("R").style.background="#fff";p("R").classList.add("wht");}
 // 選択中の白枠：ボタンの一番外側をすき間なく囲む（枠の下に色を敷かないので、角からも色がにじまない）。白いRだけ、枠の内側に黒い線を1本入れる
 {const r="inset 0 0 0 var(--in,1px) #000";
 document.head.append(E("style",`#pal button{box-sizing:border-box;padding:0;line-height:.9}#pal button.on{border:3px solid #fff;background-clip:padding-box!important;background-origin:padding-box!important;padding:0}#pal .wht.on{box-shadow:${r}}#pal .wht.on.press{box-shadow:${r},inset 0 0 14px 4px #0009!important}@media(max-height:620px){body #te .pcol #pal .wht{--in:.67px;padding:0;line-height:1;font-size:16px!important}}`));}
+// 開いた直後は、パレットを何も選んでいない状態にする（-1＝未選択）
+brush=-1;for(const b of pal.children)b.classList.remove("on");
 </script>
 </body>
 </html>
