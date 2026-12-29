@@ -658,7 +658,7 @@ const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功�
 addQ(h1,"一括変換の使い方","完成系の図面（1ページ＝1パターン）を、tetgramなどのcover (セットアップ率計算) に貼れる形へまとめて変換します。<br><br><b>■ 自動積みの結果をtetgramで確認する</b><br>1. 下の「自動積み」で「出力」を押す<br>2.「リンクのみコピー」を押す<br>3. この画面の一番上の入力欄に「貼り付け」<br>4.「変換して手順を出力」を押す<br>5. 変換結果の「全コピー」を押す<br>6. tetgramのcover (セットアップ率計算) に貼り付ける<br>→ 全パターンのセットアップ率が一度に分かります<br>※3〜5の変換を通さず、出力したリンクを直接cover (セットアップ率計算) に貼ると正しく計算できないことがあります<br>※率を比べる時は、ツモ順やHoldの条件を同じにしてください<br><br><b>■ tetgramなどで探したパターンを使う</b><br>地形探索で出た全パターンのテト譜リンク (v115@…) を、上の3から同じ手順で変換できます<br><br><b>■ このツールだけで確認する</b><br>「変換して手順を出力」を押すと、「ツモ条件」の設定でセットアップ率も計算し、必要最小限のパターンを下の出力欄に出します。▶ボタンから、再生タブで1手ずつ確認できます。循環込みの率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）<br><br><b>■ ボタン</b><br><b>貼り付け</b>：コピー中のテト譜リンクを、今の内容の下に改行して追加<br><b>変換して手順を出力</b>：1パターン1行のcover (セットアップ率計算) 用コードに変換し、セットアップ率も計算<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。セットアップ率の計算を止めます（変換結果は残ります）<br><b>全コピー</b>：変換結果（全パターン分）をコピー<br><b>リンク全消し</b>：入力欄と変換結果を空に<br><br>※入力欄に残せるのは、テト譜リンク (v115@…) と https:// から始まるURLだけです。それ以外は自動で消去されます<br>※x.gdなどの短縮URLも入れられます（詳しくは、盤面タブの？に記載）");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ（来ないツモは計算に入れません）<br><b>除外</b>：ツモに来ないミノ（来るツモは計算に入れません）<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br><b>固定配置</b>：盤面に描いた場所へ必ず置くミノ（使い方は下に記載）<br><br><b>■ 同じミノで一緒に選べないもの</b><br>選べないものはグレーになります<table class=qt><tr><td><b>選んだもの</b></td><td><b>自動で入る</b></td><td><b>グレーになる</b></td></tr><tr><td>必須</td><td>－</td><td>除外</td></tr><tr><td>除外</td><td>－</td><td>必須・不使用・固定配置</td></tr><tr><td>不使用</td><td>必須</td><td>除外・固定配置</td></tr><tr><td>固定配置</td><td>必須</td><td>除外・不使用</td></tr><tr><td>直接指定</td><td>－</td><td>ツモ個数・必須・除外・不使用の全部</td></tr></table>※自動で入った必須は、元のチェックを外すと一緒に外れます。必須だけを自分で外すこともでき、その時は、そのミノが来ないツモも計算に入れます（固定配置のミノが来ないツモは、すぐに失敗として数えます）<br><br><b>■ 固定配置の使い方</b>（「自動積み」で使います）<br>1. 固定するミノにチェックを入れる<br>2. 盤面タブ（または地形の欄のテト譜）に、そのミノの色で置く形を4マス描く<br>3. 残りの埋めたい場所を、Fill・Freeの色で描いて「出力」<br>ほかの置き方は調べないので、探索も速くなります。1種類につき1個だけ固定できます。固定した場所に置けないツモは失敗として数えます<br><br><b>■ Fill・Free・Voidと色が重なった時</b><br>必須・除外・不使用・固定配置で選んだミノの色は、Fill・Free・Voidには使えません。重なると、Fill・Free・Voidの方のチェックが自動で外れ、黄色の文字でお知らせします。使う時は、Fill・Free・Voidの色を変えてからチェックを入れてください（重なりが無くなっても、自動では戻りません）<br><br><b>■ 「出力」を押してもエラーで止まる時</b><br>・固定配置のミノが、4マスちょうどでその形に描かれていない<br>・除外・不使用のミノが、その色と形で盤面に描かれている<br>・直接指定に無いミノが、その色と形で盤面に描かれている（Fill・Free・Voidで使っている色は、その範囲として扱うので止まりません）<br>・固定配置のミノが、直接指定に無い<br>盤面かチェックを直してから、もう一度押してください<br><br><b>■ 直接指定欄</b><br>入力している間は、ツモ個数・必須・除外・不使用は使いません（入っているチェックも無効です。欄を空にすると元に戻ります）。固定配置は一緒に使えます<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>※合わない内容を入力すると、その部分だけ自動で消去されます<br>「このミノ順を固定で繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます（この時だけ、ツモ個数も変えられます）<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ（来ないツモは計算に入れません）<br><b>除外</b>：ツモに来ないミノ（来るツモは計算に入れません）<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br><b>固定配置</b>：盤面に描いた場所へ必ず置くミノ（使い方は下に記載）<br><br><b>■ 同じミノで一緒に選べないもの</b><br>選べないものはグレーになります<table class=qt><tr><td><b>選んだもの</b></td><td><b>自動で入る</b></td><td><b>グレーになる</b></td></tr><tr><td>必須</td><td>－</td><td>除外</td></tr><tr><td>除外</td><td>－</td><td>必須・不使用・固定配置</td></tr><tr><td>不使用</td><td>必須</td><td>除外・固定配置</td></tr><tr><td>固定配置</td><td>必須</td><td>除外・不使用</td></tr><tr><td>直接指定</td><td>－</td><td>ツモ個数・必須・除外の全部</td></tr></table>※自動で入った必須は、元のチェックを外すと一緒に外れます。必須だけを自分で外すこともでき、その時は、そのミノが来ないツモも計算に入れます（固定配置のミノが来ないツモは、すぐに失敗として数えます）<br><br><b>■ 固定配置の使い方</b>（「自動積み」で使います）<br>1. 固定するミノにチェックを入れる<br>2. 盤面タブ（または地形の欄のテト譜）に、そのミノの色で置く形を4マス描く<br>3. 残りの埋めたい場所を、Fill・Freeの色で描いて「出力」<br>ほかの置き方は調べないので、探索も速くなります。1種類につき1個だけ固定できます。固定した場所に置けないツモは失敗として数えます<br><br><b>■ Fill・Free・Voidと色が重なった時</b><br>必須・除外・不使用・固定配置で選んだミノの色は、Fill・Free・Voidには使えません。重なると、Fill・Free・Voidの方のチェックが自動で外れ、黄色の文字でお知らせします。使う時は、Fill・Free・Voidの色を変えてからチェックを入れてください（重なりが無くなっても、自動では戻りません）<br><br><b>■ 「出力」を押してもエラーで止まる時</b><br>・固定配置のミノが、4マスちょうどでその形に描かれていない<br>・除外・不使用のミノが、その色と形で盤面に描かれている<br>・直接指定に無いミノが、その色と形で盤面に描かれている（Fill・Free・Voidで使っている色は、その範囲として扱うので止まりません）<br>・固定配置のミノが、直接指定に無い<br>盤面かチェックを直してから、もう一度押してください<br><br><b>■ 直接指定欄</b><br>入力している間は、ツモ個数・必須・除外は使いません（入っているチェックも無効です。欄を空にすると元に戻ります）。不使用と固定配置は一緒に使えます<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>※合わない内容を入力すると、その部分だけ自動で消去されます<br>「このミノ順を固定で繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます（この時だけ、ツモ個数も変えられます）<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
 addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidの自動チェック</b>：その色が盤面（または地形の欄のテト譜）に5マス以上塗られると、自動でチェックが入ります。自分で外した後は、塗り直して5マス以上になるか、色を選び直すまで戻りません。必須・除外・不使用・固定配置で選んでいる色には入りません<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>一部のミノだけ場所を決めたい時</b>：「ツモ条件」の「固定配置」を使います<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け</b>：今の内容の下に改行して追加（探索には最後に追加した分を使います）　<b>リンク全消し</b>：消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示<br><b>出力</b>：探索して、解ごとに「完成系の図面→置く前の盤面→手順」の順に入ったテト譜を出力<br><b>率の見方</b>：解ごとの率は、その組み方1つだけのセットアップ率で、循環（同じミノで同じ形になる別の組み方）は含みません。含めた率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）。「全体」は、見つかった解（違う形も含む）のどれかで組める割合です<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。押すとすぐ止まり、前の結果は残ります<br><b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー。再生タブのData欄に貼ると再生できます。tetgramのcover (セットアップ率計算) でセットアップ率を見る時は、一番上の一括変換に貼って変換した結果を使います（手順は一括変換の？に記載）<br><b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（最初に完成系の図面、▶で手順を再生）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
@@ -958,8 +958,8 @@ document.head.append(E("style",`body .ops .ctl.sr{display:grid;grid-template-col
 $$("lid").parentNode.id="lidl";
 document.head.append(E("style",`#lidl{display:flex;margin-right:0;white-space:nowrap;font-size:min(15px,calc((100vw - 52px)/21.5))}#lidl input{flex:none}`));
 // 不使用：ツモには来るが、積みには使わないミノ
-var direct=()=>!!$$("qs").value.trim(); // 直接指定を使っている間は、ツモ個数・必須・除外・不使用は使わない
-var unused=()=>direct()?[]:[...document.querySelectorAll("#unu input:checked")].map(e=>e.value);
+var direct=()=>!!$$("qs").value.trim(); // 直接指定を使っている間は、ツモ個数・必須・除外は使わない（不使用と固定配置は使える）
+var unused=()=>[...document.querySelectorAll("#unu input:checked")].map(e=>e.value);
 {const d=E("div","<span>不使用</span>"+[...P].map(c=>`<label><input type="checkbox" value="${c}">${c}</label>`).join(""));d.id="unu";$$("ex").after(d);
 for(const id of["must","ex"]){const t=$$(id).firstChild;if(t.nodeType===3)t.replaceWith(E("span",t.textContent.trim()));}
 
@@ -1016,20 +1016,20 @@ const sync=()=>{const D=direct();for(const c of P){const g=id=>$$(id).querySelec
 if(f.checked)u.checked=x.checked=false;else if(u.checked)x.checked=false;
 if(f.checked||u.checked){if(!was.has(c)){was.add(c);if(!m.checked){m.checked=true;auto.add(c);}}else if(!m.checked)auto.delete(c);}
 else if(was.delete(c)&&auto.delete(c))m.checked=false;
-m.disabled=D||x.checked;x.disabled=D||m.checked||u.checked||f.checked;u.disabled=D||x.checked||f.checked;f.disabled=!D&&(x.checked||u.checked);
+m.disabled=D||x.checked;x.disabled=D||m.checked||u.checked||f.checked;u.disabled=!D&&x.checked||f.checked;f.disabled=!D&&x.checked||u.checked;
 for(const i of[m,x,u,f])i.parentNode.style.opacity=i.disabled?.3:1;}
-for(const id of["must","ex","unu"])$$(id).firstElementChild.style.opacity=D?.3:1;};
+for(const id of["must","ex"])$$(id).firstElementChild.style.opacity=D?.3:1;};
 // 直接指定に出てくるミノの種類（書きかけで読めない時はnull）
 const spec=()=>{const S=new Set();for(const k of $$("qs").value.trim().toUpperCase().replace(/\s/g,"").split(",")){const m=k.match(/^(\*|\[\^?[IOTSZJL]+\]|[IOTSZJL]+)(P[1-7]|!)?$/);if(!m)return null;const a=m[1],l=a.replace(/[\[\]^]/g,"");for(const c of P)if(a==="*"||(a[1]==="^"?!l.includes(c):l.includes(c)))S.add(c);}return S;};
 // その色のマスが、全部そのミノの形（4マスずつ）で描かれているか。広く塗った範囲は含めない
 const minoDrawn=(f,c)=>{const t=ti(c),L=new Set();f.forEach((v,i)=>{if(v===t)L.add(i);});if(!L.size)return false;while(L.size){const q=[L.values().next().value],g=[];L.delete(q[0]);while(q.length){const i=q.pop();g.push(i);for(const n of[i-10,i+10,i%10?i-1:-1,i%10<9?i+1:-1])if(L.delete(n))q.push(n);}if(g.length!==4||!toOp(t,g.map(i=>[i%10,22-Math.floor(i/10)])))return false;}return true;};
 const field=()=>$$("src").value.trim()?picked("src"):board;
 // 直接指定に無いのに、盤面に描かれているミノ（Fill・Free・Voidで使っている色は、その範囲として塗ったものなので含めない）
-const extra=()=>{const S=direct()&&spec();if(!S)return[];let f;try{f=field();}catch(e){return[];}return[...P].filter(c=>!S.has(c)&&!fixed().includes(c)&&!["Fill","Free","Void"].some(n=>$$("on"+n).checked&&N[+$$("c"+n).value]===c)&&minoDrawn(f,c));};
+const extra=()=>{const S=direct()&&spec();if(!S)return[];let f;try{f=field();}catch(e){return[];}return[...P].filter(c=>!S.has(c)&&!fixed().includes(c)&&!unused().includes(c)&&!["Fill","Free","Void"].some(n=>$$("on"+n).checked&&N[+$$("c"+n).value]===c)&&minoDrawn(f,c));};
 const noFix=()=>{const S=direct()&&spec();return S?fixed().filter(c=>!S.has(c)):[];};
 // 必須・除外・不使用・固定配置のどれかで選んだ色が、Fill・Free・Voidと重なったら、そちらのチェックを外す
 const near=E("div","","fixnote");$$("roles").after(near);
-const ROW=[["must","必須"],["ex","除外"],["unu","不使用"],["fix","固定配置"]],usedBy=c=>ROW.filter(([id])=>(id==="fix"||!direct())&&$$(id).querySelector(`input[value="${c}"]`).checked).map(r=>r[1]);
+const ROW=[["must","必須"],["ex","除外"],["unu","不使用"],["fix","固定配置"]],usedBy=c=>ROW.filter(([id])=>(id==="fix"||id==="unu"||!direct())&&$$(id).querySelector(`input[value="${c}"]`).checked).map(r=>r[1]);
 const clash=who=>{const F=fixed(),off=[],T=[],X=extra(),NF=noFix();if(NF.length)T.push(`固定配置の ${NF.join("・")} が、直接指定にありません。直接指定に加えるか、固定配置のチェックを外してください`);if(X.length)T.push(`${X.join("・")} は直接指定に無いのに、盤面に描かれています。盤面から消すか、直接指定に加えてください`);for(const n of["Fill","Free","Void"]){const c=N[+$$("c"+n).value],u=usedBy(c);if($$("on"+n).checked&&u.length){$$("on"+n).checked=false;off.push(n);$$("on"+n).dispatchEvent(new Event("change",{bubbles:true}));
 T.push(who===n?`${c} は「${u.join("・")}」で選んでいるので、${n} の色には使えません。${n} の色を変えてから、チェックを入れてください`:`${c} は ${n} の色と重なるので、${n} のチェックを外しました。${n} も使う時は、色を変えてからチェックを入れてください`);}}
 if(F.length&&!NF.length)T.push(`盤面に ${F.join("・")} の色で、置きたい場所と形を4マスずつ描いてください`);
@@ -1049,7 +1049,7 @@ for(const n of["Fill","Free","Void"])$$("c"+n).addEventListener("change",autoRol
 // 出力：固定配置のミノが正しく描かれていない時は、計算を始めない（前の結果も残す）
 {const b=$$("Out"),go=b.onclick;b.onclick=e=>{autoRole();if(direct())clash();try{const f=$$("src").value.trim()?picked("src"):board,E_=[];
 // 除外・不使用のミノが、その色と形で描かれていないか（直接指定の時、除外は無効）
-for(const[id,nm]of[["ex","除外"],["unu","不使用"]]){if(direct())break;const L=[...$$(id).querySelectorAll("input:checked")].map(e=>e.value).filter(c=>drawn(f,c));if(L.length)E_.push(`「${nm}」にした ${L.join("・")} が、盤面に描かれています`);}
+for(const[id,nm]of[["ex","除外"],["unu","不使用"]]){if(id==="ex"&&direct())continue;const L=[...$$(id).querySelectorAll("input:checked")].map(e=>e.value).filter(c=>drawn(f,c));if(L.length)E_.push(`「${nm}」にした ${L.join("・")} が、盤面に描かれています`);}
 {const n=noFix(),x=extra();if(n.length)E_.push(`固定配置の ${n.join("・")} が、直接指定にありません。直接指定に加えるか、固定配置のチェックを外してください`);if(x.length)E_.push(`${x.join("・")} は直接指定に無いのに、盤面に描かれています。盤面から消すか、直接指定に加えてください`);}
 try{if(fixed().length)fixedPcs(f);}catch(x){E_.push(x.message);}
 if(E_.length)throw new Error(E_.join("。")+(E_.some(t=>t.includes("」にした"))?"。チェックを外すか、盤面から消してください":""));}catch(x){$$("as").textContent="エラー: "+x.message;return;}return go.call(b,e);};}
@@ -1272,15 +1272,25 @@ document.head.append(E("style",`.stw{position:relative}.stw>textarea{display:blo
 // 指の下で、その向きにまだ中身を動かせる欄（入力欄・説明文・開いた入力パネル）があるか
 const canScroll=(t,dy)=>{for(let e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollHeight<=e.clientHeight+1)continue;const o=getComputedStyle(e).overflowY;if(o!=="auto"&&o!=="scroll")continue;if(dy>0?e.scrollTop>0:e.scrollTop+e.clientHeight<e.scrollHeight-1)return true;}return false;};
 document.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;},{capture:true,passive:true});
-document.addEventListener("touchmove",e=>{if(!e.cancelable||e.touches.length!==1)return;const el=e.target.nodeType===1?e.target:e.target.parentElement;if(!el||el.closest("input[type=range]"))return;
+// 文字を入力中の欄（読むだけの結果欄は含めない）
+const editing=()=>{const a=document.activeElement;return a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])")&&!a.readOnly&&!a.disabled?a:null;};
+document.addEventListener("touchmove",e=>{if(!e.cancelable)return;
+// 入力中は画面を動かさない。長い文字を入れた欄の中と、「？」の説明文だけは動かせる
+{const a=editing(),el=e.target.nodeType===1?e.target:e.target.parentElement;if(a&&el&&!el.closest("#modal,input[type=range]")){const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+const inside=e.touches.length===1&&el===a&&(Math.abs(dx)>Math.abs(dy)?a.tagName==="INPUT"&&a.scrollWidth>a.clientWidth+1:a.tagName==="TEXTAREA"&&a.scrollHeight>a.clientHeight+1&&(dy>0?a.scrollTop>0:a.scrollTop+a.clientHeight<a.scrollHeight-1));if(!inside)e.preventDefault();return;}}
+if(e.touches.length!==1)return;const el=e.target.nodeType===1?e.target:e.target.parentElement;if(!el||el.closest("input[type=range]"))return;
 const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy,modal=el.closest("#modal"),fixed=document.body.classList.contains("play")||modal;
 // 盤面・再生タブ：欄の中身が動かせる時だけ許可。解析タブ：一番上から下へ引っ張る時だけ止める
-if(fixed?Math.abs(dx)>Math.abs(dy)||!canScroll(el,dy):dy>0&&window.scrollY<=0&&!canScroll(el,dy))e.preventDefault();},{capture:true,passive:false});
+if(fixed?Math.abs(dx)>Math.abs(dy)||!canScroll(el,dy):(dy>0?window.scrollY<=0:window.scrollY>=document.documentElement.scrollHeight-innerHeight-1)&&!canScroll(el,dy))e.preventDefault();},{capture:true,passive:false});
 // 盤面・再生タブで画面がずれたら元に戻す（文字入力中は、入力欄が隠れないように触らない）
 const typing=()=>{const a=document.activeElement;return a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])");};
 const home=()=>{if(document.body.classList.contains("play")&&!typing()&&(window.scrollY||window.scrollX))window.scrollTo(0,0);};
-window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));}
-document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,.over,#modal{overscroll-behavior:contain}#modal>div{overscroll-behavior:none!important}`));
+window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));
+// 入力の終わり方：ボタンなどを押すか、何もない所をタップするか、キーボードを閉じると、入力中ではなくなる
+document.addEventListener("click",e=>{const a=editing();if(!a||a.contains(e.target))return;const l=e.target.closest&&e.target.closest("label");if(l&&l.contains(a))return;setTimeout(()=>{if(document.activeElement===a)a.blur();},0);},true);
+document.addEventListener("touchend",e=>{const a=editing(),el=e.target.nodeType===1?e.target:e.target.parentElement,t=e.changedTouches[0];if(a&&el&&!el.closest("textarea,input,select,button,label,a,canvas,#modal")&&Math.hypot(t.clientX-sx,t.clientY-sy)<10)a.blur();},{capture:true,passive:true});
+{const v=window.visualViewport;let low=false;if(v)v.addEventListener("resize",()=>{const a=editing();if(!a){low=false;return;}const small=v.height<top0*.85;if(small)low=true;else if(low){low=false;a.blur();}});let top0=v?v.height:0;window.addEventListener("focusin",()=>{if(v&&!low)top0=Math.max(v.height,1);},true);}}
+document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,textarea:focus:not([readonly]),.over,#modal{overscroll-behavior:contain}#modal>div{overscroll-behavior:none!important}`));
 // 「？」の説明文：一番上・一番下より先へは動かさない（iPhoneのゴムのような伸びを止める）
 document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matches("#modal>div"))return;const max=Math.max(0,p.scrollHeight-p.clientHeight);if(p.scrollTop<0)p.scrollTop=0;else if(p.scrollTop>max+1)p.scrollTop=max;},{capture:true,passive:true});
 </script>
@@ -1289,12 +1299,12 @@ document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matche
 // 前のタッチから0.7秒以内のタッチだけ標準の動作を止め、代わりにここでボタンを押す
 {let last=-1e9,lastTap=false,cur=null;const now=()=>performance.now(),el=e=>e.target.nodeType===1?e.target:e.target.parentElement;
 const native=t=>t.closest("textarea,select,input:not([type=checkbox]),#modal>div"); // 文字の入力・選択に使う所は標準のまま
-const own=t=>!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
+const own=t=>!!t.closest("#sbar")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
 document.addEventListener("touchstart",e=>{const t=el(e);cur=null;if(!t||e.touches.length!==1)return;const p=e.touches[0],quick=now()-last<700&&(lastTap||document.body.classList.contains("play"));
 cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
 document.addEventListener("touchmove",e=>{if(!cur)return;const p=e.touches[0];if(Math.hypot(p.clientX-cur.x,p.clientY-cur.y)>10)cur.moved=true;
 // 解析タブ：止めたタッチでもスクロールはできるようにする
-if(cur.mine&&cur.moved&&!document.body.classList.contains("play")&&!document.querySelector("#modal"))window.scrollBy(0,cur.py-p.clientY);cur.py=p.clientY;},{capture:true,passive:true});
+if(cur.mine&&cur.moved&&!e.defaultPrevented&&!document.body.classList.contains("play")&&!document.querySelector("#modal"))window.scrollBy(0,cur.py-p.clientY);cur.py=p.clientY;},{capture:true,passive:true});
 document.addEventListener("touchend",e=>{const c=cur;cur=null;last=now();lastTap=!!c&&!c.moved;if(!c||!c.mine)return;if(e.cancelable)e.preventDefault();
 const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])"))a.blur();if(c.moved)return;
 const p=e.changedTouches[0],hit=document.elementFromPoint(p.clientX,p.clientY),b=c.t.closest("label")||c.t.closest("button,input[type=checkbox],#modal");if(b&&hit&&(b===hit||b.contains(hit)))b.click();},{capture:true,passive:false});
@@ -1398,6 +1408,39 @@ document.head.append(E("style",`body .ops .ctl.sr label.two2{display:flex;align-
 // 「高さ・ミラーも」の行：右のボタンが右端からはみ出さないようにする
 {const l=$$("mirror").closest(".line");l.classList.add("mirl");document.head.append(E("style",`.mirl{gap:6px!important}.mirl label{margin-right:4px}.mirl button.pill{flex:none;padding:8px 9px;margin-left:0}.mirl button.pill.as,.mirl label+button.pill{margin-left:auto}@media(min-width:360px) and (max-width:389px){.mirl{gap:4px!important}.mirl button.pill{padding:8px 4px}.mirl label{margin-right:0}}@media(min-width:340px) and (max-width:374px){.mirl{gap:3px!important}.mirl button.pill{width:58px!important;min-width:0!important;padding:8px 0;font-size:12px}}`));}
 document.head.append(E("style",`@media(max-width:339px){.mirl label:nth-of-type(2){margin-right:70px}.mirl label+button.pill{margin-left:0}#roles{gap:3px}#roles label{gap:2px}#roles select{padding:2px 17px 2px 6px;background-position:right 4px center}}`));
+</script>
+<script>
+// ===== 入力中（拡大鏡が出ている時も）画面の位置を動かさない =====
+{const editing=()=>{const a=document.activeElement;return a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])")&&!a.readOnly&&!a.disabled?a:null;};
+// 1. 指で画面を動かす操作そのものを禁止する（拡大鏡が出ると、指の動きを止める命令が届かなくなるため）
+const mark=()=>{const a=editing();document.body.classList.toggle("typing",!!a);document.querySelectorAll(".inscroll").forEach(e=>e!==a&&e.classList.remove("inscroll"));if(a)a.classList.toggle("inscroll",a.tagName==="TEXTAREA"&&a.scrollHeight>a.clientHeight+1);};
+for(const n of["focusin","input"])document.addEventListener(n,mark,true);document.addEventListener("focusout",()=>setTimeout(mark,0),true);
+document.head.append(E("style",`html:has(body.typing),html body.typing.typing,html body.typing.typing *{touch-action:none!important}html body.typing.typing textarea.inscroll,html body.typing.typing #modal>div,html body.typing.typing #modal>div *{touch-action:pan-y!important}html body.typing.typing input:focus{touch-action:pan-x!important}html body.typing.typing input[type=range]{touch-action:manipulation!important}`));
+// 2. それでもiPhoneが画面を動かした時は、元の位置に戻す。キーボードが出る時の自動の移動（入力欄が見える位置へ）は邪魔しない
+const vv=window.visualViewport,pos=()=>vv?vv.pageTop:window.scrollY;let base=null,hold=false,quiet=0,timer=0,giveUp=false,raf=0;
+const settle=ms=>{quiet=performance.now()+ms;base=null;clearTimeout(timer);timer=setTimeout(()=>{if(editing())base=pos();},ms);};
+document.addEventListener("focusin",()=>{giveUp=false;hold=false;if(editing())settle(700);},true);
+document.addEventListener("focusout",()=>{base=null;hold=false;clearTimeout(timer);},true);
+if(vv)vv.addEventListener("resize",()=>{if(editing())settle(500);});
+document.addEventListener("input",()=>{if(!hold&&editing())settle(300);},true); // 改行などで欄が動いた時は、その位置を新しい基準にする
+document.addEventListener("touchstart",()=>{if(!editing())return;hold=true;if(performance.now()>quiet)base=pos();},{capture:true,passive:true});
+document.addEventListener("touchend",e=>{if(!e.touches.length)setTimeout(()=>{hold=false;},500);},{capture:true,passive:true});
+// touchcancel（拡大鏡に切り替わった合図）の後は指を離したことが分からないので、次に触るか入力するまで固定を続ける
+const back=()=>{raf=0;const a=editing();if(!a||!hold||giveUp||base===null||document.querySelector("#modal"))return;const d=pos()-base;if(Math.abs(d)<2)return;window.scrollTo(0,window.scrollY-d);
+setTimeout(()=>{const b=base===null?0:Math.abs(pos()-base);if(b>Math.abs(d)+30){giveUp=true;a.scrollIntoView({block:"nearest"});}},120);};
+const moved=()=>{if(!raf)raf=requestAnimationFrame(back);};window.addEventListener("scroll",moved,{passive:true});if(vv)vv.addEventListener("scroll",moved);}
+// ===== 解析タブのスクロールバー =====
+// iPhone標準のバーは、つかんで動かすと端を越えてしまうので隠し、端で必ず止まるバーに置き換える
+if(matchMedia("(pointer:coarse)").matches){const bar=E("div","<i></i>");bar.id="sbar";document.body.append(bar);const root=document.documentElement,on=()=>!document.body.classList.contains("play")&&!document.body.classList.contains("typing")&&!document.querySelector("#modal");
+let grab=null,fade=0;const max=()=>Math.max(0,root.scrollHeight-innerHeight),geo=()=>{const H=innerHeight-16,h=Math.max(56,Math.round(H*innerHeight/Math.max(root.scrollHeight,1)));return{H,h};};
+const draw=()=>{const m=max(),{H,h}=geo(),y=Math.min(m,Math.max(0,window.scrollY));bar.style.height=h+"px";bar.style.transform=`translateY(${8+(m?y/m:0)*(H-h)}px)`;};
+const show=()=>{if(!on()||max()<2){bar.classList.remove("show");return;}draw();bar.classList.add("show");clearTimeout(fade);if(!grab)fade=setTimeout(()=>{if(!grab)bar.classList.remove("show");},1500);};
+window.addEventListener("scroll",()=>{const m=max(),y=window.scrollY;if(!document.body.classList.contains("play")&&!document.body.classList.contains("typing")){if(y<0)window.scrollTo(0,0);else if(y>m+1)window.scrollTo(0,m);}show();},{passive:true});window.addEventListener("resize",()=>{if(bar.classList.contains("show"))show();});
+bar.addEventListener("touchstart",e=>{if(e.cancelable)e.preventDefault();if(e.touches.length!==1)return;grab={y:e.touches[0].clientY,s:window.scrollY};bar.classList.add("grab");show();},{passive:false});
+bar.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault();if(!grab)return;const{H,h}=geo(),m=max();window.scrollTo(0,Math.min(m,Math.max(0,grab.s+(e.touches[0].clientY-grab.y)*m/Math.max(1,H-h))));draw();},{passive:false});
+for(const n of["touchend","touchcancel"])bar.addEventListener(n,()=>{grab=null;bar.classList.remove("grab");show();});
+const t0=tab;tab=id=>{t0(id);grab=null;bar.classList.remove("show","grab");};
+document.head.append(E("style",`html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#sbar{position:fixed;top:0;right:0;width:22px;z-index:8;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sbar.show{opacity:1;pointer-events:auto}#sbar i{position:absolute;top:0;bottom:0;right:3px;width:4px;border-radius:4px;background:#8c8c8c;transition:width .12s}#sbar.grab i{width:9px;background:#b5b5b5}`));}
 </script>
 </body>
 </html>
