@@ -627,7 +627,7 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,3,4,5,8,10,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環込みで計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「スマホ版テトリス風」か「コントローラ風」を選ぶ →「盤面から」か「この手から」で開始<br><br><b>■ スマホ版テトリス風</b>（ボタン以外なら、画面のどこでも操作できます）<br><b>左右にスワイプ</b>：左右移動。指を動かした分だけ動きます（2マス目は3フレーム後、その後は1フレームごと）<br><b>画面の左半分をタップ</b>：左回転<br><b>画面の右半分をタップ</b>：右回転<br><b>その場で長押し</b>：ソフトドロップ。指を離すまで続きます<br><b>軽く下げて、指を離さずに止める</b>：これもソフトドロップ<br><b>下フリック</b>：ハードドロップ<br><b>上フリック</b>：ホールド（左上のHOLDの枠をタップしても同じ）<br><b>180°ボタン</b>（盤面の右）：180°回転<br>※スワイプ・長押し・フリックは、最初の指の動きで決まります<br>※ソフトドロップで一番下に着いた後は、指を離さずに左右へ動かすと左右移動になります<br>※左右移動の2マス目以降を動いている間は、回転を受け付けません。1マス目や、動き終わった後は、指を置いたままでも別の指で回転できます<br>※左右移動の指を置いている間は、ハードドロップ・ホールド・ソフトドロップを受け付けません<br>※ソフトドロップをしている間は、別の指で回転だけできます<br>※違う向きの回転は、同時には反応しません<br>※ゆっくり上下に動かしただけでは、ハードドロップもホールドもしません<br>※「入力欄を開閉」を開いている間は操作できません<br><br><b>■ コントローラ風</b><br>▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>左右移動とソフトドロップは長押しで連続<br>中央の十字をドラッグすると左右の間隔と高さを調整<br><br><b>■ 共通</b><br>初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消（設置とホールドを1回ずつ戻す・やり直す）<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。長いURLは短縮できない場合があり、その時は内蔵の短縮URLを表示します<br><br>書出しで出力されたURLを共有する際などにURLを短縮したい場合は<br>https://x.gd<br>のサイトで短縮することが出来ます。","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環込みで計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク全消し：両方の欄を空にする<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引いて始め、使い切った後は7種1巡のランダムです。リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「スマホ版テトリス風」か「コントローラ風」を選ぶ →「盤面から」か「この手から」で開始<br><br><b>■ スマホ版テトリス風</b>（ボタン以外なら、画面のどこでも操作できます）<br><b>左右にスワイプ</b>：左右移動。指を動かした分だけ動きます（2マス目は3フレーム後、その後は1フレームごと）<br><b>画面の左半分をタップ</b>：左回転<br><b>画面の右半分をタップ</b>：右回転<br><b>その場で長押し</b>：ソフトドロップ。指を離すまで続きます<br><b>軽く下げて、指を離さずに止める</b>：これもソフトドロップ<br><b>下フリック</b>：ハードドロップ<br><b>上フリック</b>：ホールド（左上のHOLDの枠をタップしても同じ）<br><b>180°ボタン</b>（盤面の右）：180°回転<br>※スワイプ・長押し・フリックは、最初の指の動きで決まります<br>※ソフトドロップで一番下に着いた後は、指を離さずに左右へ動かすと左右移動になります<br>※左右移動の2マス目以降を動いている間は、回転を受け付けません。1マス目や、動き終わった後は、指を置いたままでも別の指で回転できます<br>※左右移動の指を置いている間は、ハードドロップ・ホールド・ソフトドロップを受け付けません<br>※ソフトドロップをしている間は、別の指で回転だけできます<br>※違う向きの回転は、同時には反応しません<br>※ゆっくり上下に動かしただけでは、ハードドロップもホールドもしません<br>※「入力欄を開閉」を開いている間は操作できません<br><br><b>■ コントローラ風</b><br>▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>左右移動とソフトドロップは長押しで連続<br>中央の十字をドラッグすると左右の間隔と高さを調整<br><br><b>■ 共通</b><br>初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消（設置とホールドを1回ずつ戻す・やり直す）<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。<br>「書出し」のURLには、押した操作の順番だけを短くして入れています。開くと細かい動きまで再生できます<br>x.gdがこのエディタのURLを受け付けない時は、テト譜サイトのURLで短縮します。その時は、開いた先のURLをコピーして「Data」に貼り付けると、細かい動きまで再生できます<br>どちらも短縮できない時は、内蔵の短縮URLを表示します<br>※操作の記録が入っていないテト譜のURLは、置いた場所だけを再生します<br><br>キーがなくても、出力されたURLを<br>https://x.gd<br>のサイトに貼れば短縮できます。","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
 rcRow.append(Btn("書出し",()=>{if(curList&&!man){rc.value=curList.map(r=>r.code).join("\n");return;}rc.value=withLog(man?(hist.some(h=>h.op)?enc(start0,hist.filter(h=>h.op).map(h=>h.op)):encBoard(start0)):code);}),Btn(CP,()=>copy(rc,note())),Btn(CL,()=>rc.value=""));
@@ -722,7 +722,7 @@ var sig=()=>[man.t,man.r,man.x,man.y,man.h].join();
 var disp=()=>{const b=man.f.slice();if(!man.over)cells(N[man.t],man.r,man.x,man.y).forEach(([x,y])=>b[idx(x,y)]=man.t);return{b,hold:man.h,next:man.q.slice(0,7).join("")};};
 const handNo=()=>man.log[man.log.length-1].k;
 const push=(o,w,k=handNo())=>man.log=[...man.log,{...o,w,k}];
-var rec=a=>{let w=6;if(a==="d")w=3;else if(a==="h")w=6;else if((a==="l"||a==="r")&&!fresh){w=man.rep?1:7;man.rep=true;}if(fresh)man.rep=false;fresh=false;push(disp(),w);};
+var rec=a=>{let w=6;if(a==="d")w=3;else if(a==="h")w=6;else if((a==="l"||a==="r")&&!fresh){w=man.rep?1:tr.classList.contains("swipe")?3:7;man.rep=true;}if(fresh)man.rep=false;fresh=false;push(disp(),w);};
 var recDrop=g=>{const prev=man.log[man.log.length-1],k=prev.k+1,hold=man.h,next=prev.next;push({b:g,hold,next},6,k);
 const full=[];for(let y=0;y<23;y++)if(g.slice(idx(0,y),idx(0,y)+10).every(v=>v))full.push(y);
 if(full.length){const e=g.slice();for(const y of full)e.fill(0,idx(0,y),idx(0,y)+10);push({b:e,hold,next},1,k);push(disp(),16,k);}else push(disp(),1,k);fresh=false;};
@@ -836,6 +836,69 @@ const grey=()=>{pn.disabled=!!qs.value.trim()&&!$$("qsr").checked;pn.style.opaci
 const qu1=queues;queues=()=>{const a=qu1();if(!$$("qsr").checked||!qs.value.trim())return a;const n=+pn.value;return[...new Set(a.map(s=>s.repeat(Math.ceil(n/s.length)).slice(0,n)))];};}
 </script>
 <script>
+// ===== 操作の保存（短いURL用）：1コマごとの盤面ではなく「押した操作の順番」だけを保存し、開く時に操作をやり直して復元する =====
+{const ACT=["l","r","d","cw","ccw","180","h","hd"],END=8,WT=[1,7,6,3],LIM=2**32;
+// 2択を「起こりやすさ」に応じて短く書く圧縮（同じ計算で読み戻す）
+const model=()=>{const m=new Map();return keys=>{const a=keys.map(k=>{let c=m.get(k);if(!c)m.set(k,c=[.5,0]);return c;});let s=0,w=0;a.forEach(([p,n],i)=>{const q=(n+.3)*(i+1);s+=p*q;w+=q;});return{p:Math.min(.9995,Math.max(.0005,s/w)),up:b=>{for(const c of a){c[1]=Math.min(60,c[1]+1);c[0]+=((b?1:0)-c[0])/(c[1]+.6);}}};};};
+const coder=src=>{let a=0,b=LIM-1,v=0,p=0;const out=[],M=model(),rd=()=>p<src.length?src[p++]:(p++,0);if(src)for(let i=0;i<4;i++)v=v*256+rd();
+const bit=(x,prob)=>{const m=a+Math.floor((b-a)*prob);if(src)x=v<=m?1:0;if(x)b=m;else a=m+1;while(Math.floor(a/16777216)===Math.floor(b/16777216)){if(!src)out.push(Math.floor(a/16777216));a=a%16777216*256;b=b%16777216*256+255;if(src){if(p>src.length+8)throw new Error("URLが途中で切れています");v=v%16777216*256+rd();}}return x;};
+return{bit:(x,...k)=>{const q=M(k),r=bit(x?1:0,q.p);q.up(r);return r;},
+// n通りの中の1つ
+uni:(x,n)=>{let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1,r=bit(x<m?1:0,(m-lo)/(hi-lo));if(r)hi=m;else lo=m;}return lo;},
+sym(x,bits,...k){let t=1;for(let i=bits-1;i>=0;i--)t=t*2+this.bit(x>>i&1,...k.map((c,j)=>j+"|"+c+"|"+t));return t-2**bits;},
+end:()=>{out.push(Math.floor(a/16777216)+1);while(out.length&&!out[out.length-1])out.pop();return out;}};};
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),unb=s=>[...atob(s.replace(/-/g,"+").replace(/_/g,"/"))].map(c=>c.charCodeAt(0));
+// 操作のやり直し（手動操作と同じ規則）。st={f 盤面,t,r,x,y,h ホールド,held,qi 次に出るツモの番号,k 手数}
+const can=(s,r,x,y)=>cells(N[s.t],r,x,y).every(([a,b])=>a>=0&&a<10&&b>=0&&b<23&&!s.f[idx(a,b)]);
+const born=(s,c)=>{s.t=ti(c);s.r=0;s.x=4;s.y=19;s.over=!can(s,0,4,19);return s;};
+const pic=s=>{const b=s.f.slice();if(!s.over)cells(N[s.t],s.r,s.x,s.y).forEach(([x,y])=>b[idx(x,y)]=s.t);return b;};
+// 1つの操作で増えるコマの一覧と、操作後の状態。何も起きない操作は null
+const run=(s0,a,Q)=>{const s={...s0},n=N[s.t];if(s.over)return null;
+if(a==="l"||a==="r"){const d=a==="l"?-1:1;if(!can(s,s.r,s.x+d,s.y))return null;s.x+=d;}
+else if(a==="d"){if(!can(s,s.r,s.x,s.y-1))return null;s.y--;}
+else if(a==="h"){if(s.held)return null;const h=s.h;s.h=n;s.held=true;born(s,h||Q(s.qi++));}
+else if(a==="hd"){while(can(s,s.r,s.x,s.y-1))s.y--;const c=cells(n,s.r,s.x,s.y),op={t:s.t,r:s.r,x:s.x,y:s.y,c},g=s.f.slice(),q0=s.qi,k=s.k+1;c.forEach(([x,y])=>g[idx(x,y)]=s.t);
+s.f=lock(s.f,0,op);s.held=false;s.k=k;born(s,Q(s.qi++));const e=[{b:g,h:s.h,q:q0,w:6,k}],full=[];for(let y=0;y<23;y++)if(g.slice(idx(0,y),idx(0,y)+10).every(v=>v))full.push(y);
+if(full.length){const z=g.slice();for(const y of full)z.fill(0,idx(0,y),idx(0,y)+10);e.push({b:z,h:s.h,q:q0,w:1,k},{b:pic(s),h:s.h,q:s.qi,w:16,k});}else e.push({b:pic(s),h:s.h,q:s.qi,w:1,k});return{s,e,op};}
+else{if(n==="O")return null;const r=s.r,to=(r+(a==="cw"?1:a==="ccw"?3:2))%4,ks=a==="180"?K180[""+r+to]:(n==="I"?KI:K)[""+r+to];let ok=false;for(const[kx,ky]of ks){const x=s.x+kx+(n==="I"?IB[to][0]-IB[r][0]:0),y=s.y+ky+(n==="I"?IB[to][1]-IB[r][1]:0);if(can(s,to,x,y)){Object.assign(s,{r:to,x,y});ok=true;break;}}if(!ok)return null;}
+return{s,e:[{b:pic(s),h:s.h,q:s.qi,w:a==="d"?3:6,k:s.k}]};};
+const first=(b,h,Q)=>born({f:b.slice(),r:0,x:4,y:19,h,held:false,qi:1,k:0},Q(0));
+// 記録のコマから、押した操作の順番を割り出す
+const solve_=L=>{if(L.length<2||L[0].w||L[1].w!==1||L[0].next.length!==7||L.some(e=>e.next.length!==7))return null;const q=[...L[0].next],Q=i=>q[i];const set=(i,s)=>{for(let j=0;j<7;j++){if(q[i+j]===undefined)q[i+j]=s[j];else if(q[i+j]!==s[j])return false;}return true;};
+const s0=first(L[0].b,L[0].hold,Q);const same=(e,o)=>e.k===o.k&&e.h===o.hold&&e.b.every((v,i)=>v===o.b[i]);if(s0.over||!set(1,L[1].next)||!same({b:pic(s0),h:s0.h,k:0},L[1]))return null;
+const st=[{s:s0,i:2,t:0,a:null}];let n=0;while(st.length){const c=st[st.length-1];if(c.i===L.length)return{acts:st.slice(1).map(v=>v.a),q};if(++n>60000)return null;let go=null;
+while(c.t<8&&!go){const a=ACT[c.t++],o=L[c.i];if(a!=="hd"&&o.k!==c.s.k||a==="hd"&&o.k!==c.s.k+1)continue;const len=q.length,x=run(c.s,a,Q);if(!x||c.i+x.e.length>L.length)continue;
+const ok=x.e.every((e,j)=>{const o=L[c.i+j];return same(e,o)&&(e.w===o.w||(a==="l"||a==="r")&&WT.includes(o.w))&&set(e.q,o.next);});if(ok)go={s:x.s,i:c.i+x.e.length,t:0,a:[a,L[c.i].w]};else q.length=len;}
+if(go)st.push(go);else st.pop();}return null;};
+// 本体：書く時(src なし)と読む時で同じ手順をたどる
+const body=(src,D)=>{const c=coder(src),R=!!src,O=D||{};
+// 最初の盤面
+let b=R?nil():O.L[0].b;if(c.bit(b.some(v=>v),"e"))for(let i=239;i>=0;i--){const v=c.sym(b[i],4,"c","d"+(i<230?b[i+10]:9)+(i%10<9?b[i+1]:9));if(R)b[i]=v;}
+const h=N[c.sym(R?0:ti(O.L[0].hold||"_"),3,"h")],hold=h==="_"?"":h;
+// ツモ：7種1巡なら残りの種類から、違う時は7種から1つずつ
+const P7="IOTSZJL",q=R?[]:O.q;let ph=0,mode=0;if(!R){for(mode=1;mode<=7;mode++){const u=new Set();ph=mode-1;let left=ph,ok=true;for(const p of q){if(!left){u.clear();left=7;}if(u.has(p)){ok=false;break;}u.add(p);left--;}if(ok)break;}if(mode>7)mode=0;}
+mode=c.uni(mode,8);let rest=[...P7],left=mode-1;const piece=i=>{if(!mode){const v=c.uni(R?0:P7.indexOf(q[i]),7);q[i]=P7[v];return;}if(!left){rest=[...P7];left=7;}const v=c.uni(R?0:rest.indexOf(q[i]),rest.length);q[i]=rest[v];rest.splice(v,1);left--;};
+let done=0;const need=n=>{while(done<n)piece(done++);},Q=i=>{need(i+1);return q[i];},nx=i=>{need(i+7);return q.slice(i,i+7).join("");};
+const L=[{b,hold,next:nx(0),w:0,k:0}];let s=first(b,hold,Q);L.push({b:pic(s),hold,next:nx(1),w:1,k:0});
+let p1="-",p2="-",lw=6;const ops=[];for(let i=0;;i++){const g=s.over?2:can(s,s.r,s.x,s.y-1)?1:0;let v=R?0:i<O.acts.length?ACT.indexOf(O.acts[i][0]):END;v=c.sym(v,4,p1+g,p1+p2+g,p1+p2+g+lw);if(v===END)break;const a=ACT[v],x=v<8?run(s,a,Q):null;if(!x)throw new Error("操作記録が壊れています。リンクを全部貼り付けてください");
+let w=x.e[0].w;if(a==="l"||a==="r"){w=WT[c.sym(R?0:WT.indexOf(O.acts[i][1]),2,"w"+(p1===a?1:0)+lw,"w"+a+p1+p2+lw)];lw=w;}
+x.e.forEach((e,j)=>L.push({b:e.b,hold:e.h,next:nx(e.q),w:j?e.w:w,k:e.k}));if(x.op)ops.push(x.op);s=x.s;p2=p1;p1=a;}
+// 盤面と設置だけのテト譜は計算で作れるので、違う時だけ保存する
+const std=ops.length?enc(b,ops):encBoard(b);let code=std;if(c.bit(!R&&O.code!==std,"x")){const t=R?"":O.code,n=c.uni(t.length,65536);code="";for(let i=0;i<n;i++)code+=String.fromCharCode(c.uni(R?0:t.charCodeAt(i),128));}
+return R?{L,code}:c.end();};
+const text=({L,code})=>{let p=nil();return code+"#r="+btoa(JSON.stringify(L.map(e=>{const d=[];e.b.forEach((v,i)=>{if(v!==p[i])d.push(i*16+v);});p=e.b;return[e.w,e.k,e.hold,e.next,d];})));};
+const read=s=>{let p=nil();return JSON.parse(atob(s)).map(([w,k,hold,next,d])=>{const b=p.slice();for(const c of d)b[c>>4]=c&15;p=b;return{b,w,k,hold,next};});};
+window.unzip4=z=>text(body(unb(z.slice(1))));
+// 復元して元と完全に同じになる時だけ使う（違えば今までの方式）
+window.zip4=data=>{try{const[code,r]=data.split("#r=");if(!r)return"";const L=read(r),a=solve_(L);if(!a)return"";const z="4"+b64(body(null,{L,code,...a}));return unzip4(z)===data?z:"";}catch(e){return"";}};
+// テト譜サイトのURL用：操作の記録を、1ページ目のコメントに入れる／取り出す
+const TAG="REPLAY-";
+window.fumenLog=data=>{const z=zip4(data);if(!z)return"";const s=data.split("#r=")[0].slice(5).replace(/\?/g,"");let p=0;const rd=n=>{let v=0;for(let i=0;i<n;i++)v+=B.indexOf(s[p++])*64**i;return v;},wr=(v,n)=>{let o="";for(let i=0;i<n;i++){o+=B[v%64];v=Math.floor(v/64);}return o;};
+let k=0,all=0;while(k<240){const v=rd(2);k+=v%240+1;all=v===8*240+239;}if(all)p++;const at=p,v=rd(3),cm=TAG+z;if(Math.floor(v/7680)&8||cm.length>4095)return"";let o=wr(cm.length,2);for(let i=0;i<cm.length;i+=4){let w=0;for(let j=3;j>=0;j--)w=w*96+(i+j<cm.length?cm.charCodeAt(i+j)-32:0);o+=wr(w,5);}
+const t=s.slice(0,at)+wr(v+8*7680,3)+o+s.slice(p),h=t.slice(0,42),e=t.slice(42);return"v115@"+h+(e?"?"+e.match(/.{1,47}/g).join("?"):"");};
+window.logOf=code=>{if(code.includes("#r="))return"";try{const m=(dec(code.replace(/^.*?115@/,"")).cm||[])[0]||"";return m.startsWith(TAG+"4")?unzip4(m.slice(TAG.length)):"";}catch(e){return"";}};}
+</script>
+<script>
 // URL短縮：テト譜と操作記録を詰めて圧縮（?z=）。復元すると元のDataと完全に一致する
 {const pipe=async(bytes,S)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S("deflate-raw"))).arrayBuffer());
 const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");},unb=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -843,13 +906,13 @@ const pack=data=>{const[code,rec]=data.split("#r="),out=[];const num=v=>{while(v
 str(code);const L=rec?JSON.parse(atob(rec)):[];num(L.length);let k0=0,h0="",n0="";for(const[w,k,h,n,d]of L){num(w);num(k-k0+64);const f=(h!==h0?1:0)|(n!==n0?2:0);num(f);if(f&1)str(h);if(f&2)str(n);num(d.length);let v0=0;for(const v of d){num(v-v0);v0=v;}k0=k;h0=h;n0=n;}return new Uint8Array(out);};
 const unpackZ=(u,delta)=>{let p=0;const num=()=>{let v=0,s=0,c;do{if(p>=u.length)throw new Error("URLが途中で切れています");c=u[p++];v|=(c&127)<<s;s+=7;}while(c&128);return v;},str=()=>{let s="";for(let i=num();i>0;i--)s+=String.fromCharCode(num());return s;};
 const code=str(),L=[];let k=0,h="",n="";for(let i=num();i>0;i--){const w=num();k+=num()-64;const f=num();if(f&1)h=str();if(f&2)n=str();const d=[];let v0=0;for(let j=num();j>0;j--){v0=delta?v0+num():num();d.push(v0);}L.push([w,k,h,n,d]);}return code+(L.length?"#r="+btoa(JSON.stringify(L)):"");};
-window.shorten=async data=>{const raw=pack(data);let z="2"+b64(raw);if(window.CompressionStream)try{const c="3"+b64(await pipe(raw,CompressionStream));if(c.length<z.length)z=c;}catch(e){}return z;};
-window.expand=async z=>{let u=unb(z.slice(1));if(z[0]==="1"||z[0]==="3"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u,z[0]==="2"||z[0]==="3");};
+window.shorten=async data=>{const z4=zip4(data);if(z4)return z4;const raw=pack(data);let z="2"+b64(raw);if(window.CompressionStream)try{const c="3"+b64(await pipe(raw,CompressionStream));if(c.length<z.length)z=c;}catch(e){}return z;};
+window.expand=async z=>{if(z[0]==="4")return unzip4(z);let u=unb(z.slice(1));if(z[0]==="1"||z[0]==="3"){if(!window.DecompressionStream)throw new Error("このURLを開くにはiOS 16.4以降などの新しいブラウザが必要です");u=await pipe(u,DecompressionStream);}return unpackZ(u,z[0]==="2"||z[0]==="3");};
 if(/^https?:$/.test(location.protocol)){const ex=[...rc.closest(".over").querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
 ex.onclick=async()=>{old();const data=rc.value,long=url.value;if(!data)return;url.value="短縮中…";try{const s=location.origin+location.pathname+"?z="+await shorten(data);url.value=s.length<long.length?s:long;$$("rs").textContent=`URL ${long.length}文字 → ${url.value.length}文字`;}catch(e){url.value=long;}};
 // 記録つきのリンクが複数ある時は、1本ずつ縮めて「.」でつなぐ
 {const s1=shorten,e1=expand;window.shorten=async d=>{const l=d.split("\n");return d.includes("#r=")&&l.length>1?(await Promise.all(l.map(s1))).join("."):s1(d);};window.expand=async z=>(await Promise.all(z.split(".").map(e1))).join("\n");}
-const m=location.search.match(/[?&]z=([0-3][A-Za-z0-9_.-]+)/);if(m){tab("tr");expand(m[1]).then(async d=>{await new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>setTimeout(r)):setTimeout(r));if(window.takeBack)return takeBack(d);rc.value=d;openRc();}).catch(e=>{if(window.takeBack)takeBack("");$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message;});}}}
+const m=location.search.match(/[?&]z=([0-4][A-Za-z0-9_.-]+)/);if(m){tab("tr");expand(m[1]).then(async d=>{await new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>setTimeout(r)):setTimeout(r));if(window.takeBack)return takeBack(d);rc.value=d;openRc();}).catch(e=>{if(window.takeBack)takeBack("");$$("rs").textContent="エラー: URLを読み込めません（途中で切れていないか確認してください） "+e.message;});}}}
 </script>
 <script>
 // x.gd短縮：APIキーはコードに書かず、この端末のブラウザにだけ保存する
@@ -860,10 +923,13 @@ const sv=Btn("キー保存",()=>{const v=key.value.trim();try{v?localStorage.set
 const state=()=>key.placeholder=get()?"x.gdキー保存済み\n(空で保存すると削除)":"x.gdのAPIキー (任意) を\nここに貼り付け";state();
 topP.append(box("fld xk",key,sv),st);
 const ex=[...topP.querySelectorAll("button")].find(b=>b.textContent==="書出し"),old=ex.onclick,url=$$("ru");
-const xs=E("div");xs.id="xs";xs.style.cssText="font-size:12px;color:#ffd60a;margin:4px 0";topP.append(xs);
-const call=async(u,k)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(u)+"&key="+encodeURIComponent(k),{signal:c.signal}),j=await r.json();return j.status===200&&j.shorturl?{ok:j.shorturl}:{ng:"x.gdの応答 "+j.status+" "+(j.message||"")};}catch(e){return{ng:"通信エラー "+e.message,net:true};}finally{clearTimeout(t);}};
+const xs=E("div");xs.id="xs";xs.style.cssText="white-space:pre-line;font-size:12px;color:#ffd60a;margin:4px 0";topP.append(xs);
+const call=async(u,k)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch("https://xgd.io/V1/shorten?analytics=false&url="+encodeURIComponent(u)+"&key="+encodeURIComponent(k),{signal:c.signal}),j=await r.json();return j.status===200&&j.shorturl?{ok:j.shorturl}:{ng:"x.gdの応答 "+j.status+" "+(j.message||""),no:[400,403,409].includes(+j.status)};}catch(e){return{ng:"通信エラー "+e.message,net:true};}finally{clearTimeout(t);}};
 ex.onclick=async()=>{xs.textContent="";await old();const long=url.value,k=get();if(!long)return;if(!k){xs.textContent="x.gd：キー未保存のため、内蔵の短縮URLです";return;}if(!/^https?:/.test(long))return;url.value="x.gdで短縮中…";
-const a=await call(long,k);if(a.ok){url.value=a.ok;urlMap(a.ok,long);xs.textContent="x.gd：短縮しました（"+long.length+"文字 → "+a.ok.length+"文字）";return;}url.value=long;
+const a=await call(long,k);if(a.ok){url.value=a.ok;urlMap(a.ok,long);xs.textContent="x.gd：短縮しました（"+long.length+"文字 → "+a.ok.length+"文字）";return;}
+// GitHubのURLが断られた時は、テト譜サイトのURL（操作の記録はコメントの中）で短縮する
+const D=rc.value.trim(),F=a.no&&linksOf(D).length===1?(D.includes("#r=")?fumenLog(D):D):"";if(F){const fu="https://fumen.zui.jp/?"+F,c=await call(fu,k);if(c.ok){url.value=c.ok;urlMap(c.ok,fu);xs.textContent="x.gd：テト譜サイトのURLで短縮しました（"+fu.length+"文字 → "+c.ok.length+"文字）。\nほかの端末で細かい動きまで見る時は、開いた先のURLをコピーして、このエディタの「Data」に貼り付けてください";return;}}
+url.value=long;
 // 原因の切り分け：短いURLでも失敗するかを確かめる
 const b=await call(location.origin+location.pathname,k);xs.textContent="x.gd失敗（"+a.ng+"／元URL "+long.length+"文字）。"+(b.ok?"短いURLは成功するので、URLが長すぎる可能性があります":b.net?"短いURLも通信できません。ブラウザからの呼び出しが許可されていないか、通信の問題です":"短いURLも失敗するので、キーか利用制限を確認してください（"+b.ng+"）");};}
 document.head.append(E("style",`.fld.xk input{flex:1;width:0;min-height:40px}.fld.xk button{height:40px}.xst{font-size:12px;color:#ffd60a;word-break:break-all}`));
@@ -1115,7 +1181,7 @@ const u=x.match(/^https:\/\/[\x21-\x7e]+/i);return u?u[0]:"";}).filter(Boolean).
 // URLの中身をテト譜リンクに直す（このエディタの短縮URL ?z= と、転送先を読める短縮URL）
 var needUrl=t=>isUrl(t)&&!linksOf(t).length;
 var readUrl=async(u,last)=>{if(/115%40/i.test(u))try{const d=linksOf(decodeURIComponent(u));if(d.length&&d.every(okLink))return d.join("\n");}catch(e){}
-const l=linksOf(u);if(l.length&&l.every(okLink))return l.join("\n");const m=u.match(/[?&]z=([0-3][A-Za-z0-9_.-]+)/);if(m){const d=await expand(m[1]);if(!isLinks(d))throw 0;return d;}
+const l=linksOf(u);if(l.length&&l.every(okLink))return l.join("\n");const m=u.match(/[?&]z=([0-4][A-Za-z0-9_.-]+)/);if(m){const d=await expand(m[1]);if(!isLinks(d))throw 0;return d;}
 if(last)throw 0;const known=urlMap(u);if(known)return readUrl(known,true);if(/^https:\/\/x\.gd\//i.test(u))throw 0;const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(u,{signal:c.signal,credentials:"omit"});if(!r.url||r.url===u)throw 0;return await readUrl(r.url,true);}finally{clearTimeout(t);}};
 // 戻り値：all＝全部読めた、part＝読めないURLはあるが対象は使える、none＝使えるものがない
 var readField=async id=>{const el=$$(id),f=FIELD[id];f.say("URLを読み取り中…");const a=await Promise.all(toks(el.value).map(t=>needUrl(t)?readUrl(t).catch(()=>t):t));el.value=a.join("\n");el.base_=el.value;el.dispatchEvent(new CustomEvent("input"));noteLinks(el);f.say("");
@@ -1629,7 +1695,7 @@ const long=f=>{f.tm=0;if(!on())return;if(want){f.tm=setTimeout(()=>long(f),16);r
 const fall=f=>{const y=man.y;ctl("d");f.land=man.y===y;if(!f.land)f.gx=f.x;};
 const slide=(f,x,d)=>{f.act="move";began(f,"move");f.ax=x;if(!want)run=0;want+=Math.sign(d);kick();};
 const arm=f=>{clearTimeout(f.tm);f.tm=f.hold?0:setTimeout(()=>long(f),LONG);};
-const down=(id,x,y,t)=>{const f={x,x0:x,y0:y,rx:x,ry:y,act:"",ban:new Set(),h:[[now(),y]],t0:now()};F.set(id,f);
+const down=(id,x,y,t)=>{fresh=true;const f={x,x0:x,y0:y,rx:x,ry:y,act:"",ban:new Set(),h:[[now(),y]],t0:now()};F.set(id,f);
 f.btn=t.closest(".t180");if(f.btn){if(once(f,"180")){f.act="180";f.btn.classList.add("on");}else f.act="dead";return;}
 const a=holdBox.children[0].getBoundingClientRect(),c=holdBox.children[1].getBoundingClientRect();f.hold=x>=c.left-8&&x<=c.right+4&&y>=a.top-6&&y<=c.bottom+8;arm(f);};
 const move=(id,x,y)=>{const f=F.get(id);if(!f)return;f.x=x;f.h.push([now(),y]);if(f.h.length>30)f.h.shift();
@@ -1657,19 +1723,21 @@ const M="mouse";document.addEventListener("pointerdown",e=>{if(e.pointerType!==M
 document.addEventListener("pointermove",e=>{if(e.pointerType===M)move(M,e.clientX,e.clientY);});document.addEventListener("pointerup",e=>{if(e.pointerType===M)up(M,e.clientX,e.clientY);});document.addEventListener("pointercancel",e=>{if(e.pointerType===M)gone(M);});
 document.addEventListener("visibilitychange",clear);window.addEventListener("resize",clear);window.addEventListener("blur",clear);new MutationObserver(()=>{if(!tr.classList.contains("game")&&(F.size||want))clear();}).observe(tr,{attributes:true,attributeFilter:["class"]});}
 document.head.append(E("style",`.ops .ctl.sr .sty{grid-column:1/-1;flex:1 0 100%;display:flex;gap:6px}body .ops .ctl.sr .sty label{flex:1 1 0;width:0;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:38px;font-size:14px;white-space:nowrap}body .ops .ctl.sr .sty input{flex:none;width:20px;height:20px;min-height:0;margin:0}
-.t180,.sgd{display:none}#tr.game.swipe .clu,#tr.game.swipe .grip{display:none}#tr.game.swipe .t180{display:flex;position:static;flex:none;width:100%;height:60px;margin-top:calc(30px - 2px);min-height:0;border-radius:12px;font-size:18px;font-weight:bold}
+.t180,.sgd{display:none}#tr.game.swipe .clu,#tr.game.swipe .grip{display:none}#tr.game.swipe .t180{display:flex;left:0;width:100%;--th:60px;top:calc(var(--b)*18 - var(--th));height:var(--th);min-height:0;border-radius:12px;font-size:18px;font-weight:bold}
 #tr.game.swipe .sgd{display:block;position:absolute;left:0;right:0;top:16px;text-align:center;font-size:12px;line-height:1.6;color:#8c8c8c;pointer-events:none}#tr.game.swipe .stage,#tr.game.swipe .stage *,#tr.game.swipe .ops,#tr.game.swipe .ops *{touch-action:none}`));
 // 背の低い画面（iPhone SE 第1世代など）：左の列のボタンが切れないように小さくする
 document.head.append(E("style",`@media(max-height:500px){body #tr.game .stage .gb{height:29px;padding:0;font-size:10px!important;line-height:1.1;letter-spacing:-.5px;border-radius:7px;margin-bottom:0!important;white-space:normal!important}body #tr.game .stage .gb.first{margin-top:6px}body #tr.game .stage .gb.rst{margin-top:4px}body #tr.game .stage .gb.un{margin-top:auto}body #tr.game .stage .gb.un+.gb{margin-top:4px}}`));
 // スマホ版の操作中の配置：
 //  開閉ボタンは一番下。その上に、左：リセット、右：初めから（どちらも2回押し）。
-//  一手戻しは上のふちを20段目の下の線、HOLDは下のふちを10段目の下の線、180°はNEXTからボタンの高さの半分だけ離す
+//  一手戻しは上のふちを20段目の下の線、HOLDは下のふちを10段目の下の線、180°は下のふちを5段目の下の線に合わせる
 document.head.append(E("style",`#tr.game.swipe .b2{order:2}#tr.game.swipe .ops{order:1}#tr.game.swipe .pad{height:84px}
 #tr.game.swipe .sgd{top:auto;bottom:1px;font-size:11px;line-height:13.6px;white-space:nowrap}@media(max-width:340px){#tr.game.swipe .sgd{font-size:10.5px}}
 body #tr.game.swipe .pad .gb{position:absolute;bottom:4px;width:64px;height:60px;margin:0;font-size:13px;border-radius:15px}#tr.game.swipe .pad .gb.rst{left:2px}#tr.game.swipe .pad .gb.first{right:2px}
 #tr.game.swipe .stage .mini{position:relative}body #tr.game.swipe .stage .gb{position:absolute;left:0;width:100%;margin:0!important;font-size:13px;white-space:nowrap;--u:36px;--g:8px}body #tr.game.swipe .stage .gb.un{top:calc(var(--b)*3)}body #tr.game.swipe .stage .gb.un+.gb{top:calc(var(--b)*3 + var(--u) + var(--g))}
 #tr.game.swipe .stage .mini:first-child>div:first-child{margin-top:max(0px,calc(var(--b)*13 - var(--r)*2.45 - 16px))}#tr.game.swipe .stage .mini:first-child canvas{width:calc(var(--r)*3.7 - 2px)!important}
-@media(max-height:500px){body #tr.game.swipe .stage .gb{--u:29px;--g:4px;font-size:10px!important}#tr.game.swipe .t180{font-size:14px}}`));
+@media(max-height:500px){body #tr.game.swipe .stage .gb{--u:29px;--g:4px;font-size:10px!important}#tr.game.swipe .t180{font-size:14px}}@media(max-height:600px){#tr.game.swipe .t180{--th:36px}}`));
+// テト譜サイトのURLのコメントに入っている操作の記録を読み込む
+{const load12=load;load=r=>{const d=logOf(r.code);if(d)r.code=d;load12(r);};}
 </script>
 </body>
 </html>
