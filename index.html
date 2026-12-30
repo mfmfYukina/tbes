@@ -270,6 +270,15 @@ if(typeof document!=="undefined"){
 }
 </script>
 <script>
+// ===== スクロール中に割り込まないための共通の処理 =====
+// 指が離れて、スクロールが完全に止まってから1回だけ直す（動いている途中で位置を変えると、画面が小刻みに揺れるため）
+var fingers=0;for(const n of["touchstart","touchend","touchcancel"])window.addEventListener(n,e=>{fingers=e.touches.length;},{capture:true,passive:true});
+var calm=fn=>{let t=0;const go=()=>{if(fingers)return void(t=setTimeout(go,150));fn();};return()=>{clearTimeout(t);t=setTimeout(go,150);};};
+// 解析タブ：Safariのバーの伸び縮みで画面の高さだけが変わった時は、ほかのタブのレイアウト計算をしない（タブを変える時にまとめて行う）
+var lateFit=false;{let w=innerWidth;window.addEventListener("resize",e=>{const same=innerWidth===w;w=innerWidth;if(same&&e.isTrusted&&document.body&&!document.body.classList.contains("play")&&document.querySelector("#tc")){lateFit=true;e.stopImmediatePropagation();}},true);}
+// 自前のスクロール。位置は小数のまま覚えておき、丸めによるカクつきを防ぐ
+var glideId=0,stopGlide=()=>{cancelAnimationFrame(glideId);glideId=0;},glide=(el,v)=>{stopGlide();v=Math.max(-7,Math.min(7,v));if(Math.abs(v)<.1)return;let p=el.scrollTop,l=performance.now();const step=n=>{const dt=Math.max(0,Math.min(34,n-l));l=n;p+=v*dt;v*=Math.pow(.9977,dt);const m=el.scrollHeight-el.clientHeight,q=Math.max(0,Math.min(m,p));el.scrollTop=q;if(q!==p||Math.abs(v)<.03){glideId=0;return;}glideId=requestAnimationFrame(step);};glideId=requestAnimationFrame(step);};
+window.addEventListener("touchstart",stopGlide,{capture:true,passive:true});
 const $$=id=>document.getElementById(id);
 //@calc
 const P="IOTSZJL",M=[0,1,6,3,7,5,2,4,8];
@@ -998,7 +1007,7 @@ document.head.append(E("style",`html{-webkit-text-size-adjust:100%;text-size-adj
 // 2本指の拡大と横スクロールを止める
 for(const n of["gesturestart","gesturechange","gestureend"])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
-window.addEventListener("scroll",()=>{if(window.scrollX)window.scrollTo(0,window.scrollY);},{passive:true});
+window.addEventListener("scroll",calm(()=>{if(Math.abs(window.scrollX)>=1)window.scrollTo(0,window.scrollY);}),{passive:true});
 document.head.append(E("style",`html{overflow-x:hidden}html,body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none}html,body,div,label,span,h3,small,table,td,p,a,button,select,input,textarea{touch-action:pan-y}#sl{touch-action:none}
 #rot{position:fixed;inset:0;z-index:9999;background:#121212;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.8;touch-action:none}#rot[hidden]{display:none}`));
 // 横向きはブラウザから固定できないので、スマホでは案内を重ねて画面を保つ
@@ -1294,14 +1303,14 @@ if(fixed?Math.abs(dx)>Math.abs(dy)||!canScroll(el,dy):(dy>0?window.scrollY<=0:wi
 // 盤面・再生タブで画面がずれたら元に戻す（文字入力中は、入力欄が隠れないように触らない）
 const typing=()=>{const a=document.activeElement;return a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])");};
 const home=()=>{if(document.body.classList.contains("play")&&!typing()&&(window.scrollY||window.scrollX))window.scrollTo(0,0);};
-window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));
+window.addEventListener("scroll",calm(home),{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));
 // 入力の終わり方：ボタンなどを押すか、何もない所をタップするか、キーボードを閉じると、入力中ではなくなる
 document.addEventListener("click",e=>{const a=editing();if(!a||a.contains(e.target)||e.target.closest&&e.target.closest("#edmenu"))return;const l=e.target.closest&&e.target.closest("label");if(l&&l.contains(a))return;setTimeout(()=>{if(document.activeElement===a)a.blur();},0);},true);
 document.addEventListener("touchend",e=>{const a=editing(),el=e.target.nodeType===1?e.target:e.target.parentElement,t=e.changedTouches[0];if(a&&el&&!el.closest("textarea,input,select,button,label,a,canvas,#modal,.hnd,#edmenu")&&Math.hypot(t.clientX-sx,t.clientY-sy)<10)a.blur();},{capture:true,passive:true});
 {const v=window.visualViewport;let low=false;if(v)v.addEventListener("resize",()=>{const a=editing();if(!a){low=false;return;}const small=v.height<top0*.85;if(small)low=true;else if(low){low=false;a.blur();}});let top0=v?v.height:0;window.addEventListener("focusin",()=>{if(v&&!low)top0=Math.max(v.height,1);},true);}}
 document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,textarea:focus:not([readonly]),.over,#modal{overscroll-behavior:contain}#modal>div{overscroll-behavior:none!important}`));
 // 「？」の説明文：一番上・一番下より先へは動かさない（iPhoneのゴムのような伸びを止める）
-document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matches("#modal>div"))return;const max=Math.max(0,p.scrollHeight-p.clientHeight);if(p.scrollTop<0)p.scrollTop=0;else if(p.scrollTop>max+1)p.scrollTop=max;},{capture:true,passive:true});
+{const fix=calm(()=>{const p=document.querySelector("#modal>div");if(!p)return;const max=Math.max(0,p.scrollHeight-p.clientHeight);if(p.scrollTop<0)p.scrollTop=0;else if(p.scrollTop>max+1)p.scrollTop=max;});document.addEventListener("scroll",e=>{if(e.target.matches&&e.target.matches("#modal>div"))fix();},{capture:true,passive:true});}
 </script>
 <script>
 // ===== 素早い連続タップで拡大鏡が出るのを防ぐ =====
@@ -1310,12 +1319,12 @@ document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matche
 const native=t=>t.closest("textarea,select,input:not([type=checkbox]),#modal>div"); // 文字の入力・選択に使う所は標準のまま
 const own=t=>!!t.closest("#sbar,#selpop,.hnd")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
 document.addEventListener("touchstart",e=>{const t=el(e);cur=null;if(!t||e.touches.length!==1)return;const p=e.touches[0],quick=now()-last<700&&(lastTap||document.body.classList.contains("play"));
-cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
+cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false,s:window.scrollY,v:0,at:now()};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
 document.addEventListener("touchmove",e=>{if(!cur)return;const p=e.touches[0];if(Math.hypot(p.clientX-cur.x,p.clientY-cur.y)>10)cur.moved=true;
 // 解析タブ：止めたタッチでもスクロールはできるようにする
-if(cur.mine&&cur.moved&&!e.defaultPrevented&&!document.body.classList.contains("play")&&!document.querySelector("#modal"))window.scrollBy(0,cur.py-p.clientY);cur.py=p.clientY;},{capture:true,passive:true});
+if(cur.mine&&cur.moved&&!e.defaultPrevented&&!document.body.classList.contains("play")&&!document.querySelector("#modal")){const n=now(),d=cur.py-p.clientY;window.scrollTo(0,cur.s+cur.y-p.clientY);cur.v=.6*(d/Math.max(4,n-cur.at))+.4*cur.v;cur.at=n;cur.roll=true;}cur.py=p.clientY;},{capture:true,passive:true});
 document.addEventListener("touchend",e=>{const c=cur;cur=null;last=now();lastTap=!!c&&!c.moved;if(!c||!c.mine)return;if(e.cancelable)e.preventDefault();
-const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])"))a.blur();if(c.moved)return;
+const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])"))a.blur();if(c.moved){if(c.roll&&now()-c.at<60)glide(document.scrollingElement,c.v);return;}
 const p=e.changedTouches[0],hit=document.elementFromPoint(p.clientX,p.clientY),b=c.t.closest("label")||c.t.closest("button,input[type=checkbox],#modal");if(b&&hit&&(b===hit||b.contains(hit)))b.click();},{capture:true,passive:false});
 document.addEventListener("touchcancel",()=>{cur=null;last=now();lastTap=false;},true);}
 </script>
@@ -1448,12 +1457,15 @@ if(matchMedia("(pointer:coarse)").matches){const bar=E("div","<i></i>");bar.id="
 let grab=null,fade=0;const max=()=>Math.max(0,root.scrollHeight-innerHeight),geo=()=>{const H=innerHeight-16,h=Math.max(56,Math.round(H*innerHeight/Math.max(root.scrollHeight,1)));return{H,h};};
 const draw=()=>{const m=max(),{H,h}=geo(),y=Math.min(m,Math.max(0,window.scrollY));bar.style.height=h+"px";bar.style.transform=`translateY(${8+(m?y/m:0)*(H-h)}px)`;};
 const show=()=>{if(!on()||max()<2){bar.classList.remove("show");return;}draw();bar.classList.add("show");clearTimeout(fade);if(!grab)fade=setTimeout(()=>{if(!grab)bar.classList.remove("show");},1500);};
-window.addEventListener("scroll",()=>{const m=max(),y=window.scrollY;if(!document.body.classList.contains("play")&&!document.body.classList.contains("typing")){if(y<0)window.scrollTo(0,0);else if(y>m+1)window.scrollTo(0,m);}show();},{passive:true});window.addEventListener("resize",()=>{if(bar.classList.contains("show"))show();});
+let tick=0;const fixEnd=calm(()=>{if(document.body.classList.contains("play")||document.body.classList.contains("typing"))return;const m=max(),y=window.scrollY;if(y<0)window.scrollTo(0,0);else if(y>m+1)window.scrollTo(0,m);});
+window.addEventListener("scroll",()=>{fixEnd();if(!tick)tick=requestAnimationFrame(()=>{tick=0;show();});},{passive:true});window.addEventListener("resize",()=>{if(bar.classList.contains("show"))show();});
 bar.addEventListener("touchstart",e=>{if(e.cancelable)e.preventDefault();if(e.touches.length!==1)return;grab={y:e.touches[0].clientY,s:window.scrollY};bar.classList.add("grab");show();},{passive:false});
 bar.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault();if(!grab)return;const{H,h}=geo(),m=max();window.scrollTo(0,Math.min(m,Math.max(0,grab.s+(e.touches[0].clientY-grab.y)*m/Math.max(1,H-h))));draw();},{passive:false});
 for(const n of["touchend","touchcancel"])bar.addEventListener(n,()=>{grab=null;bar.classList.remove("grab");show();});
 const t0=tab;tab=id=>{t0(id);grab=null;bar.classList.remove("show","grab");};
 document.head.append(E("style",`html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#sbar{position:fixed;top:0;right:0;width:22px;z-index:8;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sbar.show{opacity:1;pointer-events:auto}#sbar i{position:absolute;top:0;bottom:0;right:3px;width:4px;border-radius:4px;background:#8c8c8c;transition:width .12s}#sbar.grab i{width:9px;background:#b5b5b5}`));}
+
+{const t0=tab;tab=id=>{t0(id);stopGlide();if(lateFit&&id!=="tc"){lateFit=false;window.dispatchEvent(new Event("resize"));}};}
 </script>
 <script>
 // ===== プルダウン =====
@@ -1483,7 +1495,7 @@ document.head.append(E("style",`#selpop{position:fixed;inset:0;z-index:9000;touc
 // 拡大鏡が出るとiPhoneが画面を動かしてしまい、ページ側では止められない。入力欄の指の動きは全部ここで処理する
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){
 const fieldOf=e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement,f=t&&t.closest("textarea,input:not([type=checkbox]):not([type=range])");return f&&!f.readOnly&&!f.disabled?f:null;};
-let g=null,roll=0,menu=null,V=null,tapAt=null; // V：選択中の範囲 {f,a,b}。iPhone標準の選択を使うと標準のつまみと拡大鏡が出るので、自前で持つ
+let g=null,menu=null,V=null,tapAt=null; // V：選択中の範囲 {f,a,b}。iPhone標準の選択を使うと標準のつまみと拡大鏡が出るので、自前で持つ
 const closeMenu=()=>{if(menu){menu.remove();menu=null;}};
 // 入力欄と同じ見た目の写し。触った位置の文字を調べる時と、拡大鏡の表示に使う
 const copyOf=f=>{const s=getComputedStyle(f),r=f.getBoundingClientRect(),d=document.createElement("div"),one=f.tagName==="INPUT";
@@ -1549,13 +1561,13 @@ const lensOk=f=>f.value&&f.type!=="number";
 const track=q=>{if(!q||!q.held||g!==q)return;const f=q.f,r=f.getBoundingClientRect(),dy=q.py<r.top+10?-3:q.py>r.bottom-10?3:0,dx=q.px<r.left+10?-4:q.px>r.right-10?4:0;let mv=q.dirty;if(f.tagName==="TEXTAREA"&&dy){const o=f.scrollTop;f.scrollTop+=dy;mv=mv||o!==f.scrollTop;}if(f.tagName==="INPUT"&&dx){const o=f.scrollLeft;f.scrollLeft+=dx;mv=mv||o!==f.scrollLeft;}
 if(mv){q.dirty=false;q.i=caretAt(f,q.px,q.py);if(q.a===undefined)drawLens(f,q.i,q.i,q.px,q.py);else if(q.i!==q.a)setV(f,q.a,q.i);}requestAnimationFrame(()=>track(q));};
 const grab=(q,a)=>{q.held=true;q.a=a;if(!lensOk(q.f))return;q.dirty=true;track(q);};
-document.addEventListener("touchstart",e=>{cancelAnimationFrame(roll);const at=q=>e.target.closest&&e.target.closest(q),inMenu=menu&&at("#edmenu"),hnd=V&&at(".hnd");if(menu&&!inMenu)closeMenu();if(g)clearTimeout(g.timer);g=null;endLens();if(inMenu){const b=at("button");if(b&&b.textContent==="貼り付け")menu.style.opacity="0";return;} // Safariの「ペースト」と重ならないように先に隠す
+document.addEventListener("touchstart",e=>{const at=q=>e.target.closest&&e.target.closest(q),inMenu=menu&&at("#edmenu"),hnd=V&&at(".hnd");if(menu&&!inMenu)closeMenu();if(g)clearTimeout(g.timer);g=null;endLens();if(inMenu){const b=at("button");if(b&&b.textContent==="貼り付け")menu.style.opacity="0";return;} // Safariの「ペースト」と重ならないように先に隠す
 // つまみをつかんだ：反対側の端を固定して、指の位置まで伸び縮みさせる
 if(hnd){e.preventDefault();if(e.touches.length!==1)return;const t=e.touches[0],lo=Math.min(V.a,V.b),hi=Math.max(V.a,V.b),n=hnd.dataset.n,q=hnd.firstChild.getBoundingClientRect(),ox=q.left+1-t.clientX,oy=q.top+q.height/2-t.clientY;g={f:V.f,x:t.clientX,y:t.clientY,px:t.clientX+ox,py:t.clientY+oy,ox,oy,moved:false,hnd:true};grab(g,n==="a"?hi:lo);g.dirty=false;return;}
 const f=fieldOf(e);if(V&&f!==V.f)clearV();if(!f||!e.cancelable||document.body.classList.contains("busy"))return;e.preventDefault();if(e.touches.length!==1)return;
 const t=e.touches[0];g={f,x:t.clientX,y:t.clientY,ly:t.clientY,lx:t.clientX,px:t.clientX,py:t.clientY,moved:false,held:false,to:undefined,v:0,at:performance.now()};const me=g;g.timer=setTimeout(()=>{if(g===me&&!me.moved){clearV();grab(me);}},450);},{capture:true,passive:false});
 document.addEventListener("touchmove",e=>{if(!g)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];if(g.held){g.px=t.clientX+(g.ox||0);g.py=t.clientY+(g.oy||0);g.dirty=true;return;}if(!g.moved){if(Math.hypot(t.clientX-g.x,t.clientY-g.y)<10)return;g.moved=true;clearTimeout(g.timer);g.side=g.f.tagName==="INPUT"&&Math.abs(t.clientX-g.x)>Math.abs(t.clientY-g.y);}
-if(g.side){g.f.scrollLeft+=g.lx-t.clientX;g.lx=t.clientX;return;}const d=g.ly-t.clientY,n=performance.now();g.ly=t.clientY;if(!d)return;if(g.to===undefined)g.to=target(g.f,d);if(g.to)g.to.scrollTop+=d;g.v=.6*(d/Math.max(4,n-g.at))+.4*g.v;g.at=n;},{capture:true,passive:false});
+if(g.side){g.f.scrollLeft+=g.lx-t.clientX;g.lx=t.clientX;return;}const d=g.ly-t.clientY,n=performance.now();g.ly=t.clientY;if(!d)return;if(g.to===undefined){g.to=target(g.f,d);if(g.to){g.s0=g.to.scrollTop;g.y0=t.clientY+d;}}if(g.to)g.to.scrollTop=g.s0+g.y0-t.clientY;g.v=.6*(d/Math.max(4,n-g.at))+.4*g.v;g.at=n;},{capture:true,passive:false});
 document.addEventListener("touchend",e=>{const c=g;if(!c)return;g=null;clearTimeout(c.timer);if(e.cancelable)e.preventDefault();
 if(c.hnd){if(V)openMenu(c.f);return;}
 if(c.held){const f=c.f,i=lensOk(f)?caretAt(f,c.px,c.py):f.value.length,a=c.a===undefined?i:c.a,st=f.scrollTop,sl=f.scrollLeft;endLens();const was=document.activeElement===f;if(!was)f.focus();setCaret(f,Math.min(a,i),Math.max(a,i));f.scrollTop=st;f.scrollLeft=sl;openMenu(f);both(f,was?60:600);return;} // 欄を選んだ直後は、キーボードが出終わるのを待つ
@@ -1564,7 +1576,7 @@ if(two&&f.value&&f.type!=="number"){const w=wordAt(f,i);if(w){setV(f,w[0],w[1]);
 if(V&&i>Math.min(V.a,V.b)&&i<Math.max(V.a,V.b)){const k=V;setTimeout(()=>{if(V===k&&!menu&&!g)openMenu(f);},390);return;} // 選択中の所を1回タップ：メニューをもう一度出す
 clearV();setCaret(f,i);return;}
 // 指を離した後も、標準のスクロールのように少し滑らせる
-if(c.to&&!c.side&&performance.now()-c.at<60&&Math.abs(c.v)>.15){let v=Math.max(-4,Math.min(4,c.v)),l=performance.now();const step=n=>{const dt=Math.min(32,n-l);l=n;c.to.scrollTop+=v*dt;v*=Math.pow(.996,dt);if(Math.abs(v)>.03)roll=requestAnimationFrame(step);};roll=requestAnimationFrame(step);}},{capture:true,passive:false});
+if(c.to&&!c.side&&performance.now()-c.at<60&&Math.abs(c.v)>.15)glide(c.to,c.v);},{capture:true,passive:false});
 document.addEventListener("touchcancel",()=>{if(g)clearTimeout(g.timer);g=null;endLens();},true);document.addEventListener("input",()=>{closeMenu();clearV();},true);
 // 選択中に文字を打つ・消す時は、直前に標準の選択へ渡して、選んだ部分を置き換えさせる
 const hand=()=>{if(!V)return;const{f,a,b}=V;clearV();closeMenu();setCaret(f,Math.min(a,b),Math.max(a,b));};for(const n of["keydown","compositionstart","beforeinput"])document.addEventListener(n,e=>{if(V&&e.target===V.f&&!(n==="keydown"&&(e.metaKey||e.ctrlKey||["Shift","Meta","Control","Alt"].includes(e.key))))hand();},true);
