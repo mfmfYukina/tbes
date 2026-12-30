@@ -972,10 +972,10 @@ if(!game&&!tr.matches(".opsOn"))chrome=innerHeight-H;
 if(sw){if(low()){root.setProperty("--ph","84px");root.setProperty("--sh","0px");}else{const B=fit(innerHeight-chrome),all=H+pad.clientHeight+(parseFloat(getComputedStyle(st).marginTop)||0)-Math.ceil(B*22),sh=Math.max(0,Math.min(B*2,all-133));root.setProperty("--sh",sh+"px");root.setProperty("--ph",Math.max(84,all-sh)+"px");}H=st.clientHeight;if(low())r=Math.min((W-8)/17.4,H/22,17);}
 const b=Math.max(6,Math.min(r,H/22,(W-r*7.4-8)/10));root.setProperty("--r",r+"px");root.setProperty("--b",b+"px");
 if(game){const q=nextBox.querySelector("canvas").getBoundingClientRect(),top=q.top-nextBox.getBoundingClientRect().top,c=q.height;
-// スマホ版の180°：NEXTからボタンの高さの半分だけ離し、下のふちを、そこから下へ一番近い段の線に合わせる
-if(sw){const h=Math.round(b*2.7),g=Math.max(1,Math.min(r*.5625,(b*22-h*1.5-top-c*7)/6)),end=top+c*7+g*6,n=Math.min(22,Math.ceil((end+h*1.5)/b-.02));root.setProperty("--ng",g-2+"px");root.setProperty("--th",h+"px");root.setProperty("--tt",n*b-h+"px");}
+// スマホ版の180°：上のふちを3段目の上の線に合わせ、NEXTとの間はボタンの高さの半分以上あける
+if(sw){const h=Math.round(b*2.7),g=Math.max(1,Math.min(r*.5625,(b*19-h*.5-top-c*7)/6));root.setProperty("--ng",g-2+"px");root.setProperty("--th",h+"px");root.setProperty("--tt",b*19+"px");}
 // コントローラー風の分析：NEXTの下、盤面の右下。入るようにNEXTの間隔を詰める
-else{const h=Math.min(36,Math.max(20,Math.floor(b*2.4))),g=Math.max(2,Math.min(r*.5625,(b*21-top-c*7-h-6)/6));root.setProperty("--ab",Math.max(0,Math.min(b,b*22-top-c*7-g*6-h-3))+"px");root.setProperty("--ng",g-2+"px");root.setProperty("--ah",h+"px");}if(window.placePad)placePad();}
+else{const h=Math.min(36,Math.max(20,Math.floor(b*2.4))),g=Math.max(2,Math.min(r*.5625,(b*21.5-top-c*7-h-6)/6));root.setProperty("--ab",Math.max(0,Math.min(b*.5,b*22-top-c*7-g*6-h-3))+"px");root.setProperty("--ng",g-2+"px");root.setProperty("--ah",h+"px");}if(window.placePad)placePad();}
 // 再生の画面の分析：上のふちが、盤面の6段目を少しだけ超える位置（下の経過時間と重なる時は、その分だけ上）
 else root.setProperty("--at",Math.min(b*16-2,H-119)+"px");};
 const f=()=>{base=Math.max(8,Math.min((innerWidth-172)/10,(innerWidth-24)/17.4,(innerHeight-224)/22));const r=base+"px";root.setProperty("--r",r);root.setProperty("--c",r);root.setProperty("--b",r);size();};
@@ -1572,7 +1572,7 @@ bar.addEventListener("touchstart",e=>{if(e.cancelable)e.preventDefault();if(e.to
 bar.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault();if(!grab)return;const{H,h}=geo(),m=max();window.scrollTo(0,Math.min(m,Math.max(0,grab.s+(e.touches[0].clientY-grab.y)*m/Math.max(1,H-h))));draw();},{passive:false});
 for(const n of["touchend","touchcancel"])bar.addEventListener(n,()=>{grab=null;bar.classList.remove("grab");show();});
 const t0=tab;tab=id=>{t0(id);grab=null;bar.classList.remove("show","grab");};
-document.head.append(E("style",`html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#sbar{position:fixed;top:0;right:0;width:22px;z-index:8;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sbar.show{opacity:1;pointer-events:auto}#sbar i{position:absolute;top:0;bottom:0;right:3px;width:4px;border-radius:4px;background:#8c8c8c;transition:width .12s}#sbar.grab i{width:9px;background:#b5b5b5}`));}
+document.head.append(E("style",`html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#sbar{position:fixed;top:0;right:0;width:22px;z-index:10;opacity:0;pointer-events:none;touch-action:none;transition:opacity .25s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sbar.show{opacity:1;pointer-events:auto}#sbar i{position:absolute;top:0;bottom:0;right:3px;width:4px;border-radius:4px;background:#8c8c8c;transition:width .12s}#sbar.grab i{width:9px;background:#b5b5b5}`));}
 
 {const t0=tab;tab=id=>{t0(id);stopGlide();if(lateFit&&id!=="tc"){lateFit=false;window.dispatchEvent(new Event("resize"));}};}
 // 「？」の説明文も、端で必ず止まるバーに置き換える
