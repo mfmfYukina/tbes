@@ -1525,18 +1525,21 @@ let t=got;if(t===undefined)try{t=await navigator.clipboard.readText();}catch(e){
 "全選択":f=>{setV(f,0,f.value.length);openMenu(f);return true;},
 "切り取り":async f=>{const[a,b]=range(f),v=f.value;try{await navigator.clipboard.writeText(v.slice(a,b));}catch(e){say(f,"切り取れませんでした");return;}if(f.value!==v)return;cutOut(f,a,b);say(f,"切り取りました");}, // コピーできた時だけ消す
 "コピー":async f=>{const[a,b]=range(f),t=f.value.slice(a,b);try{await navigator.clipboard.writeText(t);say(f,"コピーしました");}catch(e){}},
-"共有":f=>{const[a,b]=range(f);navigator.share({text:f.value.slice(a,b)}).catch(()=>{});},
+"共有":f=>{mine=false;const[a,b]=range(f);navigator.share({text:f.value.slice(a,b)}).catch(()=>{});},
 "消去":f=>{const[a,b]=range(f);cutOut(f,a,b);}};
 let menuOf=null;const place=()=>{const f=menuOf,r=f.getBoundingClientRect(),v=window.visualViewport,t0=v?v.offsetTop:0,h=menu.offsetHeight;let y=r.top-h-(V?18:6);if(y<t0+4)y=Math.min(r.bottom+(V?18:6),t0+(v?v.height:innerHeight)-h-4);menu.style.top=y+"px";menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+r.width/2-menu.offsetWidth/2))+"px";};
-const openMenu=f=>{closeMenu();if(!f.value.trim()){f.value="";act["貼り付け"](f);return;} // 空の欄で使えるのは貼り付けだけなので、メニューを挟まない
+// 空の欄の長押し：このエディタでコピー・切り取りしたものは、Safariに読ませずに覚えてある文字を貼る（指を離した時の読み取りは断られることがあるため）
+const quick=async f=>{if(mine&&kept)return act["貼り付け"](f,kept);const t0=performance.now();let t;try{t=await navigator.clipboard.readText();}catch(e){if(performance.now()-t0<250&&!menu&&!g)openMenu(f,true);return;}if(t.trim())return act["貼り付け"](f,t);if(!menu&&!g)openMenu(f,true);}; // すぐ断られた時は「空」と決めつけず、押せば確実に読める「貼り付け」を出す
+const openMenu=(f,force)=>{closeMenu();if(!f.value.trim()&&!force){f.value="";quick(f);return;} // 空の欄で使えるのは貼り付けだけなので、メニューを挟まない
 menuOf=f;menu=E("div","");menu.id="edmenu";for(const n of["mousedown","pointerdown"])menu.addEventListener(n,e=>e.preventDefault());for(const k in act){if(!V&&k==="切り取り"||V&&k==="範囲選択"||V&&k==="全選択"&&Math.abs(V.a-V.b)===f.value.length||!f.value&&k!=="貼り付け"||f.type==="number"&&k==="範囲選択"||k==="共有"&&(!navigator.share||f.type==="number"))continue;menu.append(Btn(k,()=>{if(act[k](f)!==true){closeMenu();if(k!=="共有")clearV();}}));}
 document.documentElement.append(menu);place();};
 // 自前のメニューと同時に、Safariの「ペースト」も出す（ほかのアプリでコピーしたものを、1回少なく貼れる）
 // すぐに読めた時は確認が出ていない（このエディタでコピーしたもの）ので、勝手に貼らず、メニューの「貼り付け」を待つ
+let kept=""; // このエディタで最後にコピー・切り取りした文字
 let mine=false; // クリップボードの中身が、このエディタでコピーしたものだと分かっているか（画面を離れたら分からなくなる）
-if(navigator.clipboard&&navigator.clipboard.writeText){const w=navigator.clipboard.writeText.bind(navigator.clipboard);try{navigator.clipboard.writeText=t=>w(t).then(r=>{mine=true;return r;});}catch(e){}}
+if(navigator.clipboard&&navigator.clipboard.writeText){const w=navigator.clipboard.writeText.bind(navigator.clipboard);try{navigator.clipboard.writeText=t=>w(t).then(r=>{mine=true;kept=t;return r;});}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)mine=false;});window.addEventListener("blur",()=>{mine=false;});for(const n of["copy","cut"])document.addEventListener(n,()=>{mine=false;},true);
-const both=(f,ms)=>{const me=menu;if(!me||!navigator.clipboard||!navigator.clipboard.readText)return;const own=[...me.children].find(b=>b.textContent==="貼り付け"),see=on=>{own.style.display=on?"":"none";if(menu===me)place();};see(mine); // 出るかどうか分かるまでは隠しておき、出なければすぐ見せる
+const both=(f,ms)=>{const me=menu;if(!me||!navigator.clipboard||!navigator.clipboard.readText)return;const own=[...me.children].find(b=>b.textContent==="貼り付け"),see=on=>{own.style.display=on?"":"none";if(menu===me)place();};see(mine);if(mine)return; // 出るかどうか分かるまでは隠しておき、出なければすぐ見せる
 setTimeout(async()=>{if(menu!==me||g)return;const t0=performance.now();let t;try{t=await navigator.clipboard.readText();}catch(e){see(true);return;}if(performance.now()-t0<250){see(true);return;}if(menu&&menu!==me)return;closeMenu();await act["貼り付け"](f,t);clearV();},ms);};
 const room=(e,d)=>d>0?e.scrollTop+e.clientHeight<e.scrollHeight-1:e.scrollTop>0;
 const target=(f,d)=>{if(f.tagName==="TEXTAREA"&&f.scrollHeight>f.clientHeight+1&&room(f,d))return f;const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])")&&!a.readOnly)return null;
