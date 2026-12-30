@@ -969,13 +969,13 @@ const pad=document.querySelector(".pad"),low=()=>innerHeight<=600;
 const size=()=>{if(!st.clientHeight)return;if(window.placeAn)placeAn();const W=st.clientWidth,game=tr.matches(".game"),sw=tr.matches(".game.swipe");let r=base,H=st.clientHeight;const fit=h=>Math.max(6,Math.min(base,h/22,(W-base*7.4-8)/10));
 if(!game&&!tr.matches(".opsOn"))chrome=innerHeight-H;
 // スマホ版：盤面を再生の画面と同じ大きさにし、残りの高さをパネルに使う。縦の短い画面だけはパネルを低くして、その分盤面を大きくする
-if(sw){if(low())root.setProperty("--ph","84px");else root.setProperty("--ph",Math.max(84,H+pad.clientHeight-Math.ceil(fit(innerHeight-chrome)*22))+"px");H=st.clientHeight;if(low())r=Math.min((W-8)/17.4,H/22,17);}
+if(sw){if(low()){root.setProperty("--ph","84px");root.setProperty("--sh","0px");}else{const B=fit(innerHeight-chrome),all=H+pad.clientHeight+(parseFloat(getComputedStyle(st).marginTop)||0)-Math.ceil(B*22),sh=Math.max(0,Math.min(B*2,all-133));root.setProperty("--sh",sh+"px");root.setProperty("--ph",Math.max(84,all-sh)+"px");}H=st.clientHeight;if(low())r=Math.min((W-8)/17.4,H/22,17);}
 const b=Math.max(6,Math.min(r,H/22,(W-r*7.4-8)/10));root.setProperty("--r",r+"px");root.setProperty("--b",b+"px");
 if(game){const q=nextBox.querySelector("canvas").getBoundingClientRect(),top=q.top-nextBox.getBoundingClientRect().top,c=q.height;
 // スマホ版の180°：NEXTからボタンの高さの半分だけ離し、下のふちを、そこから下へ一番近い段の線に合わせる
 if(sw){const h=Math.round(b*2.7),g=Math.max(1,Math.min(r*.5625,(b*22-h*1.5-top-c*7)/6)),end=top+c*7+g*6,n=Math.min(22,Math.ceil((end+h*1.5)/b-.02));root.setProperty("--ng",g-2+"px");root.setProperty("--th",h+"px");root.setProperty("--tt",n*b-h+"px");}
 // コントローラー風の分析：NEXTの下、盤面の右下。入るようにNEXTの間隔を詰める
-else{const h=Math.min(36,Math.max(20,Math.floor(b*2.4))),g=Math.max(2,Math.min(r*.5625,(b*22-top-c*7-h-6)/6));root.setProperty("--ng",g-2+"px");root.setProperty("--ah",h+"px");}if(window.placePad)placePad();}
+else{const h=Math.min(36,Math.max(20,Math.floor(b*2.4))),g=Math.max(2,Math.min(r*.5625,(b*21-top-c*7-h-6)/6));root.setProperty("--ab",Math.max(0,Math.min(b,b*22-top-c*7-g*6-h-3))+"px");root.setProperty("--ng",g-2+"px");root.setProperty("--ah",h+"px");}if(window.placePad)placePad();}
 // 再生の画面の分析：上のふちが、盤面の6段目を少しだけ超える位置（下の経過時間と重なる時は、その分だけ上）
 else root.setProperty("--at",Math.min(b*16-2,H-119)+"px");};
 const f=()=>{base=Math.max(8,Math.min((innerWidth-172)/10,(innerWidth-24)/17.4,(innerHeight-224)/22));const r=base+"px";root.setProperty("--r",r);root.setProperty("--c",r);root.setProperty("--b",r);size();};
@@ -1774,7 +1774,7 @@ body #tr.game.swipe .pad .gb{position:absolute;bottom:4px;width:64px;height:60px
 #tr.game.swipe .stage .mini{position:relative}body #tr.game.swipe .stage .gb{position:absolute;left:0;width:100%;height:var(--u);margin:0!important;font-size:13px;white-space:nowrap;--u:36px;--s:calc(var(--u) + 6px)}body #tr.game.swipe .stage .gb.un{top:calc(var(--b)*3)}body #tr.game.swipe .stage .gb.un+.gb{top:calc(var(--b)*3 + var(--s))}body #tr.game.swipe .stage .gb.an{top:calc(var(--b)*3 + var(--s)*2)}
 #tr.game.swipe .stage .mini:first-child>div:first-child{margin-top:max(0px,calc(var(--b)*13 - var(--r)*2.45 - 16px))}#tr.game.swipe .stage .mini:first-child canvas{width:calc(var(--r)*3.7 - 2px)!important}
 #tr.game .stage .mini:last-child canvas~canvas{margin-top:var(--ng)!important}
-#tr.game:not(.swipe) .stage .mini{height:calc(var(--b)*22);position:relative}#tr.game:not(.swipe) .stage .mini:last-child .gb.an{position:absolute;left:0;bottom:0;width:100%;height:var(--ah);margin:0;font-size:min(13px,calc(var(--r)*.72))}#tr.game:not(.swipe) .gb.rst{margin-top:calc(var(--r)*1.3)}#tr.game:not(.swipe) .gb.first{margin-top:6px}
+#tr.game:not(.swipe) .stage .mini{height:calc(var(--b)*22);position:relative}#tr.game:not(.swipe) .stage .mini:last-child .gb.an{position:absolute;left:0;bottom:var(--ab);width:100%;height:var(--ah);margin:0;font-size:min(13px,calc(var(--r)*.72))}#tr.game:not(.swipe) .gb.rst{margin-top:calc(var(--r)*1.3)}#tr.game:not(.swipe) .gb.first{margin-top:6px}
 .stage .mini .q.br{left:50%;right:auto;transform:translateX(-50%)}
 @media(max-height:600px){#tr.game.swipe .sgd{font-size:11px;line-height:13.6px}body #tr.game.swipe .stage .gb{--u:min(36px,calc((var(--b)*7.55 - 36px)/3));font-size:min(13px,calc(var(--r)*.68))!important}#tr.game.swipe .stage .gb.un+.gb br{display:none}#tr.game.swipe .t180{font-size:14px}}@media(max-height:600px) and (max-width:340px){#tr.game.swipe .sgd{font-size:10px}}`));
 // テト譜サイトのURLのコメントに入っている操作の記録を読み込む
@@ -1811,6 +1811,9 @@ document.addEventListener("touchstart",e=>{if(e.touches.length===1)on(e.target,e
 document.addEventListener("touchend",e=>{for(const p of e.changedTouches)if(b&&b.contains(p.target))at(p.clientX,p.clientY);},{capture:true,passive:true});document.addEventListener("touchcancel",()=>{out=true;},{capture:true,passive:true});
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")on(e.target,e.clientX,e.clientY);},true);document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&e.buttons)at(e.clientX,e.clientY);},true);
 document.addEventListener("click",e=>{if(out&&b&&b.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();}},true);}
+document.head.append(E("style",`#tr.game.swipe .stage{margin-top:var(--sh)}body #tr.game:not(.swipe) .stage .gb.un+.gb{margin-bottom:calc(var(--b)*2)!important}
+/* 盤面タブ：左のボタンを少し細く、パレットを同じ幅まで大きく（全体は中央のまま、盤面と左側が少し左へ寄る） */
+body #te .edit>.side:not(.two){width:50px}body #te .pcol,body #te .pcol #pal{width:50px}body #te .pcol #pal{margin-bottom:-18px}`));
 </script>
 <script>
 // ===== 循環リスト：1つの解の、同じミノ・同じ形になる組み方を全部並べて見る =====
