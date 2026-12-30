@@ -1516,17 +1516,19 @@ const wordAt=(f,i)=>{const v=f.value,sep=f.id==="qs"||f.id==="mq"?/[\s,]/:/\s/,i
 const setCaret=(f,a,b=a)=>{try{f.setSelectionRange(a,b);}catch(e){}}; // 数字の欄は位置を指定できない
 fire=f=>{if(FIELD[f.id])f.dirty_=true;return f.dispatchEvent(new Event("input",{bubbles:true}));},say=(f,t)=>{if(typeof FIELD==="object"&&FIELD[f.id]&&FIELD[f.id].say)FIELD[f.id].say(t);};
 const range=f=>{if(V&&V.f===f)return[Math.min(V.a,V.b),Math.max(V.a,V.b),true];let a=null,b=null;try{a=f.selectionStart;b=f.selectionEnd;}catch(e){}return a===null||document.activeElement!==f||a===b?[0,f.value.length,false]:[a,b,true];};
+// 選んだ部分を消す。行が丸ごと空になったら、その改行も消す
+const cutOut=(f,a,b)=>{let v=f.value;if(b>a&&(!a||v[a-1]==="\n")&&(b===v.length||v[b]==="\n")){if(b<v.length)b++;else if(a)a--;}v=v.slice(0,a)+v.slice(b);if(!v.trim()){v="";a=0;}f.value=v;setCaret(f,Math.min(a,v.length));fire(f);};
 const act={
 "貼り付け":async(f,got)=>{const[a,b,on]=range(f);if(["io","i","src","rc"].includes(f.id)){const old=f.value;if(on)f.value=old.slice(0,a)+old.slice(b);await pasteInto(f,got);if(on&&f.value===old.slice(0,a)+old.slice(b))f.value=old;return;}
 let t=got;if(t===undefined)try{t=await navigator.clipboard.readText();}catch(e){return;}t=t.trim();if(!t)return;if(f.tagName==="INPUT")t=t.replace(/\s*\n\s*/g,"");let p=f.value.length;if(document.activeElement===f)try{p=f.selectionStart??p;}catch(e){}const s=on?a:p,z=on?b:p;f.value=f.value.slice(0,s)+t+f.value.slice(z);setCaret(f,s+t.length);fire(f);if(FIELD[f.id])check(f.id,true);},
 "範囲選択":f=>{let p=f.value.length;try{p=f.selectionStart??p;}catch(e){}const w=wordAt(f,p)||[0,f.value.length];setV(f,w[0],w[1]);openMenu(f);return true;},
 "全選択":f=>{setV(f,0,f.value.length);openMenu(f);return true;},
-"切り取り":async f=>{const[a,b]=range(f),v=f.value;try{await navigator.clipboard.writeText(v.slice(a,b));}catch(e){say(f,"切り取れませんでした");return;}if(f.value!==v)return;f.value=v.slice(0,a)+v.slice(b);setCaret(f,a);fire(f);say(f,"切り取りました");}, // コピーできた時だけ消す
+"切り取り":async f=>{const[a,b]=range(f),v=f.value;try{await navigator.clipboard.writeText(v.slice(a,b));}catch(e){say(f,"切り取れませんでした");return;}if(f.value!==v)return;cutOut(f,a,b);say(f,"切り取りました");}, // コピーできた時だけ消す
 "コピー":async f=>{const[a,b]=range(f),t=f.value.slice(a,b);try{await navigator.clipboard.writeText(t);say(f,"コピーしました");}catch(e){}},
 "共有":f=>{const[a,b]=range(f);navigator.share({text:f.value.slice(a,b)}).catch(()=>{});},
-"消去":f=>{const[a,b]=range(f);f.value=f.value.slice(0,a)+f.value.slice(b);setCaret(f,a);fire(f);}};
+"消去":f=>{const[a,b]=range(f);cutOut(f,a,b);}};
 let menuOf=null;const place=()=>{const f=menuOf,r=f.getBoundingClientRect(),v=window.visualViewport,t0=v?v.offsetTop:0,h=menu.offsetHeight;let y=r.top-h-(V?18:6);if(y<t0+4)y=Math.min(r.bottom+(V?18:6),t0+(v?v.height:innerHeight)-h-4);menu.style.top=y+"px";menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+r.width/2-menu.offsetWidth/2))+"px";};
-const openMenu=f=>{closeMenu();if(!f.value){act["貼り付け"](f);return;} // 空の欄で使えるのは貼り付けだけなので、メニューを挟まない
+const openMenu=f=>{closeMenu();if(!f.value.trim()){f.value="";act["貼り付け"](f);return;} // 空の欄で使えるのは貼り付けだけなので、メニューを挟まない
 menuOf=f;menu=E("div","");menu.id="edmenu";for(const n of["mousedown","pointerdown"])menu.addEventListener(n,e=>e.preventDefault());for(const k in act){if(!V&&k==="切り取り"||V&&k==="範囲選択"||V&&k==="全選択"&&Math.abs(V.a-V.b)===f.value.length||!f.value&&k!=="貼り付け"||f.type==="number"&&k==="範囲選択"||k==="共有"&&(!navigator.share||f.type==="number"))continue;menu.append(Btn(k,()=>{if(act[k](f)!==true){closeMenu();if(k!=="共有")clearV();}}));}
 document.documentElement.append(menu);place();};
 // 自前のメニューと同時に、Safariの「ペースト」も出す（ほかのアプリでコピーしたものを、1回少なく貼れる）
