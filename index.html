@@ -598,7 +598,7 @@ const qb=(t,h,c="q")=>Btn("？",()=>help(t,h),c);
 // 盤面
 ab("fill").innerHTML="行を<br>埋める";ab("clr").innerHTML="盤面<br>クリア";
 const ik=[...ioRow.children];ik[2].innerHTML=CP;ik[3].innerHTML=CL;
-main.append(qb("盤面タブの使い方","E：消去　Z〜T：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (Z〜G) を押して離す。Eを押したまま続けて別の色も消せます<br><b>特定の色を全部選択</b>：パレットのRを選択 → もう一度Rを押したまま、選びたい色 (Z〜G) を押して離す。続けて別の色も追加でき、同じ色をもう一度押すと外れます<br>・先にRの範囲や行の⬜︎を選んでおくと、その中の色だけを選べます<br><b>1マスずつ選択</b>：パレットのRを選択 → もう一度Rを押したまま、Aを押して離すと切り替わります（盤面の右下に、今の選び方を表示。同じ操作で四角の選択に戻ります）<br>・空いているマスをタップかなぞると追加、選んだマスをタップすると外れます<br>・四角で選んだ範囲や、色で選んだマスに足したり外したりもできます<br><b>選んだマスをまとめて塗り替え</b>：上の操作で選んだ後、パレットで別の色を選び、白枠の中のマスを1回タップすると、選んだマスが全部その色に変わります（Eなら全部消えます）<br>・なぞった時は、通ったマスだけ変わります<br>・白枠の外は塗れません。Rのまま白枠の中をドラッグすると移動、Rを短くタップか盤面の外で解除<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>入力欄の長押し（iPhone・iPad）：拡大鏡でカーソルを動かせます。指を離すと、貼り付け・範囲選択・全選択・コピー・消去のメニューが出ます。「範囲選択」は、カーソルの位置から指でなぞった所までを選びます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、ブラウザのURL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
+main.append(qb("盤面タブの使い方","E：消去　Z〜T：各色を塗る　G：灰色の土台<br>A：4マスなぞるとミノの形を判定して自動色付け<br>R：範囲選択。枠内をドラッグで移動、盤面の外で解除（パレット・Undo/Redo・行の四角を除く）<br>Undo/Redo：戻す/やり直し<br>行追加：盤面左の⬜︎で選んだ行に空の行を入れ、その行から上を1段ずつ上げます（一番上の段は消えます）<br><br><b>■ 2本指の操作</b>（長押しすると、入力欄に案内が出ます）<br><b>行削除</b>：パレットのEを選択 → 消したい行の⬜︎を押したまま、Eを押して離す<br><b>行を埋める</b>：パレットのGを選択 → 埋めたい行の⬜︎を押したまま、Gを押して離す<br><b>特定の色を全部消す</b>：パレットのEを選択 → もう一度Eを押したまま、消したい色 (Z〜G) を押して離す。Eを押したまま続けて別の色も消せます<br><b>特定の色を全部選択</b>：パレットのRを選択 → もう一度Rを押したまま、選びたい色 (Z〜G) を押して離す。続けて別の色も追加でき、同じ色をもう一度押すと外れます<br>・先にRの範囲や行の⬜︎を選んでおくと、その中の色だけを選べます<br><b>1マスずつ選択</b>：パレットのRを選択 → もう一度Rを押したまま、Aを押して離すと切り替わります（盤面の右下に、今の選び方を表示。同じ操作で四角の選択に戻ります）<br>・空いているマスをタップかなぞると追加、選んだマスをタップすると外れます<br>・四角で選んだ範囲や、色で選んだマスに足したり外したりもできます<br><b>選んだマスをまとめて塗り替え</b>：上の操作で選んだ後、パレットで別の色を選び、白枠の中のマスを1回タップすると、選んだマスが全部その色に変わります（Eなら全部消えます）<br>・なぞった時は、通ったマスだけ変わります<br>・白枠の外は塗れません。Rのまま白枠の中をドラッグすると移動、Rを短くタップか盤面の外で解除<br>※押した場所と違う所で指を離すと、実行されません<br>※Undoで元に戻せます<br><br>行やRの範囲を選んでから色を選ぶと、その中だけ塗れます（両方選ぶと、どちらの中も塗れます）<br>ミラー：左右反転　盤面クリア：盤面内のブロックを全消去<br>グレー：色ブロックをすべてグレーに<br>貼り付け：コピー中のテト譜リンクを、今の内容の下に改行して追加。読込は、最後に追加した分を読み込みます<br>入力欄の長押し（iPhone・iPad）：拡大鏡でカーソルを動かせます。指を離すと、貼り付け・範囲選択・全選択・コピー・共有・消去のメニューが出ます。ダブルタップか「範囲選択」で、リンク1本分などのひとまとまりを選べます。両端のつまみを引っ張ると、選ぶ範囲を変えられます<br>※入力欄にはテト譜リンク (v115@…) か、https:// から始まるURLを入れられます。それ以外を直接入力すると、その部分だけ自動で消去されます<br>※リンクの途中に日本語（ひらがな・カタカナ・漢字）などが混ざった時は、その文字だけを消して、テト譜リンクは残します<br>※URLは、テト譜リンクが入ったものと、このエディタで書出したものを読み取れます。x.gdなどの短縮URLは「読込」や出力を押すと、ブラウザのURL欄に貼って開いた時と同じようにそのURLを開きます。このエディタで書出したURLなら、元の画面に戻って自動で読み込みます。読み取れるリンクが一緒にあれば、読めないURLは除いて読み込みます<br>盤面左の⬜︎：行を選択（もう一度押すと解除）<br>▲▼：盤面を1段ずつ上下に移動<br>◀▶：盤面を1列ずつ左右に移動<br><b>テト譜の使い方</b><br>下の入力欄にテト譜リンク (v115@…) を貼って「読込」<br>「書出し」で今の盤面をテト譜リンク (v115@…) にします<br>「リンクコピー」でコピー、「リンク全消し」で入力欄を空に","q br"));
 pal.children[9].click();
 // 解析
 $$("pn").parentNode.firstChild.textContent="ツモ個数 ";
@@ -657,11 +657,11 @@ const head=t=>[...document.querySelectorAll("h3")].find(h=>h.textContent.include
 const addQ=(h,t,body)=>{h.className="hq";h.append(Btn("？",()=>help(t,body),"q"));};
 $$("io").placeholder="ここにテト譜のリンクv115@…を貼り付け";$$("src").placeholder="ここに地形のテト譜リンクv115@…を貼り付け（空欄ならエディタ盤面）";$$("rc").placeholder="ここに手順のテト譜リンクv115@…を貼り付け";$$("i").placeholder="ここに調べたい積み方(setup)のテト譜リンクv115@…を貼り付け(URL・複数行OK)";
 const h1=head("Setup");h1.textContent="積み方(Setup)の一括変換・成功率チェック";
-addQ(h1,"一括変換の使い方","完成系の図面（1ページ＝1パターン）を、tetgramなどのcover (セットアップ率計算) に貼れる形へまとめて変換します。<br><br><b>■ 自動積みの結果をtetgramで確認する</b><br>1. 下の「自動積み」で「出力」を押す<br>2.「リンクのみコピー」を押す<br>3. この画面の一番上の入力欄に「貼り付け」<br>4.「変換して手順を出力」を押す<br>5. 変換結果の「全コピー」を押す<br>6. tetgramのcover (セットアップ率計算) に貼り付ける<br>→ 全パターンのセットアップ率が一度に分かります<br>※3〜5の変換を通さず、出力したリンクを直接cover (セットアップ率計算) に貼ると正しく計算できないことがあります<br>※率を比べる時は、ツモ順やHoldの条件を同じにしてください<br><br><b>■ tetgramなどで探したパターンを使う</b><br>地形探索で出た全パターンのテト譜リンク (v115@…) を、上の3から同じ手順で変換できます<br><br><b>■ このツールだけで確認する</b><br>「変換して手順を出力」を押すと、「ツモ条件」の設定でセットアップ率も計算し、必要最小限のパターンを下の出力欄に出します。▶ボタンから、再生タブで1手ずつ確認できます。循環込みの率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）<br><br><b>■ ボタン</b><br><b>貼り付け</b>：コピー中のテト譜リンクを、今の内容の下に改行して追加<br><b>変換して手順を出力</b>：1パターン1行のcover (セットアップ率計算) 用コードに変換し、セットアップ率も計算<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。セットアップ率の計算を止めます（変換結果は残ります）<br><b>全コピー</b>：変換結果（全パターン分）をコピー<br><b>リンク全消し</b>：入力欄と変換結果を空に<br><br>※入力欄に残せるのは、テト譜リンク (v115@…) と https:// から始まるURLだけです。それ以外は自動で消去されます<br>※x.gdなどの短縮URLも入れられます（詳しくは、盤面タブの？に記載）");
+addQ(h1,"一括変換の使い方","完成系の図面（1ページ＝1パターン）を、tetgramなどのcover (セットアップ率計算) に貼れる形へまとめて変換します。<br><br><b>■ 自動積みの結果をtetgramで確認する</b><br>1. 下の「自動積み」で「出力」を押す<br>2.「リンクのみコピー」を押す<br>3. この画面の一番上の入力欄に「貼り付け」<br>4.「変換して手順を出力」を押す<br>5. 変換結果の「全コピー」を押す<br>6. tetgramのcover (セットアップ率計算) に貼り付ける<br>→ 全パターンのセットアップ率が一度に分かります<br>※3〜5の変換を通さず、出力したリンクを直接cover (セットアップ率計算) に貼ると正しく計算できないことがあります<br>※率を比べる時は、ツモ順やHoldの条件を同じにしてください<br><br><b>■ tetgramなどで探したパターンを使う</b><br>地形探索で出た全パターンのテト譜リンク (v115@…) を、上の3から同じ手順で変換できます<br><br><b>■ このツールだけで確認する</b><br>「変換して手順を出力」を押すと、「ツモ条件」の設定でセットアップ率も計算し、必要最小限のパターンを下の出力欄に出します。▶ボタンから、再生タブで1手ずつ確認できます。循環込みの率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）<br><br><b>■ ボタン</b><br><b>貼り付け</b>：コピー中のテト譜リンクを、今の内容の下に改行して追加<br><b>変換して手順を出力</b>：1パターン1行のcover (セットアップ率計算) 用コードに変換し、セットアップ率も計算<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。セットアップ率の計算を止めます（変換結果は残ります）<br><b>全コピー</b>：変換結果（全パターン分）をコピー<br><b>リンク全消し</b>：入力欄と変換結果を空に<br><br>※入力欄に残せるのは、テト譜リンク (v115@…) と https:// から始まるURLだけです。それ以外は自動で消去されます。リンクの途中に日本語などが混ざった時は、その文字だけを消して、リンクは残します<br>※x.gdなどの短縮URLも入れられます（詳しくは、盤面タブの？に記載）");
 const top=$$("b1").parentNode;top.classList.add("eq");top.prepend(PB($$("i"),"s"));
 const old=document.querySelector("#qp button.q");old.remove();
-addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ（来ないツモは計算に入れません）<br><b>除外</b>：ツモに来ないミノ（来るツモは計算に入れません）<br><b>不使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br><b>固定配置</b>：盤面に描いた場所へ必ず置くミノ（使い方は下に記載）<br><br><b>■ 同じミノで一緒に選べないもの</b><br>選べないものはグレーになります<table class=qt><tr><td><b>選んだもの</b></td><td><b>自動で入る</b></td><td><b>グレーになる</b></td></tr><tr><td>必須</td><td>－</td><td>除外</td></tr><tr><td>除外</td><td>－</td><td>必須・不使用・固定配置</td></tr><tr><td>不使用</td><td>必須</td><td>除外・固定配置</td></tr><tr><td>固定配置</td><td>必須</td><td>除外・不使用</td></tr><tr><td>直接指定</td><td>－</td><td>ツモ個数・必須・除外の全部</td></tr></table>※自動で入った必須は、元のチェックを外すと一緒に外れます。必須だけを自分で外すこともでき、その時は、そのミノが来ないツモも計算に入れます（固定配置のミノが来ないツモは、すぐに失敗として数えます）<br><br><b>■ 固定配置の使い方</b>（「自動積み」で使います）<br>1. 固定するミノにチェックを入れる<br>2. 盤面タブ（または地形の欄のテト譜）に、そのミノの色で置く形を4マス描く<br>3. 残りの埋めたい場所を、Fill・Freeの色で描いて「出力」<br>ほかの置き方は調べないので、探索も速くなります。1種類につき1個だけ固定できます。固定した場所に置けないツモは失敗として数えます<br><br><b>■ Fill・Free・Voidと色が重なった時</b><br>必須・除外・不使用・固定配置で選んだミノの色は、Fill・Free・Voidには使えません。重なると、Fill・Free・Voidの方のチェックが自動で外れ、黄色の文字でお知らせします。使う時は、Fill・Free・Voidの色を変えてからチェックを入れてください（重なりが無くなっても、自動では戻りません）<br><br><b>■ 「出力」を押してもエラーで止まる時</b><br>・固定配置のミノが、4マスちょうどでその形に描かれていない<br>・除外・不使用のミノが、その色と形で盤面に描かれている<br>・直接指定に無いミノが、その色と形で盤面に描かれている（Fill・Free・Voidで使っている色は、その範囲として扱うので止まりません）<br>・固定配置のミノが、直接指定に無い<br>盤面かチェックを直してから、もう一度押してください<br><br><b>■ 直接指定欄</b><br>入力している間は、ツモ個数・必須・除外は使いません（入っているチェックも無効です。欄を空にすると元に戻ります）。不使用と固定配置は一緒に使えます<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>※合わない内容を入力すると、その部分だけ自動で消去されます<br>「このミノ順を固定で繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます（この時だけ、ツモ個数も変えられます）<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（不使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
-addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidの自動チェック</b>：その色が盤面（または地形の欄のテト譜）に5マス以上塗られると、自動でチェックが入ります。自分で外した後は、塗り直して5マス以上になるか、色を選び直すまで戻りません。必須・除外・不使用・固定配置で選んでいる色には入りません<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>一部のミノだけ場所を決めたい時</b>：「ツモ条件」の「固定配置」を使います<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け</b>：今の内容の下に改行して追加（探索には最後に追加した分を使います）　<b>リンク全消し</b>：消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示。同じ解は最初に出た所だけに載せ、下では省略します<br><b>出力</b>：探索して、解ごとに「完成系の図面→置く前の盤面→手順」の順に入ったテト譜を出力<br><b>率の見方</b>：解ごとの率は、その組み方1つだけのセットアップ率で、循環（同じミノで同じ形になる別の組み方）は含みません。含めた率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）。「全体」は、見つかった解（違う形も含む）のどれかで組める割合です<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。押すとすぐ止まり、前の結果は残ります<br><b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー。再生タブのData欄に貼ると再生できます。tetgramのcover (セットアップ率計算) でセットアップ率を見る時は、一番上の一括変換に貼って変換した結果を使います（手順は一括変換の？に記載）<br><b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（最初に完成系の図面、▶で手順を再生）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
+addQ(head("ツモ条件"),"ツモ条件の使い方","<b>ツモ個数</b>：引くミノの数。8以上は次の巡も含み、5040通りを抽出した推定値<br><b>Hold</b>：ONならホールドを使う<br><b>必須</b>：ツモに必ず来るミノ（来ないツモは計算に入れません）<br><b>除外</b>：ツモに来ないミノ（来るツモは計算に入れません）<br><b>未使用</b>：ツモには来るが、盤面に置かないミノ。Hold ONならHOLDに1個残せます。OFFでは、積み終わる前に来ると失敗です<br><b>固定配置</b>：盤面に描いた場所へ必ず置くミノ（使い方は下に記載）<br><br><b>■ 同じミノで一緒に選べないもの</b><br>選べないものはグレーになります<table class=qt><tr><td><b>選んだもの</b></td><td><b>自動で入る</b></td><td><b>グレーになる</b></td></tr><tr><td>必須</td><td>－</td><td>除外</td></tr><tr><td>除外</td><td>－</td><td>必須・未使用・固定配置</td></tr><tr><td>未使用</td><td>必須</td><td>除外・固定配置</td></tr><tr><td>固定配置</td><td>必須</td><td>除外・未使用</td></tr><tr><td>直接指定</td><td>－</td><td>ツモ個数・必須・除外の全部</td></tr></table>※自動で入った必須は、元のチェックを外すと一緒に外れます。必須だけを自分で外すこともでき、その時は、そのミノが来ないツモも計算に入れます（固定配置のミノが来ないツモは、すぐに失敗として数えます）<br><br><b>■ 固定配置の使い方</b>（「自動積み」で使います）<br>1. 固定するミノにチェックを入れる<br>2. 盤面タブ（または地形の欄のテト譜）に、そのミノの色で置く形を4マス描く<br>3. 残りの埋めたい場所を、Fill・Freeの色で描いて「出力」<br>ほかの置き方は調べないので、探索も速くなります。1種類につき1個だけ固定できます。固定した場所に置けないツモは失敗として数えます<br><br><b>■ Fill・Free・Voidと色が重なった時</b><br>必須・除外・未使用・固定配置で選んだミノの色は、Fill・Free・Voidには使えません。重なると、Fill・Free・Voidの方のチェックが自動で外れ、黄色の文字でお知らせします。使う時は、Fill・Free・Voidの色を変えてからチェックを入れてください（重なりが無くなっても、自動では戻りません）<br><br><b>■ 「出力」を押してもエラーで止まる時</b><br>・固定配置のミノが、4マスちょうどでその形に描かれていない<br>・除外・未使用のミノが、その色と形で盤面に描かれている<br>・直接指定に無いミノが、その色と形で盤面に描かれている（Fill・Free・Voidで使っている色は、その範囲として扱うので止まりません）<br>・固定配置のミノが、直接指定に無い<br>盤面かチェックを直してから、もう一度押してください<br><br><b>■ 直接指定欄</b><br>入力している間は、ツモ個数・必須・除外は使いません（入っているチェックも無効です。欄を空にすると元に戻ります）。未使用と固定配置は一緒に使えます<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>※合わない内容を入力すると、その部分だけ自動で消去されます<br>「このミノ順を固定で繰り返す」をONにすると、直接指定したミノ順を「ツモ個数」の数まで繰り返し続けます（この時だけ、ツモ個数も変えられます）<br><br><b>TSS/TSD/TST率</b>：そのTスピンができるツモの割合<br><b>TSS・TSD・TST必須</b>：1つだけ選択。そのTスピンを含む手順だけを成功にします<br>※Tスピンは四隅3マスで判定し、Miniは区別しません<br>※自動積みでは、Hold ONは個数−1以上、OFFは個数どおり置きます（未使用のミノは数に含めません）。地形に入らない場合は入る数だけ置きます");
+addQ(head("自動積み"),"自動積みの使い方","地形の色を見て、積み方を自動で探します。灰色は土台です。<br><b>Fill</b>：必ず埋める色　<b>Free</b>：埋めても空けてもよい色　<b>Void</b>：置くことは禁止の色（通り抜けはできます）<br><b>Fill・Free・Voidの自動チェック</b>：その色が盤面（または地形の欄のテト譜）に5マス以上塗られると、自動でチェックが入ります。自分で外した後は、塗り直して5マス以上になるか、色を選び直すまで戻りません。必須・除外・未使用・固定配置で選んでいる色には入りません<br><b>Fill・Free・Voidを全部OFF</b>：盤面の色と同じミノを、その位置に置けるセットアップ率を調べます（灰色は土台、蓋の除外はしません）<br><b>一部のミノだけ場所を決めたい時</b>：「ツモ条件」の「固定配置」を使います<br><b>下穴の蓋を許容</b>：OFF（初期）は、最終盤面に「蓋の下に残り、どのミノを回し入れても埋められない空きマス」が新しくできる手順を除外。途中で一時的にふさぐ場合や、屋根の下でも埋め直せる空きは残します。ONは除外しません<br><b>探索の強さ</b>：強いほど時間がかかります<br><b>地形の欄</b>：空欄なら盤面タブの盤面。<b>貼り付け</b>：今の内容の下に改行して追加（探索には最後に追加した分を使います）　<b>リンク全消し</b>：消去<br><b>高さ</b>：Fill・Freeのマスがない時だけ使う段数<br><b>ミラーも</b>：先頭にミラー込みの全体（どちらかが組めれば成功）、続けて通常と左右反転を表示。同じ解は最初に出た所だけに載せ、下では省略します<br><b>出力</b>：探索して、解ごとに「完成系の図面→置く前の盤面→手順」の順に入ったテト譜を出力<br><b>率の見方</b>：解ごとの率は、その組み方1つだけのセットアップ率で、循環（同じミノで同じ形になる別の組み方）は含みません。含めた率は「循環も考慮して計算」をONにすると出ます（詳しくは、その右の？に記載）。「全体」は、見つかった解（違う形も含む）のどれかで組める割合です<br><b>計算中止</b>：計算中だけ結果の欄に出る赤いボタン。押すとすぐ止まり、前の結果は残ります<br><b>リンクのみコピー</b>：結果のテト譜リンク部分(v115@…)だけをコピー。再生タブのData欄に貼ると再生できます。tetgramのcover (セットアップ率計算) でセットアップ率を見る時は、一番上の一括変換に貼って変換した結果を使います（手順は一括変換の？に記載）<br><b>リンク全消し</b>：結果を消去<br><b>▶ボタン</b>：再生タブで確認（最初に完成系の図面、▶で手順を再生）<br>※「打ち切り」「※近似」は、最高値や最小件数でない場合があります");
 const line=$$("mirror").closest(".line"),clr=line.querySelector(".pill");clr.innerHTML="リンク<br>全消し";line.insertBefore(PB($$("src"),"as","pill"),clr);
 const out=$$("Out").parentNode;out.classList.add("eq");
 const rc=$$("rc"),row=rc.parentNode.querySelector(".four");row.prepend(PB(rc,"rs"));
@@ -959,21 +959,21 @@ body .row.eq.top3>button{font-size:17px!important;height:56px;line-height:1.3}bo
 document.head.append(E("style",`body .ops .ctl.sr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}body .ops .ctl.sr #mq{grid-column:1/-1;width:100%}body .ops .ctl.sr label{grid-column:1/3}body .ops .ctl.sr button{width:100%;min-width:0}`));
 $$("lid").parentNode.id="lidl";
 document.head.append(E("style",`#lidl{display:flex;margin-right:0;white-space:nowrap;font-size:min(15px,calc((100vw - 52px)/21.5))}#lidl input{flex:none}`));
-// 不使用：ツモには来るが、積みには使わないミノ
-var direct=()=>!!$$("qs").value.trim(); // 直接指定を使っている間は、ツモ個数・必須・除外は使わない（不使用と固定配置は使える）
+// 未使用：ツモには来るが、積みには使わないミノ
+var direct=()=>!!$$("qs").value.trim(); // 直接指定を使っている間は、ツモ個数・必須・除外は使わない（未使用と固定配置は使える）
 var unused=()=>[...document.querySelectorAll("#unu input:checked")].map(e=>e.value);
-{const d=E("div","<span>不使用</span>"+[...P].map(c=>`<label><input type="checkbox" value="${c}">${c}</label>`).join(""));d.id="unu";$$("ex").after(d);
+{const d=E("div","<span>未使用</span>"+[...P].map(c=>`<label><input type="checkbox" value="${c}">${c}</label>`).join(""));d.id="unu";$$("ex").after(d);
 for(const id of["must","ex"]){const t=$$(id).firstChild;if(t.nodeType===3)t.replaceWith(E("span",t.textContent.trim()));}
 
 //@calc
-const rep7=report;report=(c,Q,cap,t)=>{const u=unused();return rep7(u.length?c.filter(d=>d.pcs.every(p=>!u.includes(N[p.t]))):c,Q,cap,u.length?t+"（不使用 "+u.join("")+"）":t);};
+const rep7=report;report=(c,Q,cap,t)=>{const u=unused();return rep7(u.length?c.filter(d=>d.pcs.every(p=>!u.includes(N[p.t]))):c,Q,cap,u.length?t+"（未使用 "+u.join("")+"）":t);};
 //@end
 }
 document.head.append(E("style",`#unu{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;white-space:nowrap}#unu label{margin:0;gap:2px;min-height:44px;align-items:center}#unu input{margin:0}#must>span,#ex>span,#unu>span{width:3.2em;flex:none}`));
 var fixed=()=>[...document.querySelectorAll("#fix input:checked")].map(e=>e.value);
 
 //@calc
-{const s9=solve;solve=(src,Q)=>{const u=unused();if(Q.some(q=>[...q].every(c=>u.includes(c))))throw new Error("積みに使えるミノがありません。「不使用」を見直してください");return s9(src,Q);};}
+{const s9=solve;solve=(src,Q)=>{const u=unused();if(Q.some(q=>[...q].every(c=>u.includes(c))))throw new Error("積みに使えるミノがありません。「未使用」を見直してください");return s9(src,Q);};}
 //@end
 
 document.head.append(E("style",`#qs{box-sizing:border-box}`));
@@ -1010,10 +1010,10 @@ document.head.append(E("style",`@media(max-width:350px){#tc h3.hq{font-size:16px
 for(const n of["selectstart","contextmenu"])document.addEventListener(n,e=>{if(!field(e))e.preventDefault();});}
 // 全コピー：欄を選択状態にせずコピーする
 {const old=$$("b2"),b=old.cloneNode(true);old.replaceWith(b);b.onclick=()=>{const o=$$("o");copy(o,$$("s"));o.setSelectionRange(0,0);o.blur();getSelection().removeAllRanges();};}
-// 不使用のミノは、必須と除外を選べない
-// 固定配置を選んだミノは、必須に自動でチェックを入れ、除外・不使用は選べない
+// 未使用のミノは、必須と除外を選べない
+// 固定配置を選んだミノは、必須に自動でチェックを入れ、除外・未使用は選べない
 {const d=E("div","<span>固定配置</span>"+[...P].map(c=>`<label><input type="checkbox" value="${c}">${c}</label>`).join(""));d.id="fix";$$("unu").after(d);const note=E("div","","fixnote");d.after(note);
-const was=new Set(),auto=new Set(); // was：前回の不使用・固定配置　auto：自動で入れた必須
+const was=new Set(),auto=new Set(); // was：前回の未使用・固定配置　auto：自動で入れた必須
 const sync=()=>{const D=direct();for(const c of P){const g=id=>$$(id).querySelector(`input[value="${c}"]`),u=g("unu"),m=g("must"),x=g("ex"),f=g("fix");
 if(f.checked)u.checked=x.checked=false;else if(u.checked)x.checked=false;
 if(f.checked||u.checked){if(!was.has(c)){was.add(c);if(!m.checked){m.checked=true;auto.add(c);}}else if(!m.checked)auto.delete(c);}
@@ -1029,9 +1029,9 @@ const field=()=>$$("src").value.trim()?picked("src"):board;
 // 直接指定に無いのに、盤面に描かれているミノ（Fill・Free・Voidで使っている色は、その範囲として塗ったものなので含めない）
 const extra=()=>{const S=direct()&&spec();if(!S)return[];let f;try{f=field();}catch(e){return[];}return[...P].filter(c=>!S.has(c)&&!fixed().includes(c)&&!unused().includes(c)&&!["Fill","Free","Void"].some(n=>$$("on"+n).checked&&N[+$$("c"+n).value]===c)&&minoDrawn(f,c));};
 const noFix=()=>{const S=direct()&&spec();return S?fixed().filter(c=>!S.has(c)):[];};
-// 必須・除外・不使用・固定配置のどれかで選んだ色が、Fill・Free・Voidと重なったら、そちらのチェックを外す
+// 必須・除外・未使用・固定配置のどれかで選んだ色が、Fill・Free・Voidと重なったら、そちらのチェックを外す
 const near=E("div","","fixnote");$$("roles").after(near);
-const ROW=[["must","必須"],["ex","除外"],["unu","不使用"],["fix","固定配置"]],usedBy=c=>ROW.filter(([id])=>(id==="fix"||id==="unu"||!direct())&&$$(id).querySelector(`input[value="${c}"]`).checked).map(r=>r[1]);
+const ROW=[["must","必須"],["ex","除外"],["unu","未使用"],["fix","固定配置"]],usedBy=c=>ROW.filter(([id])=>(id==="fix"||id==="unu"||!direct())&&$$(id).querySelector(`input[value="${c}"]`).checked).map(r=>r[1]);
 const clash=who=>{const F=fixed(),off=[],T=[],X=extra(),NF=noFix();if(NF.length)T.push(`固定配置の ${NF.join("・")} が、直接指定にありません。直接指定に加えるか、固定配置のチェックを外してください`);if(X.length)T.push(`${X.join("・")} は直接指定に無いのに、盤面に描かれています。盤面から消すか、直接指定に加えてください`);for(const n of["Fill","Free","Void"]){const c=N[+$$("c"+n).value],u=usedBy(c);if($$("on"+n).checked&&u.length){$$("on"+n).checked=false;off.push(n);$$("on"+n).dispatchEvent(new Event("change",{bubbles:true}));
 T.push(who===n?`${c} は「${u.join("・")}」で選んでいるので、${n} の色には使えません。${n} の色を変えてから、チェックを入れてください`:`${c} は ${n} の色と重なるので、${n} のチェックを外しました。${n} も使う時は、色を変えてからチェックを入れてください`);}}
 if(F.length&&!NF.length)T.push(`盤面に ${F.join("・")} の色で、置きたい場所と形を4マスずつ描いてください`);
@@ -1050,8 +1050,8 @@ for(const n of["Fill","Free","Void"])$$("c"+n).addEventListener("change",autoRol
 {const t0=tab;tab=id=>{t0(id);if(id==="tc"){autoRole();if(direct()||fixed().length)clash();}};}
 // 出力：固定配置のミノが正しく描かれていない時は、計算を始めない（前の結果も残す）
 {const b=$$("Out"),go=b.onclick;b.onclick=e=>{autoRole();if(direct())clash();try{const f=$$("src").value.trim()?picked("src"):board,E_=[];
-// 除外・不使用のミノが、その色と形で描かれていないか（直接指定の時、除外は無効）
-for(const[id,nm]of[["ex","除外"],["unu","不使用"]]){if(id==="ex"&&direct())continue;const L=[...$$(id).querySelectorAll("input:checked")].map(e=>e.value).filter(c=>drawn(f,c));if(L.length)E_.push(`「${nm}」にした ${L.join("・")} が、盤面に描かれています`);}
+// 除外・未使用のミノが、その色と形で描かれていないか（直接指定の時、除外は無効）
+for(const[id,nm]of[["ex","除外"],["unu","未使用"]]){if(id==="ex"&&direct())continue;const L=[...$$(id).querySelectorAll("input:checked")].map(e=>e.value).filter(c=>drawn(f,c));if(L.length)E_.push(`「${nm}」にした ${L.join("・")} が、盤面に描かれています`);}
 {const n=noFix(),x=extra();if(n.length)E_.push(`固定配置の ${n.join("・")} が、直接指定にありません。直接指定に加えるか、固定配置のチェックを外してください`);if(x.length)E_.push(`${x.join("・")} は直接指定に無いのに、盤面に描かれています。盤面から消すか、直接指定に加えてください`);}
 try{if(fixed().length)fixedPcs(f);}catch(x){E_.push(x.message);}
 if(E_.length)throw new Error(E_.join("。")+(E_.some(t=>t.includes("」にした"))?"。チェックを外すか、盤面から消してください":""));}catch(x){$$("as").textContent="エラー: "+x.message;return;}return go.call(b,e);};}
@@ -1087,6 +1087,10 @@ var okLink=(()=>{const m=new Map();return c=>{if(!m.has(c)){let k=true;try{const
 var toks=t=>t.split(/\s+/).filter(Boolean),isUrl=t=>/^https:\/\/[\x21-\x7e]+$/i.test(t);
 var kind=t=>{const l=linksOf(t);if(l.length&&!l.every(okLink))return"broken";if(isUrl(t)||/^,*$/.test(t.replace(LINK,"")))return"ok";return"bad";};
 var onlyLinks=t=>{const a=toks(t);return a.length>0&&a.every(x=>kind(x)!=="bad");},isLinks=t=>{const a=toks(t);return a.length>0&&a.every(x=>kind(x)==="ok");};
+// 日本語などの全角文字はリンクに絶対に入らないので、先に取り除いてつなぎ直す。別のリンクの手前にある時は改行にする
+var OTHER=/[^\x00-\x7f\s]+/g,noJP=t=>t.split(/(\s+)/).map(x=>{if(!/[^\x00-\x7f\s]/.test(x))return x;return x.replace(/[^\x00-\x7f\s]+(?=[vmd]115@|https?:\/\/)/g,"\n").split("\n").map(p=>{const m=p.replace(OTHER,""),l=linksOf(m);if(!l.length||l.every(okLink))return m;
+// つなぐと壊れる時は、日本語の手前までが正しいリンクならそこまでを使う（リンクの後ろに書かれた文章）
+const a=p.split(OTHER)[0],k=linksOf(a);return k.length&&k.every(okLink)?a:m;}).join("\n");}).join("");
 // 合わない部分だけを除く（リンクの直後に書き足した文字は、入力前のリンクに戻す）
 var keepLinks=(t,base)=>{const known=linksOf(base||"").filter(okLink).sort((a,b)=>b.length-a.length);return toks(t).map(x=>{if(kind(x)==="ok")return x;
 if(linksOf(x).length)return[...x.matchAll(LINK)].map(m=>{const c=m[1];if(okLink(c))return m[0];const k=known.find(k=>c.startsWith(k));return k?m[0].slice(0,m[0].length-c.length)+k:"";}).filter(Boolean).join("\n");
@@ -1137,7 +1141,7 @@ $$("ld").onclick=()=>guard("rs",openRc);
 // 欄に重ねて3秒だけ出すメッセージ
 var toast=(el,t)=>{const p=el.parentElement;if(el.toast_)el.toast_.remove();if(!t)return;if(getComputedStyle(p).position==="static")p.style.position="relative";const d=el.toast_=E("div","","toast");d.textContent=t;p.append(d);
 const one=el.tagName==="INPUT";d.style.left=el.offsetLeft+1+"px";d.style.width=el.offsetWidth-2+"px";if(one){d.style.height=el.offsetHeight-2+"px";d.style.top=el.offsetTop+1+"px";d.classList.add("one");}else d.style.top=el.offsetTop+el.offsetHeight-d.offsetHeight-1+"px";setTimeout(()=>d.remove(),3000);};
-const NOLINK="テト譜リンク (v115@…) ではありません。\nテト譜リンク (v115@…) を",CUTLINK="テト譜リンク (v115@…) とURL以外の部分を消しました",BROKEN="テト譜リンクが途中で切れているか、壊れています。\nもう一度コピーして貼り付けてください";
+const NOLINK="テト譜リンク (v115@…) ではありません。\nテト譜リンク (v115@…) を",CUTLINK="テト譜リンクとURL以外の文字を消しました",CUTJP="リンクに混ざった日本語などを消しました。\nテト譜リンクは残っています",BROKEN="テト譜リンクが途中で切れているか、壊れています。\nもう一度コピーして貼り付けてください";
 const ONEQ=/^(\*|\[\^?[IOTSZJL]+\]|[IOTSZJL]+)(P[1-7]|!)?$/,half=t=>t.normalize("NFKC").replace(/、/g,","),poolOf=k=>k==="*"?[...P]:k[0]==="["?k[1]==="^"?[...P].filter(c=>!k.includes(c)):[...k.slice(1,-1)]:[...k];
 // 1つ分の指定を {候補, 個数, 順番固定か} にする。合わなければ null
 const partOf=k=>{const m=half(k).toUpperCase().replace(/\s/g,"").match(ONEQ);if(!m)return null;const a=poolOf(m[1]),fix=!m[2]&&/^[A-Z]/.test(m[1]),n=fix||m[2]==="!"?a.length:m[2]?+m[2][1]:1;return n>a.length||!a.length?null:{a,n,fix};},okq=k=>!!partOf(k);
@@ -1155,7 +1159,7 @@ cap:{ok:t=>/^[1-9]\d*$/.test(t),fix:(v,b)=>back(v,b)||"",ng:"選出数の上限�
 let ngAt={};
 // 入力し終わった時に調べ、合わない部分だけを消す。正しい部分がなければ全消去になる
 function check(id,pasted){const el=$$(id),f=FIELD[id];if(f.half&&half(el.value)!==el.value)el.value=half(el.value);const v=el.value;el.dirty_=false;const bad=v.trim()?!f.ok(v):!!(el.validity&&el.validity.badInput);
-if(bad){const k=f.fix(v,el.base_);el.value=k;el.dispatchEvent(new CustomEvent("input"));if(k){delete ngAt[id];f.say(f.cut);}else{f.say(f.ng!==NOLINK?f.ng:onlyLinks(v)?(pasted?BROKEN:BROKEN.replace("もう一度コピーして貼り付けてください","リンク全体を入力してください")):NOLINK+(pasted?"貼り付けてください":"入力してください"));ngAt[id]=Date.now();}}
+if(bad){const L=f.ok===isLinks,c=L?noJP(v):v,jp=c!==v&&isLinks(c),k=jp?toks(c).join("\n"):f.fix(c,el.base_);el.value=k;el.dispatchEvent(new CustomEvent("input"));if(k){delete ngAt[id];f.say(jp?CUTJP:f.cut);}else{f.say(f.ng!==NOLINK?f.ng:onlyLinks(v)?(pasted?BROKEN:BROKEN.replace("もう一度コピーして貼り付けてください","リンク全体を入力してください")):NOLINK+(pasted?"貼り付けてください":"入力してください"));ngAt[id]=Date.now();}}
 else{delete ngAt[id];if(!v.trim()&&v)el.value="";}el.base_=el.value;if(f.ok===isLinks)noteLinks(el);return!bad;}
 // 入力中・改行・アプリの切り替えでは調べない。欄を離れた時に調べる
 for(const id in FIELD){const el=$$(id),leave=()=>setTimeout(()=>{if(el.dirty_&&!document.hidden&&document.activeElement!==el)check(id);},60);
@@ -1173,8 +1177,8 @@ catch(e){let denied=!e;try{if((await navigator.permissions.query({name:"clipboar
 // 空の時は許可の吹き出しが出ずにすぐ失敗する。吹き出しを閉じた時は時間がかかる
 f.say(!denied&&Date.now()-t0<250?EMPTY:"貼り付けが許可されませんでした。\nもう一度押して、出てくる「ペースト」を押してください");return;}
 t=t.trim();if(!t)return f.say(EMPTY);if(/115%40/i.test(t))try{t=decodeURIComponent(t);}catch(e){}
-if(!f.ok(t))return f.say(onlyLinks(t)?BROKEN:NOLINK+"貼り付けてください");
-delete ngAt[el.id];noteLinks(el);const old=el.value.trimEnd();el.value=old?old+"\n"+t:t;el.dispatchEvent(new CustomEvent("input"));noteLinks(el);el.base_=el.value;el.scrollTop=el.scrollHeight;f.say(old?"改行して追加しました":"貼り付けました");}
+const raw=t;if(f.ok===isLinks)t=noJP(t).trim();const jp=raw!==t;if(!t||!f.ok(t))return f.say(t&&onlyLinks(t)?BROKEN:NOLINK+"貼り付けてください");
+delete ngAt[el.id];noteLinks(el);const old=el.value.trimEnd();el.value=old?old+"\n"+t:t;el.dispatchEvent(new CustomEvent("input"));noteLinks(el);el.base_=el.value;el.scrollTop=el.scrollHeight;f.say((jp?"リンク以外の日本語などを除いて、":"")+(old?"改行して追加しました":"貼り付けました"));}
 const EMPTY="クリップボードが空です。コピーしてから貼り付けてください";
 // 全消しボタンはリセットと同じ赤
 for(const b of document.querySelectorAll("button"))if(b.textContent.replace(/\s/g,"")==="リンク全消し")b.classList.add("danger");
@@ -1290,7 +1294,7 @@ const home=()=>{if(document.body.classList.contains("play")&&!typing()&&(window.
 window.addEventListener("scroll",home,{passive:true});document.addEventListener("focusout",()=>setTimeout(home,250));
 // 入力の終わり方：ボタンなどを押すか、何もない所をタップするか、キーボードを閉じると、入力中ではなくなる
 document.addEventListener("click",e=>{const a=editing();if(!a||a.contains(e.target)||e.target.closest&&e.target.closest("#edmenu"))return;const l=e.target.closest&&e.target.closest("label");if(l&&l.contains(a))return;setTimeout(()=>{if(document.activeElement===a)a.blur();},0);},true);
-document.addEventListener("touchend",e=>{const a=editing(),el=e.target.nodeType===1?e.target:e.target.parentElement,t=e.changedTouches[0];if(a&&el&&!el.closest("textarea,input,select,button,label,a,canvas,#modal")&&Math.hypot(t.clientX-sx,t.clientY-sy)<10)a.blur();},{capture:true,passive:true});
+document.addEventListener("touchend",e=>{const a=editing(),el=e.target.nodeType===1?e.target:e.target.parentElement,t=e.changedTouches[0];if(a&&el&&!el.closest("textarea,input,select,button,label,a,canvas,#modal,.hnd,#edmenu")&&Math.hypot(t.clientX-sx,t.clientY-sy)<10)a.blur();},{capture:true,passive:true});
 {const v=window.visualViewport;let low=false;if(v)v.addEventListener("resize",()=>{const a=editing();if(!a){low=false;return;}const small=v.height<top0*.85;if(small)low=true;else if(low){low=false;a.blur();}});let top0=v?v.height:0;window.addEventListener("focusin",()=>{if(v&&!low)top0=Math.max(v.height,1);},true);}}
 document.head.append(E("style",`html,body{overscroll-behavior:none!important}body.play textarea,textarea:focus:not([readonly]),.over,#modal{overscroll-behavior:contain}#modal>div{overscroll-behavior:none!important}`));
 // 「？」の説明文：一番上・一番下より先へは動かさない（iPhoneのゴムのような伸びを止める）
@@ -1301,7 +1305,7 @@ document.addEventListener("scroll",e=>{const p=e.target;if(!p.matches||!p.matche
 // 前のタッチから0.7秒以内のタッチだけ標準の動作を止め、代わりにここでボタンを押す
 {let last=-1e9,lastTap=false,cur=null;const now=()=>performance.now(),el=e=>e.target.nodeType===1?e.target:e.target.parentElement;
 const native=t=>t.closest("textarea,select,input:not([type=checkbox]),#modal>div"); // 文字の入力・選択に使う所は標準のまま
-const own=t=>!!t.closest("#sbar,#selpop")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
+const own=t=>!!t.closest("#sbar,#selpop,.hnd")||!!t.closest("#pal")||tr.contains(t)&&(tr.classList.contains("opsOn")||tr.classList.contains("game"))&&!t.closest("input,textarea,select,label"); // 操作パネル中は専用の処理がある
 document.addEventListener("touchstart",e=>{const t=el(e);cur=null;if(!t||e.touches.length!==1)return;const p=e.touches[0],quick=now()-last<700&&(lastTap||document.body.classList.contains("play"));
 cur={t,x:p.clientX,y:p.clientY,py:p.clientY,moved:false,mine:false};if(!quick||native(t)||own(t)||!e.cancelable)return;e.preventDefault();cur.mine=true;},{capture:true,passive:false});
 document.addEventListener("touchmove",e=>{if(!cur)return;const p=e.touches[0];if(Math.hypot(p.clientX-cur.x,p.clientY-cur.y)>10)cur.moved=true;
@@ -1476,7 +1480,7 @@ document.head.append(E("style",`#selpop{position:fixed;inset:0;z-index:9000;touc
 // 拡大鏡が出るとiPhoneが画面を動かしてしまい、ページ側では止められない。入力欄の指の動きは全部ここで処理する
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1){
 const fieldOf=e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement,f=t&&t.closest("textarea,input:not([type=checkbox]):not([type=range])");return f&&!f.readOnly&&!f.disabled?f:null;};
-let g=null,roll=0,menu=null,anchor=null; // anchor：「範囲選択」を押した後の始点
+let g=null,roll=0,menu=null,V=null,tapAt=null; // V：選択中の範囲 {f,a,b}。iPhone標準の選択を使うと標準のつまみと拡大鏡が出るので、自前で持つ
 const closeMenu=()=>{if(menu){menu.remove();menu=null;}};
 // 入力欄と同じ見た目の写し。触った位置の文字を調べる時と、拡大鏡の表示に使う
 const copyOf=f=>{const s=getComputedStyle(f),r=f.getBoundingClientRect(),d=document.createElement("div"),one=f.tagName==="INPUT";
@@ -1488,24 +1492,37 @@ const caretAt=(f,x,y)=>{const n=f.value.length;if(!n)return 0;return probe(f,(d,
 // カーソルの場所（入力欄の左上からの位置）
 const caretBox=(f,i)=>probe(f,(d,r)=>{const g=document.createRange(),n=d.firstChild;if(!n)return{x:8,y:8,h:18};const L=f.value.length;let q;if(i<L&&f.value[i]!=="\n"){g.setStart(n,i);g.setEnd(n,i+1);const c=g.getClientRects();q=c[c.length-1];if(q)return{x:q.left-r.left,y:q.top-r.top,h:q.height};}
 if(i>0){g.setStart(n,i-1);g.setEnd(n,i);const c=g.getClientRects();q=c[c.length-1];if(q&&f.value[i-1]!=="\n")return{x:q.right-r.left,y:q.top-r.top,h:q.height};}g.setStart(n,i);g.collapse(true);q=g.getBoundingClientRect();return{x:Math.max(0,q.left-r.left),y:Math.max(0,q.top-r.top),h:q.height||18};});
+// 選択の終わりの場所（直前の文字の右端）
+const lastBox=(f,i)=>probe(f,(d,r)=>{const n=d.firstChild;if(!n||!i)return{x:8,y:8,h:18};let k=i;while(k>1&&f.value[k-1]==="\n")k--;const g=document.createRange();g.setStart(n,k-1);g.setEnd(n,k);const c=g.getClientRects(),q=c[c.length-1];return q?{x:q.right-r.left,y:q.top-r.top,h:q.height}:{x:8,y:8,h:18};});
 // 自前の拡大鏡：入力欄の上にカーソルと選択範囲を描き、指の上に拡大して見せる
 let lens=null;const endLens=()=>{if(lens){lens.over.remove();lens.box.remove();lens=null;}};
-const drawLens=(f,a,b,x,y,plain)=>{endLens();const lo=Math.min(a,b),hi=Math.max(a,b),Z=1.7,W=Math.min(190,innerWidth-16),H=64,c=caretBox(f,b),r=f.getBoundingClientRect(),fill=d=>{d.append(f.value.slice(0,lo));const m=document.createElement("span");m.className="lsel";m.textContent=f.value.slice(lo,hi);d.append(m,f.value.slice(hi));},bar=()=>{const e=document.createElement("i");e.className="lcar";Object.assign(e.style,{left:c.x-1+"px",top:c.y+"px",height:c.h+"px"});return e;};
-const over=E("div","");over.id="lover";Object.assign(over.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});const d1=copyOf(f);Object.assign(d1.style,{left:"0",top:"0",position:"absolute",background:getComputedStyle(f).backgroundColor});fill(d1);over.append(d1,bar());document.documentElement.append(over);d1.scrollTop=f.scrollTop;d1.scrollLeft=f.scrollLeft;if(plain){lens={over,box:over};return;} // 範囲選択中は拡大鏡を出さず、選んだ部分の色だけ見せる
-const box=E("div","");box.id="loupe";const v=window.visualViewport,t0=v?v.offsetTop:0;let ty=y-H-34;if(ty<t0+4)ty=y+38;Object.assign(box.style,{width:W+"px",height:H+"px",left:Math.max(8,Math.min(innerWidth-W-8,x-W/2))+"px",top:ty+"px"});
+const drawLens=(f,a,b,x,y)=>{endLens();const lo=Math.min(a,b),hi=Math.max(a,b),Z=1.7,W=Math.min(190,innerWidth-16),H=64,c=caretBox(f,b),r=f.getBoundingClientRect(),fill=d=>{d.append(f.value.slice(0,lo));const m=document.createElement("span");m.className="lsel";m.textContent=f.value.slice(lo,hi);d.append(m,f.value.slice(hi));},bar=()=>{const e=document.createElement("i");e.className="lcar";Object.assign(e.style,{left:c.x-1+"px",top:c.y+"px",height:c.h+"px"});return e;};
+const over=E("div","");over.id="lover";Object.assign(over.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});const d1=copyOf(f);Object.assign(d1.style,{left:"0",top:"0",position:"absolute",background:getComputedStyle(f).backgroundColor});fill(d1);over.append(d1,bar());document.documentElement.append(over);d1.scrollTop=f.scrollTop;d1.scrollLeft=f.scrollLeft;const box=E("div","");box.id="loupe";const v=window.visualViewport,t0=v?v.offsetTop:0;let ty=y-H-34;if(ty<t0+4)ty=y+38;Object.assign(box.style,{width:W+"px",height:H+"px",left:Math.max(8,Math.min(innerWidth-W-8,x-W/2))+"px",top:ty+"px"});
 const inn=document.createElement("div");Object.assign(inn.style,{position:"absolute",left:"0",top:"0",width:r.width+"px",height:r.height+"px",transformOrigin:"0 0",transform:`translate(${W/2-c.x*Z}px,${H/2-(c.y+c.h/2)*Z}px) scale(${Z})`});const d2=copyOf(f);Object.assign(d2.style,{left:"0",top:"0",position:"absolute"});fill(d2);inn.append(d2,bar());box.append(inn);document.documentElement.append(box);d2.scrollTop=f.scrollTop;d2.scrollLeft=f.scrollLeft;lens={over,box};};
+// ===== 選択範囲の色と、両端のつまみ =====
+let shownKey="",parts=[];const wipe=()=>{parts.forEach(e=>e.remove());parts=[];shownKey="";};
+const clearV=()=>{V=null;wipe();};
+const paint=()=>{if(!V){wipe();return;}const f=V.f,r=f.getBoundingClientRect(),v=f.value,lo=Math.min(V.a,V.b),hi=Math.max(V.a,V.b),k=[r.left,r.top,r.width,r.height,f.scrollTop,f.scrollLeft,lo,hi,v.length].join();if(k!==shownKey){shownKey=k;
+if(!parts.length){const o=E("div","");o.id="lover";parts=[o,...["a","b"].map(n=>{const h=E("div","<i></i><b></b>","hnd "+n);h.dataset.n=n;return h;})];document.documentElement.append(...parts);} // つまみは作り直さない（つかんでいる指の動きが途切れるため）
+const over=parts[0];Object.assign(over.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});const d=copyOf(f);Object.assign(d.style,{left:"0",top:"0",position:"absolute",background:getComputedStyle(f).backgroundColor});const m=document.createElement("span");m.className="lsel";m.textContent=v.slice(lo,hi);d.append(v.slice(0,lo),m,v.slice(hi));over.replaceChildren(d);d.scrollTop=f.scrollTop;d.scrollLeft=f.scrollLeft;
+const A=caretBox(f,lo),B=lastBox(f,hi);for(const[c,h]of[[A,parts[1]],[B,parts[2]]]){const out=c.y+c.h<2||c.y>r.height-2||c.x<-2||c.x>r.width+2;Object.assign(h.style,{visibility:out?"hidden":"",left:r.left+c.x-22+"px",top:r.top+c.y-(h.dataset.n==="a"?26:6)+"px",height:c.h+32+"px"});h.firstChild.style.height=c.h+"px";}}
+requestAnimationFrame(()=>{if(V&&parts.length)paint();});};
+const setV=(f,a,b)=>{if(a===b)return clearV();const on=!!V;V={f,a,b};if(!on||!parts.length)paint();};
+// 触った所のひとまとまり（リンクは空白・改行まで、ツモの指定はカンマまで）
+const wordAt=(f,i)=>{const v=f.value,sep=f.id==="qs"||f.id==="mq"?/[\s,]/:/\s/,is=k=>k>=0&&k<v.length&&!sep.test(v[k]);if(!is(i)){if(is(i-1))i--;else return null;}let a=i,b=i;while(is(a-1))a--;while(is(b))b++;return[a,b];};
 const setCaret=(f,a,b=a)=>{try{f.setSelectionRange(a,b);}catch(e){}}; // 数字の欄は位置を指定できない
-const fire=f=>f.dispatchEvent(new Event("input",{bubbles:true})),say=(f,t)=>{if(typeof FIELD==="object"&&FIELD[f.id]&&FIELD[f.id].say)FIELD[f.id].say(t);};
-const range=f=>{let a=null,b=null;try{a=f.selectionStart;b=f.selectionEnd;}catch(e){}return a===null||document.activeElement!==f||a===b?[0,f.value.length,false]:[a,b,true];};
+fire=f=>{if(FIELD[f.id])f.dirty_=true;return f.dispatchEvent(new Event("input",{bubbles:true}));},say=(f,t)=>{if(typeof FIELD==="object"&&FIELD[f.id]&&FIELD[f.id].say)FIELD[f.id].say(t);};
+const range=f=>{if(V&&V.f===f)return[Math.min(V.a,V.b),Math.max(V.a,V.b),true];let a=null,b=null;try{a=f.selectionStart;b=f.selectionEnd;}catch(e){}return a===null||document.activeElement!==f||a===b?[0,f.value.length,false]:[a,b,true];};
 const act={
 "貼り付け":async f=>{const[a,b,on]=range(f);if(["io","i","src","rc"].includes(f.id)){const old=f.value;if(on)f.value=old.slice(0,a)+old.slice(b);await pasteInto(f);if(on&&f.value===old.slice(0,a)+old.slice(b))f.value=old;return;}
-let t="";try{t=(await navigator.clipboard.readText()).trim();}catch(e){return;}if(!t)return;if(f.tagName==="INPUT")t=t.replace(/\s*\n\s*/g,"");let p=f.value.length;if(document.activeElement===f)try{p=f.selectionStart??p;}catch(e){}const s=on?a:p,z=on?b:p;f.value=f.value.slice(0,s)+t+f.value.slice(z);setCaret(f,s+t.length);fire(f);},
-"範囲選択":f=>{f.focus();let p=f.value.length;try{p=f.selectionStart??p;}catch(e){}anchor={f,p};say(f,"選びたい所まで、入力欄を指でなぞってください");},
-"全選択":f=>{f.focus();setCaret(f,0,f.value.length);return true;},
+let t="";try{t=(await navigator.clipboard.readText()).trim();}catch(e){return;}if(!t)return;if(f.tagName==="INPUT")t=t.replace(/\s*\n\s*/g,"");let p=f.value.length;if(document.activeElement===f)try{p=f.selectionStart??p;}catch(e){}const s=on?a:p,z=on?b:p;f.value=f.value.slice(0,s)+t+f.value.slice(z);setCaret(f,s+t.length);fire(f);if(FIELD[f.id])check(f.id,true);},
+"範囲選択":f=>{let p=f.value.length;try{p=f.selectionStart??p;}catch(e){}const w=wordAt(f,p)||[0,f.value.length];setV(f,w[0],w[1]);openMenu(f);return true;},
+"全選択":f=>{setV(f,0,f.value.length);openMenu(f);return true;},
 "コピー":async f=>{const[a,b]=range(f),t=f.value.slice(a,b);try{await navigator.clipboard.writeText(t);say(f,"コピーしました");}catch(e){}},
-"消去":f=>{const[a,b]=range(f);f.value=f.value.slice(0,a)+f.value.slice(b);f.base_=f.value;setCaret(f,a);fire(f);}};
-let menuOf=null;const place=()=>{const f=menuOf,r=f.getBoundingClientRect(),v=window.visualViewport,t0=v?v.offsetTop:0,h=menu.offsetHeight;let y=r.top-h-6;if(y<t0+4)y=Math.min(r.bottom+6,t0+(v?v.height:innerHeight)-h-4);menu.style.top=y+"px";menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+r.width/2-menu.offsetWidth/2))+"px";};
-const openMenu=f=>{closeMenu();menuOf=f;menu=E("div","");menu.id="edmenu";for(const n of["mousedown","pointerdown"])menu.addEventListener(n,e=>e.preventDefault());for(const k in act){if(!f.value&&k!=="貼り付け"||f.type==="number"&&k==="範囲選択")continue;menu.append(Btn(k,()=>{if(act[k](f)!==true)closeMenu();}));}
+"共有":f=>{const[a,b]=range(f);navigator.share({text:f.value.slice(a,b)}).catch(()=>{});},
+"消去":f=>{const[a,b]=range(f);f.value=f.value.slice(0,a)+f.value.slice(b);setCaret(f,a);fire(f);}};
+let menuOf=null;const place=()=>{const f=menuOf,r=f.getBoundingClientRect(),v=window.visualViewport,t0=v?v.offsetTop:0,h=menu.offsetHeight;let y=r.top-h-(V?18:6);if(y<t0+4)y=Math.min(r.bottom+(V?18:6),t0+(v?v.height:innerHeight)-h-4);menu.style.top=y+"px";menu.style.left=Math.max(6,Math.min(innerWidth-menu.offsetWidth-6,r.left+r.width/2-menu.offsetWidth/2))+"px";};
+const openMenu=f=>{closeMenu();menuOf=f;menu=E("div","");menu.id="edmenu";for(const n of["mousedown","pointerdown"])menu.addEventListener(n,e=>e.preventDefault());for(const k in act){if(V&&k==="範囲選択"||V&&k==="全選択"&&Math.abs(V.a-V.b)===f.value.length||!f.value&&k!=="貼り付け"||f.type==="number"&&k==="範囲選択"||k==="共有"&&(!navigator.share||f.type==="number"))continue;menu.append(Btn(k,()=>{if(act[k](f)!==true){closeMenu();if(k!=="共有")clearV();}}));}
 document.documentElement.append(menu);place();};
 const room=(e,d)=>d>0?e.scrollTop+e.clientHeight<e.scrollHeight-1:e.scrollTop>0;
 const target=(f,d)=>{if(f.tagName==="TEXTAREA"&&f.scrollHeight>f.clientHeight+1&&room(f,d))return f;const a=document.activeElement;if(a&&a.matches("textarea,input:not([type=checkbox]):not([type=range])")&&!a.readOnly)return null;
@@ -1513,21 +1530,31 @@ for(let e=f.parentElement;e&&e!==document.body;e=e.parentElement)if(e.scrollHeig
 const lensOk=f=>f.value&&f.type!=="number";
 // 拡大鏡を動かす。欄の端まで来たら、欄の中だけをゆっくり送る
 const track=q=>{if(!q||!q.held||g!==q)return;const f=q.f,r=f.getBoundingClientRect(),dy=q.py<r.top+10?-3:q.py>r.bottom-10?3:0,dx=q.px<r.left+10?-4:q.px>r.right-10?4:0;let mv=q.dirty;if(f.tagName==="TEXTAREA"&&dy){const o=f.scrollTop;f.scrollTop+=dy;mv=mv||o!==f.scrollTop;}if(f.tagName==="INPUT"&&dx){const o=f.scrollLeft;f.scrollLeft+=dx;mv=mv||o!==f.scrollLeft;}
-if(mv){q.dirty=false;q.i=caretAt(f,q.px,q.py);drawLens(f,q.a===undefined?q.i:q.a,q.i,q.px,q.py,q.a!==undefined);}requestAnimationFrame(()=>track(q));};
+if(mv){q.dirty=false;q.i=caretAt(f,q.px,q.py);if(q.a===undefined)drawLens(f,q.i,q.i,q.px,q.py);else if(q.i!==q.a)setV(f,q.a,q.i);}requestAnimationFrame(()=>track(q));};
 const grab=(q,a)=>{q.held=true;q.a=a;if(!lensOk(q.f))return;q.dirty=true;track(q);};
-document.addEventListener("touchstart",e=>{cancelAnimationFrame(roll);const inMenu=menu&&e.target.closest&&e.target.closest("#edmenu");if(menu&&!inMenu)closeMenu();if(g)clearTimeout(g.timer);g=null;endLens();const f=fieldOf(e);if(anchor&&!inMenu&&f!==anchor.f)anchor=null;if(!f||!e.cancelable||document.body.classList.contains("busy"))return;e.preventDefault();if(e.touches.length!==1)return;
-const t=e.touches[0];g={f,x:t.clientX,y:t.clientY,ly:t.clientY,lx:t.clientX,px:t.clientX,py:t.clientY,moved:false,held:false,to:undefined,v:0,at:performance.now()};const me=g;if(anchor){grab(me,anchor.p);anchor=null;return;}g.timer=setTimeout(()=>{if(g===me&&!me.moved)grab(me);},450);},{capture:true,passive:false});
-document.addEventListener("touchmove",e=>{if(!g)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];if(g.held){g.px=t.clientX;g.py=t.clientY;g.dirty=true;return;}if(!g.moved){if(Math.hypot(t.clientX-g.x,t.clientY-g.y)<10)return;g.moved=true;clearTimeout(g.timer);g.side=g.f.tagName==="INPUT"&&Math.abs(t.clientX-g.x)>Math.abs(t.clientY-g.y);}
+document.addEventListener("touchstart",e=>{cancelAnimationFrame(roll);const at=q=>e.target.closest&&e.target.closest(q),inMenu=menu&&at("#edmenu"),hnd=V&&at(".hnd");if(menu&&!inMenu)closeMenu();if(g)clearTimeout(g.timer);g=null;endLens();if(inMenu)return;
+// つまみをつかんだ：反対側の端を固定して、指の位置まで伸び縮みさせる
+if(hnd){e.preventDefault();if(e.touches.length!==1)return;const t=e.touches[0],lo=Math.min(V.a,V.b),hi=Math.max(V.a,V.b),n=hnd.dataset.n,q=hnd.firstChild.getBoundingClientRect(),ox=q.left+1-t.clientX,oy=q.top+q.height/2-t.clientY;g={f:V.f,x:t.clientX,y:t.clientY,px:t.clientX+ox,py:t.clientY+oy,ox,oy,moved:false,hnd:true};grab(g,n==="a"?hi:lo);g.dirty=false;return;}
+const f=fieldOf(e);if(V&&f!==V.f)clearV();if(!f||!e.cancelable||document.body.classList.contains("busy"))return;e.preventDefault();if(e.touches.length!==1)return;
+const t=e.touches[0];g={f,x:t.clientX,y:t.clientY,ly:t.clientY,lx:t.clientX,px:t.clientX,py:t.clientY,moved:false,held:false,to:undefined,v:0,at:performance.now()};const me=g;g.timer=setTimeout(()=>{if(g===me&&!me.moved){clearV();grab(me);}},450);},{capture:true,passive:false});
+document.addEventListener("touchmove",e=>{if(!g)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];if(g.held){g.px=t.clientX+(g.ox||0);g.py=t.clientY+(g.oy||0);g.dirty=true;return;}if(!g.moved){if(Math.hypot(t.clientX-g.x,t.clientY-g.y)<10)return;g.moved=true;clearTimeout(g.timer);g.side=g.f.tagName==="INPUT"&&Math.abs(t.clientX-g.x)>Math.abs(t.clientY-g.y);}
 if(g.side){g.f.scrollLeft+=g.lx-t.clientX;g.lx=t.clientX;return;}const d=g.ly-t.clientY,n=performance.now();g.ly=t.clientY;if(!d)return;if(g.to===undefined)g.to=target(g.f,d);if(g.to)g.to.scrollTop+=d;g.v=.6*(d/Math.max(4,n-g.at))+.4*g.v;g.at=n;},{capture:true,passive:false});
 document.addEventListener("touchend",e=>{const c=g;if(!c)return;g=null;clearTimeout(c.timer);if(e.cancelable)e.preventDefault();
+if(c.hnd){if(V)openMenu(c.f);return;}
 if(c.held){const f=c.f,i=lensOk(f)?caretAt(f,c.px,c.py):f.value.length,a=c.a===undefined?i:c.a,st=f.scrollTop,sl=f.scrollLeft;endLens();if(document.activeElement!==f)f.focus();setCaret(f,Math.min(a,i),Math.max(a,i));f.scrollTop=st;f.scrollLeft=sl;openMenu(f);return;}
-if(!c.moved){const i=caretAt(c.f,c.x,c.y);if(document.activeElement!==c.f)c.f.focus();setCaret(c.f,i);return;}
+if(!c.moved){const f=c.f,n=performance.now(),two=tapAt&&tapAt.f===f&&n-tapAt.t<380&&Math.hypot(c.x-tapAt.x,c.y-tapAt.y)<30,i=caretAt(f,c.x,c.y);tapAt=two?null:{f,t:n,x:c.x,y:c.y};if(document.activeElement!==f)f.focus();
+if(two&&f.value&&f.type!=="number"){const w=wordAt(f,i);if(w){setV(f,w[0],w[1]);openMenu(f);return;}} // ダブルタップ：ひとまとまりを選択
+if(V&&i>Math.min(V.a,V.b)&&i<Math.max(V.a,V.b)){const k=V;setTimeout(()=>{if(V===k&&!menu&&!g)openMenu(f);},390);return;} // 選択中の所を1回タップ：メニューをもう一度出す
+clearV();setCaret(f,i);return;}
 // 指を離した後も、標準のスクロールのように少し滑らせる
 if(c.to&&!c.side&&performance.now()-c.at<60&&Math.abs(c.v)>.15){let v=Math.max(-4,Math.min(4,c.v)),l=performance.now();const step=n=>{const dt=Math.min(32,n-l);l=n;c.to.scrollTop+=v*dt;v*=Math.pow(.996,dt);if(Math.abs(v)>.03)roll=requestAnimationFrame(step);};roll=requestAnimationFrame(step);}},{capture:true,passive:false});
-document.addEventListener("touchcancel",()=>{if(g)clearTimeout(g.timer);g=null;endLens();},true);document.addEventListener("input",()=>{closeMenu();anchor=null;},true);
+document.addEventListener("touchcancel",()=>{if(g)clearTimeout(g.timer);g=null;endLens();},true);document.addEventListener("input",()=>{closeMenu();clearV();},true);
+// 選択中に文字を打つ・消す時は、直前に標準の選択へ渡して、選んだ部分を置き換えさせる
+const hand=()=>{if(!V)return;const{f,a,b}=V;clearV();closeMenu();setCaret(f,Math.min(a,b),Math.max(a,b));};for(const n of["keydown","compositionstart","beforeinput"])document.addEventListener(n,e=>{if(V&&e.target===V.f&&!(n==="keydown"&&(e.metaKey||e.ctrlKey||["Shift","Meta","Control","Alt"].includes(e.key))))hand();},true);
+document.addEventListener("focusout",e=>{if(V&&e.target===V.f&&!menu)clearV();},true);
 if(window.visualViewport)for(const n of["resize","scroll"])visualViewport.addEventListener(n,()=>{if(menu)place();});
-{const t0=tab;tab=id=>{closeMenu();endLens();anchor=null;t0(id);};}
-document.head.append(E("style",`#edmenu{position:fixed;z-index:9500;display:flex;gap:1px;background:#555;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #000c,0 0 0 1px #666;-webkit-user-select:none;user-select:none}#edmenu button{margin:0;border-radius:0;background:#2c2c2e;color:#fff;font-size:15px;min-height:42px;height:42px;padding:0 clamp(7px,2.6vw,13px);white-space:nowrap}#lover{position:fixed;z-index:9400;pointer-events:none;overflow:hidden}#loupe{position:fixed;z-index:9450;pointer-events:none;overflow:hidden;border-radius:32px;background:#222;box-shadow:0 6px 24px #000c,0 0 0 2px #888}@media(max-width:350px){#edmenu button{font-size:13px!important;padding:0 6px!important}}.lsel{background:#2f6fd0;color:#fff}.lcar{position:absolute;width:2px;background:#4da3ff}`));}
+{const t0=tab;tab=id=>{closeMenu();endLens();clearV();t0(id);};}
+document.head.append(E("style",`#edmenu{position:fixed;z-index:9500;display:flex;gap:1px;background:#555;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #000c,0 0 0 1px #666;-webkit-user-select:none;user-select:none}#edmenu button{margin:0;border-radius:0;background:#2c2c2e;color:#fff;font-size:clamp(12.5px,3.7vw,15px);min-height:42px;height:42px;padding:0 clamp(4px,1.9vw,12px);white-space:nowrap}#lover{position:fixed;z-index:9400;pointer-events:none;overflow:hidden}#loupe{position:fixed;z-index:9450;pointer-events:none;overflow:hidden;border-radius:32px;background:#222;box-shadow:0 6px 24px #000c,0 0 0 2px #888}.hnd{position:fixed;z-index:9420;width:44px;touch-action:none;-webkit-user-select:none;user-select:none}.hnd i{position:absolute;left:21px;width:2px;background:#4da3ff}.hnd b{position:absolute;left:15px;width:14px;height:14px;border-radius:50%;background:#4da3ff}.hnd.a i{top:26px}.hnd.a b{top:14px}.hnd.b i{top:6px}.hnd.b b{bottom:14px}.lsel{background:#2f6fd0;color:#fff}.lcar{position:absolute;width:2px;background:#4da3ff}`));}
 </script>
 </body>
 </html>
