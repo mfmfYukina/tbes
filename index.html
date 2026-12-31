@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="テトリスの盤面エディタ・解析・再生を1つにまとめたツール。盤面の作成、ツモ条件からの成功率の計算と自動積み、テト譜 (fumen v115) の再生、スマホ・コントローラー風の手動操作、短いURLでの共有ができます。">
+<style>html.boot{background:#121212}html.boot body{opacity:0}html.boot::after{content:"読み込み中…";position:fixed;left:0;right:0;top:45vh;text-align:center;color:#8c8c8c;font:15px sans-serif;opacity:0;animation:bootmsg .2s .7s forwards}@keyframes bootmsg{to{opacity:1}}</style>
+<script>
+// 画面の組み立てが終わるまでは表示しない（途中の形を見せない）。終わったら ar.js の後の「仕上げ」が bootEnd を呼ぶ
+document.documentElement.classList.add("boot");window.bootEnd=()=>document.documentElement.classList.remove("boot");
+// 何かあっても、画面が隠れたままにならないようにする
+addEventListener("error",()=>bootEnd());document.addEventListener("DOMContentLoaded",()=>setTimeout(bootEnd,3000));
+</script>
 <title>TetrisAllinOneEditor</title><script>
 // ===== 予想外のエラーが起きた時だけ、内容を画面に出す（ふだんは何も出ない） =====
 {let last="",bar=null;const show=(msg,at)=>{const go=()=>{const act=last?"／直前："+last:"",t=`エラー：${msg}${at?"（"+at+"）":""}${act}`;if(bar)bar.remove();bar=document.createElement("div");bar.id="errbar";
@@ -30,21 +38,37 @@ select,input{font-size:16px;min-height:36px;background:#222;color:#fff}label{dis
 </style>
 </head>
 <body>
-<nav><button type="button" data-t="te">盤面</button><button type="button" data-t="tc">解析</button><button type="button" data-t="tr">再生</button></nav><div id="te" class="tab"><div id="pal" class="row"></div><canvas id="cv" width="300" height="660"></canvas><div class="row"><button type="button" data-a="undo">Undo</button><button type="button" data-a="redo">Redo</button><button type="button" data-a="fill">行を埋める</button><button type="button" data-a="del">行削除</button><button type="button" data-a="up">上へ</button><button type="button" data-a="down">下へ</button><button type="button" data-a="mir">ミラー</button><button type="button" data-a="clr">全クリア</button></div><small>行の操作は、盤面左の⬜︎で行を選んでから</small><textarea id="io" placeholder="v115@..."></textarea><div class="row"><button type="button" data-a="imp">読込</button><button type="button" data-a="exp">書出し</button></div><div id="es"></div></div><div id="tc" class="tab"><h3>Setup → Cover 一括変換</h3>
-<textarea id="i" placeholder="ここに setup の v115@... を貼り付け(URL・複数行OK)"></textarea>
-<button id="b1" type="button">変換する</button>
-<div id="s">待機中</div>
-<textarea id="o" readonly placeholder="ここに変換結果が出ます"></textarea>
-<button id="b2" class="g" type="button">全コピー</button></div><div id="qp"><h3>ツモ条件</h3><label>引く個数 <select id="pn"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label><label><input type="checkbox" id="hold" checked>Hold</label>
-<div id="must">必須 </div><div id="ex">除外 </div><input id="qs" placeholder="直接指定 例 [IOLJ]p4（入力時は優先）" style="width:100%">
-<div class="row"><button type="button" id="rate">上の setup の率と Minimum</button></div>
-<h3>自動積み（Auto-Build）</h3><div id="roles"></div><textarea id="src" placeholder="地形の v115@（空欄ならエディタ盤面）"></textarea>
-<label>高さ(Fill/Free未指定時)<select id="ht"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>最大件数<input id="cap" type="number" value="6" min="1" style="width:64px"></label><label><input type="checkbox" id="mirror">ミラーも</label>
-<div class="row"><button type="button" id="Out">Out</button><button type="button" id="cp" aria-label="コピー">📋</button></div><div id="as"></div><textarea id="out" readonly></textarea><div class="row" id="res"></div></div>
-<div id="tr" class="tab"><textarea id="rc" placeholder="手順の v115@"></textarea><div class="row"><button type="button" id="ld">読込</button></div><div id="hn"></div><canvas id="rv" width="300" height="660"></canvas><div id="pos">0 / 0手目</div><input type="range" id="sl" min="0" max="0" value="0" style="width:100%">
-<div class="row"><button type="button" id="first">|&lt;</button><button type="button" id="prev">&lt;</button><button type="button" id="play">▶</button><button type="button" id="nxt">&gt;</button><button type="button" id="lastb">&gt;|</button><select id="spd"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></div>
-<input id="mq" placeholder="手動のツモ順（空欄は7種1巡）" style="width:100%"><div class="row"><button type="button" id="mb">盤面から操作</button><button type="button" id="mr">この手から操作</button></div><div class="row"><button type="button" data-c="l">←</button><button type="button" data-c="r">→</button><button type="button" data-c="d">ソフト</button><button type="button" data-c="hd">ハード</button></div><div class="row"><button type="button" data-c="ccw">左回転</button><button type="button" data-c="cw">右回転</button><button type="button" data-c="180">180°</button><button type="button" data-c="h">HOLD</button></div><div id="rs"></div></div>
+<main id="about">
+<h1>TetrisAllinOneEditor（テトリス盤面エディタ・解析・再生）</h1>
+<p>1つのHTMLファイルで動く、テトリス用のツールです。操作画面は、このページのJavaScriptが組み立てます。この文章は、JavaScriptを動かさずに読む人やAIのための、現在の版の説明です。</p>
+<h2>画面の構成（上のタブ3つ）</h2>
+<h3>盤面</h3>
+<ul>
+<li>10×22マスの盤面を、パレット（Z・L・O・S・I・J・T、灰色のG、自動色付けのA、消去のE、範囲選択のR）で塗って作る</li>
+<li>Undo／Redo、行追加、ミラー、盤面消去（2回押し）、グレー、上下左右への移動</li>
+<li>テト譜リンク (fumen v115@…) の貼り付け・読込・書出し・コピー・リンク消去、10個まで保管できるスロット</li>
+</ul>
+<h3>解析</h3>
+<ul>
+<li>ツモ条件（ツモ個数・Hold・必須・除外・未使用・固定配置、または *p7 や [IOLJ]p4 などの直接指定）</li>
+<li>地形探索後の積み方の一括変換と、成功率・Minimum（最少の解の組）の計算</li>
+<li>自動積み：Fill・Free・Void で指定した地形の組み方を探し、セットアップ率を出す。循環込みの率、ミラー、選出数の上限、探索の強さも指定できる</li>
+</ul>
+<h3>再生</h3>
+<ul>
+<li>テト譜の再生（コマ送り・自動再生・速度の倍率・前後の解・HOLDとNEXTの表示）。操作の記録がある時は細かい動きまで再生する</li>
+<li>分析：T-Spin・ライン消去・REN・Back to Back・火力などのプレイ記録。循環リスト：同じ形になる別の組み方の一覧</li>
+<li>手動操作：「盤面から」「この手から」。スマホ版テトリス風（スワイプ・タップ・フリック）とコントローラー風を選べる。回転はSRSとTETR.IOの180°回転</li>
+<li>書出し：短いURL、またはテト譜のデータで共有。x.gdのAPIキーを保存すると、x.gdの短縮URLも作れる</li>
+</ul>
+<h2>共有URLから開いた時</h2>
+<p>URLにテト譜が入っている時は、タブのない「見る人向けの画面」で開きます。再生・分析・「この手から」の手動操作・書出しが使え、「最初のテト譜へ」で元の内容に戻り、「編集画面を開く」で3つのタブがある通常の画面に切り替わります。</p>
+<noscript><p><strong>このツールを使うには、ブラウザのJavaScriptをオンにしてください。</strong></p></noscript>
+</main>
 <script>
+// 画面を組み立てるための部品。ここに書いてあるのは組み立て前の材料で、完成した画面の文言や配置ではない（後のプログラムが今の形に仕上げる）
+{const me=document.currentScript,parts="\n<nav><button type=\"button\" data-t=\"te\">盤面<\/button><button type=\"button\" data-t=\"tc\">解析<\/button><button type=\"button\" data-t=\"tr\">再生<\/button><\/nav><div id=\"te\" class=\"tab\"><div id=\"pal\" class=\"row\"><\/div><canvas id=\"cv\" width=\"300\" height=\"660\"><\/canvas><div class=\"row\"><button type=\"button\" data-a=\"undo\">Undo<\/button><button type=\"button\" data-a=\"redo\">Redo<\/button><button type=\"button\" data-a=\"fill\">行を埋める<\/button><button type=\"button\" data-a=\"del\">行削除<\/button><button type=\"button\" data-a=\"up\">上へ<\/button><button type=\"button\" data-a=\"down\">下へ<\/button><button type=\"button\" data-a=\"mir\">ミラー<\/button><button type=\"button\" data-a=\"clr\">全クリア<\/button><\/div><small>行の操作は、盤面左の⬜︎で行を選んでから<\/small><textarea id=\"io\" placeholder=\"v115@...\"><\/textarea><div class=\"row\"><button type=\"button\" data-a=\"imp\">読込<\/button><button type=\"button\" data-a=\"exp\">書出し<\/button><\/div><div id=\"es\"><\/div><\/div><div id=\"tc\" class=\"tab\"><h3>Setup → Cover 一括変換<\/h3>\n<textarea id=\"i\" placeholder=\"ここに setup の v115@... を貼り付け(URL・複数行OK)\"><\/textarea>\n<button id=\"b1\" type=\"button\">変換する<\/button>\n<div id=\"s\">待機中<\/div>\n<textarea id=\"o\" readonly placeholder=\"ここに変換結果が出ます\"><\/textarea>\n<button id=\"b2\" class=\"g\" type=\"button\">全コピー<\/button><\/div><div id=\"qp\"><h3>ツモ条件<\/h3><label>引く個数 <select id=\"pn\"><option>1<\/option><option>2<\/option><option>3<\/option><option selected>4<\/option><option>5<\/option><option>6<\/option><option>7<\/option><\/select><\/label><label><input type=\"checkbox\" id=\"hold\" checked>Hold<\/label>\n<div id=\"must\">必須 <\/div><div id=\"ex\">除外 <\/div><input id=\"qs\" placeholder=\"直接指定 例 [IOLJ]p4（入力時は優先）\" style=\"width:100%\">\n<div class=\"row\"><button type=\"button\" id=\"rate\">上の setup の率と Minimum<\/button><\/div>\n<h3>自動積み（Auto-Build）<\/h3><div id=\"roles\"><\/div><textarea id=\"src\" placeholder=\"地形の v115@（空欄ならエディタ盤面）\"><\/textarea>\n<label>高さ(Fill/Free未指定時)<select id=\"ht\"><option>2<\/option><option>3<\/option><option selected>4<\/option><option>5<\/option><option>6<\/option><option>7<\/option><option>8<\/option><option>9<\/option><option>10<\/option><option>11<\/option><option>12<\/option><\/select><\/label><label>最大件数<input id=\"cap\" type=\"number\" value=\"6\" min=\"1\" style=\"width:64px\"><\/label><label><input type=\"checkbox\" id=\"mirror\">ミラーも<\/label>\n<div class=\"row\"><button type=\"button\" id=\"Out\">Out<\/button><button type=\"button\" id=\"cp\" aria-label=\"コピー\">📋<\/button><\/div><div id=\"as\"><\/div><textarea id=\"out\" readonly><\/textarea><div class=\"row\" id=\"res\"><\/div><\/div>\n<div id=\"tr\" class=\"tab\"><textarea id=\"rc\" placeholder=\"手順の v115@\"><\/textarea><div class=\"row\"><button type=\"button\" id=\"ld\">読込<\/button><\/div><div id=\"hn\"><\/div><canvas id=\"rv\" width=\"300\" height=\"660\"><\/canvas><div id=\"pos\">0 / 0手目<\/div><input type=\"range\" id=\"sl\" min=\"0\" max=\"0\" value=\"0\" style=\"width:100%\">\n<div class=\"row\"><button type=\"button\" id=\"first\">|&lt;<\/button><button type=\"button\" id=\"prev\">&lt;<\/button><button type=\"button\" id=\"play\">▶<\/button><button type=\"button\" id=\"nxt\">&gt;<\/button><button type=\"button\" id=\"lastb\">&gt;|<\/button><select id=\"spd\"><option value=\"0.5\">0.5x<\/option><option value=\"1\" selected>1x<\/option><option value=\"2\">2x<\/option><\/select><\/div>\n<input id=\"mq\" placeholder=\"手動のツモ順（空欄は7種1巡）\" style=\"width:100%\"><div class=\"row\"><button type=\"button\" id=\"mb\">盤面から操作<\/button><button type=\"button\" id=\"mr\">この手から操作<\/button><\/div><div class=\"row\"><button type=\"button\" data-c=\"l\">←<\/button><button type=\"button\" data-c=\"r\">→<\/button><button type=\"button\" data-c=\"d\">ソフト<\/button><button type=\"button\" data-c=\"hd\">ハード<\/button><\/div><div class=\"row\"><button type=\"button\" data-c=\"ccw\">左回転<\/button><button type=\"button\" data-c=\"cw\">右回転<\/button><button type=\"button\" data-c=\"180\">180°<\/button><button type=\"button\" data-c=\"h\">HOLD<\/button><\/div><div id=\"rs\"><\/div><\/div>\n";for(const n of[...document.body.childNodes])if(n!==me)n.remove();me.insertAdjacentHTML("beforebegin",parts);me.remove();}
+</script><script>
 const B="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const N=["_","I","L","O","Z","T","J","S"];
 // 向きは 0=spawn 1=right 2=reverse 3=left
@@ -651,7 +675,7 @@ const grey=()=>{cap.disabled=auto.checked;cap.style.opacity=auto.checked?.3:1;};
 [1,2,3].forEach(i=>$$("req"+i).addEventListener("change",()=>$$("calc").checked=[1,2,3].some(j=>$$("req"+j).checked)));
 // 再生
 spd.innerHTML=[.25,.5,.75,1,1.5,2,3,4,5,8,10,16].map(v=>`<option value="${v}"${v===1?" selected":""}>${[1,2,3,4,5,8].includes(v)?String.fromCharCode(v+0xff10):v}x</option>`).join("");
-nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環込みで計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク消去：両方の欄を空にする<br>共有したURLを開くと、見る人向けの画面（タブなし）になります。「編集画面を開く」を2回押すと、この画面に切り替わります<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引き、使い切った後は7種1巡のランダムです<br>「盤面から」：最初のミノから、指定した順番で始めます。空欄なら7種1巡です<br>「この手から」：今のミノとHOLDはそのままで、NEXTから先が指定した順番になります。空欄なら、元のツモ順が記録の最後まで続き、その後は7種1巡です<br>リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「スマホ版テトリス風」か「コントローラー風」を選ぶ →「盤面から」か「この手から」で開始<br><br><b>■ スマホ版テトリス風</b>（ボタン以外なら、画面のどこでも操作できます）<br><b>左右にスワイプ</b>：左右移動。指を動かした分だけ動きます（2マス目は3フレーム後、その後は1フレームごと）<br><b>画面の左半分をタップ</b>：左回転<br><b>画面の右半分をタップ</b>：右回転<br><b>その場で長押し</b>：ソフトドロップ。指を離すまで続きます<br><b>軽く下げて、指を離さずに止める</b>：これもソフトドロップ。少し下げるだけで始まります<br><b>下フリック</b>：ハードドロップ<br><b>上フリック</b>：ホールド（左上のHOLDの枠をタップしても同じ）<br><b>180°ボタン</b>（左下）：180°回転<br>※スワイプ・長押し・フリックは、最初の指の動きで決まります<br>※ソフトドロップで一番下に着いた後は、指を離さずに左右へ動かすと左右移動になります<br>※左右移動の2マス目以降を動いている間は、回転を受け付けません。1マス目や、動き終わった後は、指を置いたままでも別の指で回転できます<br>※左右移動の指を置いている間は、ハードドロップ・ホールド・ソフトドロップを受け付けません<br>※ソフトドロップをしている間は、別の指で回転だけできます<br>※違う向きの回転は、同時には反応しません<br>※ゆっくり上下に動かしただけでは、ハードドロップもホールドもしません<br>※「入力欄を開閉」を開いている間は操作できません<br><br><b>■ コントローラー風</b><br>▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>長押しで連続：左右移動は2マス目が6フレーム後、その後は1フレームごと。ソフトドロップは2フレームごと<br>中央の十字をドラッグすると左右の間隔と高さを調整<br><br><b>■ 共通</b><br>初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消（設置とホールドを1回ずつ戻す・やり直す）<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>HOLDのミノがグレーの間は、ホールドできません（設置すると色が戻ります）<br><br><b>■ 循環リスト</b><br>解析タブの「循環込みで計算」をONにして出力した解を開くと、左に出るボタンです。その解と同じミノ・同じ形になる組み方のうち、指定したツモで組めるものを、率の高い順に全部並べます。自動積みの出力では、この中で一番率の高い組み方を最初に表示します。同じ図面は1つにまとめています<br>数字は、その組み方1つだけのセットアップ率です。黄色の枠が、今表示している解です<br>図面をタップすると、その組み方に差し替わり、▶で手順を再生できます。元に戻す時は、もう一度リストを開いて選び直してください<br>書出したリンクにも記録が入るので、読み込んだ時も見られます<br>「○パターン以上」と出た時は、数が多くて調べきれていません。解析タブの「探索の強さ」を上げると増えることがあります<br><br><b>■ 分析（プレイ記録）</b><br>手動で操作した内容を数えます。再生中は「この場面まで」と「全体」を並べて表示し、開いたままでも再生ボタン・スライダー・コマ送りを使えます。操作の記録が入ったリンクなら、読み込んだ時も見られます<br>一手戻しをすると数字も戻り、初めから／リセットで0に戻ります<br><b>Drops</b>：設置した数<br><b>Lines</b>：消したライン数の合計<br><b>Single／Double／Triple／Tetris</b>：Tスピン以外で1／2／3／4ライン消した回数<br><b>T-Spin Mini</b>：Tスピンミニで1ライン消した回数<br><b>T-Spin Mini Double</b>：Tスピンミニで2ライン消した回数<br><b>T-Spin Single／Double／Triple</b>：Tスピンで1／2／3ライン消した回数<br><b>Perfect Clear</b>：全消しの回数<br><b>Max Ren</b>：最大REN。続けて消した回数−1です（2手続けて消すと1）<br><b>Back to Back</b>：テトリスかTスピン（ミニも含む）でラインを消し、次にラインを消した時もそのどちらかだった回数<br><b>Total Attack</b>：相手に送る火力の合計<br><b>Total Hold</b>：ホールドした回数<br>火力：Single 0／Double 1／Triple 2／Tetris 4／Mini 0／Mini Double 1／T-Spin Single 2／Double 4／Triple 6。Back to Backは+1。RENは2から+1、4から+2、6から+3、8から+4、13以上は+5。全消しの時は、ほかを足さずに10<br>Tスピン：最後の操作が回転で、Tの中心の斜め4か所のうち3か所以上が埋まっている時<br><br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。取り方は下に記載<br>「書出し」のURLには、押した操作の順番だけを短くして入れています。開くと細かい動きまで再生できます<br>x.gdがこのエディタのURLを受け付けない時は、テト譜サイトのURLで短縮します。その時は、開いた先のURLをコピーして「Data」に貼り付けると、細かい動きまで再生できます<br>どちらも短縮できない時は、内蔵の短縮URLを表示します<br>※操作の記録が入っていないテト譜のURLは、置いた場所だけを再生します<br><br><b>■ APIキーの取り方（無料）</b><br>一度保存すれば、次からは「書出し」を押すだけで短いURLが出ます<br>1. 下のURLを押して「リンクを開く」を選ぶ<div class=xgl data-u=https://x.gd/developer></div>2. 下にスクロールして、この画面を探す<br><img class=kimg>3. 自分のメールアドレスを入力して「送信」を押す<br>4. 届いたメールを開き、「アクティベート」を押す<br>（送信してから24時間以内）<br>5. 開いたページで、APIキーの「コピー」を押す<br>（閉じると二度と表示されないので注意）<br>6. この画面に戻り、「入力欄を開閉」にあるx.gdのAPIキー欄に貼り付けて「キー保存」を押す<br>※APIキーはほかの人に見せないでください<br><br><b>■ APIキーなしでURLを短くする</b><br>別サイトの「x.gd」で短くできます<br>1. 下のURLを押して「リンクを開く」を選ぶ<br>2. この画面に戻り、「書出し」→「URLコピー」<br>3. x.gdに貼り付けて短縮し、できたURLを共有<div class=xgl></div>","q br"));
+nextBox.append(qb("再生タブの使い方","上の「入力欄を開閉」を開き、出力されたテト譜リンク(v115@…) を貼って「読込」<br>0手目は置く前の盤面です<br>解析の「出力」で出た解は、最初に「完成系の図面 (3 / 4ページ)」のように表示し、▶で0手目から最終手まで再生します。1手は「ミノが出現→設置」の順で、ホールドした時は「元のミノ→入れ替わったミノ→設置」、ラインが消える時は「設置した直後→消えた後」を1コマずつ見せます。|&lt;&lt; &gt;&gt;| で前後の解の図面に切り替わります。図面の下の「セットアップ率」は、その解の組み方1つだけの成功率です。解析タブの「循環込みで計算」をONにして出力した解は「循環込み」も出ます。同じミノの組み合わせで同じ形になる別の組み方（循環）も全部含めた成功率です（どちらも出力した時のツモ条件での値で、図面の表示中だけ出ます）<br>左下の時間：細かい動きの再生の経過時間（時:分:秒.1/100秒、1x換算）<br>|< >|：最初・最後　< >：1コマずつ（スライダーも同じ。手数はコマでは増えません。0手目で < を押すと完成系の図面に戻る）<br>▶：自動再生　左下：再生速度の倍率<br>|<< >>|：前後の解・リンク<br>貼り付け：コピー中のテト譜リンク (v115@…) か https:// から始まるURLを、今の内容の下に改行して追加<br>読込：入力欄のテト譜を再生。リンクが複数ある時は、最後に追加した分の先頭から表示し、|&lt;&lt; &gt;&gt;| で1本ずつ切り替えられます。図面だけのリンク（手順なし）が複数の時は1本につなげ、続けて見られます<br>書出し：再生中（または手動で置いた）手順を、URL欄（共有用）とData欄の両方に出力<br>読込に使うのはData欄だけです<br>URL／Dataコピー：各入力欄をコピー<br>リンク消去：両方の欄を空にする<br>共有したURLを開くと、見る人向けの画面（タブなし）になります。「編集画面を開く」を2回押すと、この画面に切り替わります<br>最終手のライン消去：最後の手で設置した後、行を消すコマまで見せるか<br><b>手動操作</b><br>「手動のツモ順」には、解析タブの直接指定と同じ書き方が使えます。合う順番をランダムに1つ引き、使い切った後は7種1巡のランダムです<br>「盤面から」：最初のミノから、指定した順番で始めます。空欄なら7種1巡です<br>「この手から」：今のミノとHOLDはそのままで、NEXTから先が指定した順番になります。空欄なら、元のツモ順が記録の最後まで続き、その後は7種1巡です<br>リセットで引き直します（順番固定だけの指定はランダムになります）<table class=qt><tr><td>*p7</td><td>7種から7個</td></tr><tr><td>[IOLJ]p4</td><td>指定の4種から4個</td></tr><tr><td>[^T]p6</td><td>T以外から6個</td></tr><tr><td>[SZ]!</td><td>指定ミノを全部</td></tr><tr><td>TILJSZO</td><td>この順番で固定</td></tr><tr><td>*p7,*p3</td><td>カンマで区切って複数巡</td></tr><tr><td>*</td><td>1個</td></tr></table>「このミノ順を固定で繰り返す」をONにすると、引いた順番を繰り返し続けます<br>下の「操作パネルを開閉」→「スマホ版テトリス風」か「コントローラー風」を選ぶ →「盤面から」か「この手から」で開始<br><br><b>■ スマホ版テトリス風</b>（ボタン以外なら、画面のどこでも操作できます）<br><b>左右にスワイプ</b>：左右移動。指を動かした分だけ動きます（2マス目は3フレーム後、その後は1フレームごと）<br><b>画面の左半分をタップ</b>：左回転<br><b>画面の右半分をタップ</b>：右回転<br><b>その場で長押し</b>：ソフトドロップ。指を離すまで続きます<br><b>軽く下げて、指を離さずに止める</b>：これもソフトドロップ。少し下げるだけで始まります<br><b>下フリック</b>：ハードドロップ<br><b>上フリック</b>：ホールド（左上のHOLDの枠をタップしても同じ）<br><b>180°ボタン</b>（左下）：180°回転<br>※スワイプ・長押し・フリックは、最初の指の動きで決まります<br>※ソフトドロップで一番下に着いた後は、指を離さずに左右へ動かすと左右移動になります<br>※左右移動の2マス目以降を動いている間は、回転を受け付けません。1マス目や、動き終わった後は、指を置いたままでも別の指で回転できます<br>※左右移動の指を置いている間は、ハードドロップ・ホールド・ソフトドロップを受け付けません（ソフトドロップから続けて動かした時のハードドロップだけは、下のとおり使えます）<br>※ソフトドロップをしている間は、別の指で回転できます。一番下に着いた後や、そこから左右に動かし終えた後は、指を動かさずに置いたまま、別の指の下フリックでハードドロップもできます（次のミノは、置いていた指を一度離してから操作できます）<br>※違う向きの回転は、同時には反応しません<br>※ゆっくり上下に動かしただけでは、ハードドロップもホールドもしません<br>※「入力欄を開閉」を開いている間は操作できません<br><br><b>■ コントローラー風</b><br>▲ハード／▼ソフト／◀︎▶︎左右移動、A右回転／B左回転／X ホールド／Y 180°回転<br>長押しで連続：左右移動は2マス目が6フレーム後、その後は1フレームごと。ソフトドロップは2フレームごと<br>中央の十字をドラッグすると左右の間隔と高さを調整<br><br><b>■ 共通</b><br>初めから（開始時点へ）／リセット（盤面・HOLD・ツモを作り直す）／一手戻し／戻しを取消（設置とホールドを1回ずつ戻す・やり直す）<br>操作中にパネル開閉を押すと、一度で全部閉じます<br>初めから／リセットは2回押しで実行します<br>HOLDのミノがグレーの間は、ホールドできません（設置すると色が戻ります）<br><br><b>■ 循環リスト</b><br>解析タブの「循環込みで計算」をONにして出力した解を開くと、左に出るボタンです。その解と同じミノ・同じ形になる組み方のうち、指定したツモで組めるものを、率の高い順に全部並べます。自動積みの出力では、この中で一番率の高い組み方を最初に表示します。同じ図面は1つにまとめています<br>数字は、その組み方1つだけのセットアップ率です。黄色の枠が、今表示している解です<br>図面をタップすると、その組み方に差し替わり、▶で手順を再生できます。元に戻す時は、もう一度リストを開いて選び直してください<br>書出したリンクにも記録が入るので、読み込んだ時も見られます<br>「○パターン以上」と出た時は、数が多くて調べきれていません。解析タブの「探索の強さ」を上げると増えることがあります<br><br><b>■ 分析（プレイ記録）</b><br>手動で操作した内容を数えます。再生中は「この場面まで」と「全体」を並べて表示し、開いたままでも再生ボタン・スライダー・コマ送りを使えます。操作の記録が入ったリンクなら、読み込んだ時も見られます<br>一手戻しをすると数字も戻り、初めから／リセットで0に戻ります<br><b>Drops</b>：設置した数<br><b>Lines</b>：消したライン数の合計<br><b>Single／Double／Triple／Tetris</b>：Tスピン以外で1／2／3／4ライン消した回数<br><b>T-Spin Mini</b>：Tスピンミニで1ライン消した回数<br><b>T-Spin Mini Double</b>：Tスピンミニで2ライン消した回数<br><b>T-Spin Single／Double／Triple</b>：Tスピンで1／2／3ライン消した回数<br><b>Perfect Clear</b>：全消しの回数<br><b>Max Ren</b>：最大REN。続けて消した回数−1です（2手続けて消すと1）<br><b>Back to Back</b>：テトリスかTスピン（ミニも含む）でラインを消し、次にラインを消した時もそのどちらかだった回数<br><b>Total Attack</b>：相手に送る火力の合計<br><b>Total Hold</b>：ホールドした回数<br>火力：Single 0／Double 1／Triple 2／Tetris 4／Mini 0／Mini Double 1／T-Spin Single 2／Double 4／Triple 6。Back to Backは+1。RENは2から+1、4から+2、6から+3、8から+4、13以上は+5。全消しの時は、ほかを足さずに10<br>Tスピン：最後の操作が回転で、Tの中心の斜め4か所のうち3か所以上が埋まっている時<br><br>パネルを閉じて▶を押すと、操作した手順を再生します<br>x.gd APIキー：保存しておくと「書出し」でx.gdの短縮URLが出ます。キーはこの端末だけに保存。取り方は下に記載<br>「書出し」のURLには、押した操作の順番だけを短くして入れています。開くと細かい動きまで再生できます<br>x.gdがこのエディタのURLを受け付けない時は、テト譜サイトのURLで短縮します。その時は、開いた先のURLをコピーして「Data」に貼り付けると、細かい動きまで再生できます<br>どちらも短縮できない時は、内蔵の短縮URLを表示します<br>※操作の記録が入っていないテト譜のURLは、置いた場所だけを再生します<br><br><b>■ APIキーの取り方（無料）</b><br>一度保存すれば、次からは「書出し」を押すだけで短いURLが出ます<br>1. 下のURLを押して「リンクを開く」を選ぶ<div class=xgl data-u=https://x.gd/developer></div>2. 下にスクロールして、この画面を探す<br><img class=kimg>3. 自分のメールアドレスを入力して「送信」を押す<br>4. 届いたメールを開き、「アクティベート」を押す<br>（送信してから24時間以内）<br>5. 開いたページで、APIキーの「コピー」を押す<br>（閉じると二度と表示されないので注意）<br>6. この画面に戻り、「入力欄を開閉」にあるx.gdのAPIキー欄に貼り付けて「キー保存」を押す<br>※APIキーはほかの人に見せないでください<br><br><b>■ APIキーなしでURLを短くする</b><br>別サイトの「x.gd」で短くできます<br>1. 下のURLを押して「リンクを開く」を選ぶ<br>2. この画面に戻り、「書出し」→「URLコピー」<br>3. x.gdに貼り付けて短縮し、できたURLを共有<div class=xgl></div>","q br"));
 const rcRow=ldRow;rcRow.className="ctl four";
 const note=()=>$$("rs");let code="";
 window.hasOut=()=>!!code||!!curList;window.outData=()=>curList&&!man?curList.map(r=>r.code).join("\n"):withLog(man?(hist.some(h=>h.op)?enc(start0,hist.filter(h=>h.op).map(h=>h.op)):encBoard(start0)):code);
@@ -1744,7 +1768,7 @@ pad.querySelector(".sgd").innerHTML=[["左右にスワイプ","移動"],["左／
 for(const id of["mb","mr"])$$(id).addEventListener("click",()=>{const s=$$("styS").checked;if(s)pad.append(bR,bA);else bU.before(bR,bA);tr.classList.toggle("swipe",s);clear();});
 const on=()=>tr.classList.contains("game")&&tr.classList.contains("swipe")&&man&&topP.hidden&&!document.querySelector("#modal");
 // 左右移動：1マス目はすぐ、2マス目は3フレーム後、その後は1フレームごと。ソフトドロップは2フレームごと（コントローラー風と同じ）。DOWN・SPD＝ソフトドロップを始めるのに必要な下への移動量(px)と速さ(px/ミリ秒)
-const W1=50,W2=16.7,SOFT=33,REST=120,LONG=217,SLOP=12,DOWN=8,SPD=.07,FLICK=24,now=()=>performance.now();
+const W1=50,W2=16.7,SOFT=33,REST=50,LONG=217,SLOP=12,DOWN=6,SPD=.07,FLICK=24,now=()=>performance.now();
 // その操作をしている間、ほかの指で受け付けない操作
 const NO={move:["move","soft","hard","hold"],soft:["move","soft","hard","hold"],hard:["move","hard","hold","cw","ccw","180"],hold:["hard","hold","cw","ccw","180"],cw:["move","hard","hold","ccw","180"],ccw:["move","hard","hold","cw","180"],"180":["move","hard","hold","cw","ccw","180"]};
 const F=new Map();let want=0,dir=0,run=0,last=0,tm=0,wait=[];
@@ -1759,28 +1783,42 @@ if(want)tm=setTimeout(step,run===1?W1:W2);else for(const g of wait.splice(0))g()
 const kick=()=>{if(!want)return;if(!tm&&now()-last>=100)run=0;const d=Math.sign(want);if(tm){if(d===dir)return;clearTimeout(tm);tm=0;}const t=d===dir&&run?last+(run===1?W1:W2)-now():0;if(t>0)tm=setTimeout(step,t);else step();};
 // 1回で終わる操作（回転・ハードドロップ・ホールド）。前の移動がまだ残っている時は、動き終わった直後に行う
 const once=(f,k)=>{if(blocked(f,k))return false;began(f,k);const a=k==="hard"?"hd":k==="hold"?"h":k;if(want&&!(ROT.includes(k)&&run<2))wait.push(()=>{if(on())ctl(a);});else ctl(a);return true;};
-const long=f=>{f.tm=0;if(!on())return;if(want){f.tm=setTimeout(()=>long(f),16);return;}if(blocked(f,"soft")){f.act="dead";return;}f.act="soft";began(f,"soft");f.gx=f.x;f.iv=setInterval(()=>on()?fall(f):clear(),SOFT);fall(f);};
+const long=f=>{f.tm=0;if(!on())return;if(want){f.tm=setTimeout(()=>long(f),16);return;}if(blocked(f,"soft")){f.act="dead";return;}f.act="soft";f.st=now();began(f,"soft");f.gx=f.x;f.iv=setInterval(()=>on()?fall(f):clear(),SOFT);fall(f);};
 // 下まで着いたかを覚えておき、着いた後に指を左右へ動かしたら左右移動に切り替える
-const fall=f=>{const y=man.y;ctl("d");f.land=man.y===y;if(!f.land)f.gx=f.x;};
+const fall=f=>{const y=man.y;ctl("d");const l=man.y===y;if(l&&!f.land)still(f,f.x,f.y);f.land=l;if(!f.land)f.gx=f.x;};
+// ソフトドロップで一番下に着き、その指が止まっている間だけ、もう片方の指の下フリックでハードドロップできる
+// st0＝着いてから（または指がずれてから）止まり続けている開始時刻。後から触れた指が、はっきり真下へ勢いよく払った時だけ受け付ける
+const still=(f,x,y)=>{f.st0=now();f.sx=x;f.sy=y;};
+// もう片方の指が触れている間は、その動きにつられた小さなずれを見逃す
+const drift=(f,x,y)=>{if(Math.hypot(x-f.sx,y-f.sy)>(F.size>1?6:3))still(f,x,y);};
+const pair=(f,dx,dy,v)=>{const a=[...F.values()].filter(o=>o!==f);if(a.length!==1||f.ban.has("hard"))return null;const o=a[0];
+// 押さえている指：着いたまま止まっている、またはソフトドロップの後に左右へずらし終えて止まっている（ただの左右移動の指は対象外）
+const rest_=o.act==="soft"?o.land&&!free(man.r,man.x,man.y-1):o.act==="move"&&o.soft&&!want&&!tm;
+return rest_&&f.t0-Math.max(o.st0,o.act==="move"?last:0)>=50&&dy>=30&&dy>Math.abs(dx)*1.5&&v>=.3?o:null;};
 const slide=(f,x,d)=>{f.act="move";began(f,"move");f.ax=x;if(!want)run=0;want+=Math.sign(d);kick();};
 const arm=f=>{clearTimeout(f.tm);f.tm=f.hold?0:setTimeout(()=>long(f),LONG);};
-const down=(id,x,y,t)=>{fresh=true;const f={x,x0:x,y0:y,rx:x,ry:y,act:"",ban:new Set(),h:[[now(),y]],t0:now()};F.set(id,f);
+const down=(id,x,y,t)=>{fresh=true;const f={x,y,x0:x,y0:y,rx:x,ry:y,act:"",ban:new Set(),h:[[now(),y]],t0:now()};F.set(id,f);
 f.btn=t.closest(".t180");if(f.btn){if(once(f,"180")){f.act="180";f.btn.classList.add("on");}else f.act="dead";return;}
 const a=holdBox.children[0].getBoundingClientRect(),c=holdBox.children[1].getBoundingClientRect();f.hold=x>=c.left-8&&x<=c.right+4&&y>=a.top-6&&y<=c.bottom+8;arm(f);};
-const move=(id,x,y)=>{const f=F.get(id);if(!f)return;f.x=x;f.h.push([now(),y]);if(f.h.length>30)f.h.shift();
-if(f.act==="soft"){if(f.land&&Math.abs(x-f.gx)>=SLOP&&!blocked(f,"move")){clearInterval(f.iv);slide(f,x,x-f.gx);}return;}
+const move=(id,x,y)=>{const f=F.get(id);if(!f)return;f.x=x;f.y=y;f.h.push([now(),y]);if(f.h.length>30)f.h.shift();
+if(f.act==="soft"){if(f.land)drift(f,x,y);if(f.land&&Math.abs(x-f.gx)>=SLOP&&!blocked(f,"move")){clearInterval(f.iv);f.soft=true;still(f,x,y);slide(f,x,x-f.gx);}return;}
 // 軽く下へフリックして、指を離さずに止める：ソフトドロップ（ゆっくり下げただけでは始めない）
-if(f.act==="flick"){const t=now(),p=f.h.find(q=>t-q[0]<=60)||f.h[0];if(!f.fast&&y-f.y0>=DOWN&&(y-p[1])/Math.max(16,t-p[0])>=SPD)f.fast=true;if(f.fast&&(!f.tm||Math.hypot(x-f.rx,y-f.ry)>8)){f.rx=x;f.ry=y;clearTimeout(f.tm);f.tm=y>f.y0?setTimeout(()=>long(f),REST):0;}return;}
-if(f.act==="move"){const w=Math.max(18,Math.min(22,innerWidth/20));let n=0;while(x-f.ax>=w){f.ax+=w;n++;}while(f.ax-x>=w){f.ax-=w;n--;}if(n){want+=n;kick();}return;}
+if(f.act==="flick"){const t=now(),p=f.h.find(q=>t-q[0]<=60)||f.h[0];if(!f.fast&&y-f.y0>=DOWN&&(y-p[1])/Math.max(16,t-p[0])>=SPD)f.fast=true;if(f.fast&&(!f.tm||Math.hypot(x-f.rx,y-f.ry)>=3)){f.rx=x;f.ry=y;clearTimeout(f.tm);f.tm=y>f.y0?setTimeout(()=>long(f),REST):0;}return;}
+if(f.act==="move"){if(f.soft)drift(f,x,y);const w=Math.max(18,Math.min(22,innerWidth/20));let n=0;while(x-f.ax>=w){f.ax+=w;n++;}while(f.ax-x>=w){f.ax-=w;n--;}if(n){want+=n;kick();}return;}
 if(f.act)return;const dx=x-f.x0,dy=y-f.y0,X=Math.abs(dx),Y=Math.abs(dy);
 if(Math.max(X,Y)>=SLOP&&(X>Y*1.2||Y>X*1.2||Math.max(X,Y)>=20)){clearTimeout(f.tm);f.tm=0;if(X<=Y){f.act="flick";f.h.pop();move(id,x,y);return;}
 if(blocked(f,"move")){f.act="dead";return;}slide(f,x,dx);return;}
 // 少し下げただけの時：まだ左右移動にもなれる状態のまま、止めたらソフトドロップを始める
-if(!f.hold&&dy>=DOWN&&Y>X*1.5){const t=now(),p=f.h.find(q=>t-q[0]<=60)||f.h[0];if(!f.fast&&(y-p[1])/Math.max(16,t-p[0])>=SPD){f.fast=true;f.rx=x;f.ry=y;clearTimeout(f.tm);f.tm=setTimeout(()=>long(f),REST);return;}if(f.fast)return;}
+if(!f.hold&&dy>=DOWN&&Y>X*1.5){const t=now(),p=f.h.find(q=>t-q[0]<=60)||f.h[0];if(!f.fast&&(y-p[1])/Math.max(16,t-p[0])>=SPD){f.fast=true;f.rx=x;f.ry=y;clearTimeout(f.tm);f.tm=setTimeout(()=>long(f),REST);return;}if(f.fast){if(Math.hypot(x-f.rx,y-f.ry)>=3){f.rx=x;f.ry=y;clearTimeout(f.tm);f.tm=setTimeout(()=>long(f),REST);}return;}}
 if(Math.hypot(x-f.rx,y-f.ry)>5){f.rx=x;f.ry=y;arm(f);}}; // 動き始めている指は長押しにしない
 const up=(id,x,y)=>{const f=F.get(id);if(!f)return;move(id,x,y);drop(f);F.delete(id);if(!on())return;
 const dy=y-f.y0,t=now(),tap=()=>once(f,f.hold?"hold":f.x0<innerWidth/2?"ccw":"cw");
-if(f.act==="flick"){const p=f.h.find(q=>t-q[0]<=90)||f.h[f.h.length-1],v=(y-p[1])/Math.max(8,t-p[0]);if(Math.abs(dy)>=FLICK){if(Math.sign(v)===Math.sign(dy)&&Math.abs(v)>=.25)once(f,dy>0?"hard":"hold");}else if(t-f.t0<LONG)tap();}
+// 止める時間が短いので、大きな下フリックの途中でソフトドロップが始まることがある。直後に勢いよく離した時はハードドロップにする
+if(f.act==="soft"){const p=f.h.find(q=>t-q[0]<=90)||f.h[f.h.length-1];if(f.fast&&t-f.st<=120&&dy>=FLICK&&(y-p[1])/Math.max(8,t-p[0])>=.25)once(f,"hard");return;}
+if(f.act==="flick"){const p=f.h.find(q=>t-q[0]<=90)||f.h[f.h.length-1],v=(y-p[1])/Math.max(8,t-p[0]),o=dy>0&&pair(f,x-f.x0,dy,v);
+// 次のミノが勝手に落ちないように、押さえていた指のソフトドロップはここで終える（離して押し直すと使える）
+if(o){drop(o);o.act="dead";ctl("hd");return;}
+if(Math.abs(dy)>=FLICK){if(Math.sign(v)===Math.sign(dy)&&Math.abs(v)>=.25)once(f,dy>0?"hard":"hold");}else if(t-f.t0<LONG)tap();}
 else if(!f.act)tap();};
 const gone=id=>{const f=F.get(id);if(!f)return;if(f.act==="move"){want=0;wait=[];}drop(f);F.delete(id);};
 const el=e=>e.target.nodeType===1?e.target:e.target.parentElement,mine=t=>!!t&&!t.closest("button:not(.t180),input,textarea,select,label,.over,#modal");
@@ -2129,6 +2167,12 @@ $$("mqr").closest("label").classList.add("mqrl");for(const b of[ed,hm])b.classLi
 if(/^https?:$/.test(location.protocol)){let h=location.href;try{h=decodeURIComponent(h);}catch(e){}const t=window.trip_,z=/[?&]z=[0-4][A-Za-z0-9_.-]+/.test(location.search),v=/[vmd]115@/.test(h);
 let edit=false;try{const n=(performance.getEntriesByType("navigation")[0]||{}).type;edit=sessionStorage.getItem("edit")===location.search&&n!=="navigate";if(!edit)sessionStorage.removeItem("edit");}catch(e){}
 if(t){if(t.ro){const d=$$("rc");mode(true);d.value=t.ro.d;d.links_=[];guard("rs",openRc);RO.set(t.ro.d);}/* 画面の部品が全部できてから、開く前の入力内容を戻す */if(window.tripLate)tripLate();}else if(!edit&&z){if(!window.zNG)mode(true);}else if(!edit&&v&&frames.length){mode(true);RO.set($$("rc").value);}}}
+</script>
+<script>
+// ===== 仕上げ：全部の組み立てが終わってから画面を表示する =====
+{const t0=performance.now(),z=()=>window.RO&&RO.on&&!RO.home&&!window.zNG||!!window.trip_&&performance.now()-t0<150;
+// 共有URLの時は、中のテト譜を読み終わるまで待つ（最長2.5秒）
+const go=()=>{if(z()&&performance.now()-t0<2500)return setTimeout(go,15);const end=()=>window.bootEnd();requestAnimationFrame(()=>requestAnimationFrame(end));setTimeout(end,250);};go();}
 </script>
 </body>
 </html>
