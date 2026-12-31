@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TetrisAllinOneEditor</title>
+<title>TetrisAllinOneEditor</title><script>
+// ===== 予想外のエラーが起きた時だけ、内容を画面に出す（ふだんは何も出ない） =====
+{let last="",bar=null;const show=(msg,at)=>{const go=()=>{const act=last?"／直前："+last:"",t=`エラー：${msg}${at?"（"+at+"）":""}${act}`;if(bar)bar.remove();bar=document.createElement("div");bar.id="errbar";
+bar.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;display:flex;gap:6px;align-items:center;background:#7a1f1f;color:#fff;border-radius:9px;padding:8px;font:13px/1.4 sans-serif";
+const s=document.createElement("span");s.textContent=t;s.style.cssText="flex:1;min-width:0;max-height:5.6em;overflow:hidden;word-break:break-all";bar.append(s);
+const b=(x,f)=>{const e=document.createElement("button");e.type="button";e.textContent=x;e.style.cssText="flex:none;width:auto;min-width:44px;height:40px;min-height:0;margin:0;padding:0 8px;background:#444;color:#fff;border:0;border-radius:7px;font-size:13px";e.onclick=()=>f(e);bar.append(e);};
+b("コピー",e=>{const ok=()=>e.textContent="完了";const p=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject();p.then(ok,()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();try{if(document.execCommand("copy"))ok();}catch(x){}a.remove();});});
+b("✕",()=>{bar.remove();bar=null;});document.body.append(bar);};if(document.body)go();else addEventListener("DOMContentLoaded",go);};
+addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("button");if(b&&!b.closest("#errbar"))last=b.textContent.trim().slice(0,16);},{capture:true,passive:true});
+// 中身の分からないもの（プレビュー画面や拡張機能など、このページの外のもの）と、害のないレイアウトの通知は出さない
+addEventListener("error",e=>{if(!e.error||/ResizeObserver loop/.test(e.message)||e.filename&&e.filename.split(/[?#]/)[0]!==location.href.split(/[?#]/)[0])return;show(e.message,e.lineno?e.lineno+":"+e.colno:"");});
+addEventListener("unhandledrejection",e=>{const r=e.reason;if(!r||r.name==="AbortError"||r.name==="NotAllowedError")return;show(r.message||String(r),"");});}
+</script>
 <style>
 body{font-family:sans-serif;padding:14px;background:#121212;color:#eee}
 textarea{width:100%;height:120px;background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:8px;box-sizing:border-box;font-size:16px}
@@ -295,7 +307,7 @@ const ed=()=>draw($$("cv"),board);
 const save=()=>{undo.push(board.slice());if(undo.length>100)undo.shift();redo=[];};
 const set=f=>{save();board=f;ed();};
 function paint(e){const r=$$("cv").getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*10),y=21-Math.floor((e.clientY-r.top)/r.height*22);if(x<0||x>9||y<0||y>21)return;row=y;board[idx(x,y)]=brush;ed();}
-$$("cv").onpointerdown=e=>{save();$$("cv").setPointerCapture(e.pointerId);last=1;paint(e);};
+$$("cv").onpointerdown=e=>{save();try{$$("cv").setPointerCapture(e.pointerId);}catch(x){}last=1;paint(e);};
 $$("cv").onpointermove=e=>{if(last)paint(e);};
 $$("cv").onpointerup=$$("cv").onpointercancel=()=>last=null;
 ["空","I","L","O","Z","T","J","S","X"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.style.background=COL[i];b.onclick=()=>{brush=i;[...$$("pal").children].forEach(c=>c.classList.toggle("on",c===b));};$$("pal").append(b);if(i===8)b.click();});
@@ -458,7 +470,7 @@ if(!L)l(X+d,c,X+d,e);if(!R)l(X+30-d,c,X+30-d,e);if(!U)l(a,Y+d,b,Y+d);if(!D)l(a,Y
 const cellAt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(9,Math.floor((e.clientX-r.left)/r.width*10))),Math.max(0,Math.min(21,21-Math.floor((e.clientY-r.top)/r.height*22)))];};
 function ed2(){ed();const g=cv.getContext("2d");g.fillStyle="#fff8";for(const i of path)g.fillRect(i%10*30+4,(21-22+Math.floor(i/10))*30+4,22,22);if(sel){g.strokeStyle="#fff";g.lineWidth=4;g.strokeRect(sel[0]*30,(21-sel[3])*30,(sel[2]-sel[0]+1)*30,(sel[3]-sel[1]+1)*30);g.lineWidth=1;}if(msk.size)drawMsk(g);}
 const d0=cv.onpointerdown,m0=cv.onpointermove,u0=cv.onpointerup;
-cv.onpointerdown=e=>{if(brush<9)return d0(e);cv.setPointerCapture(e.pointerId);const[x,y]=cellAt(e);row=y;
+cv.onpointerdown=e=>{if(brush<9)return d0(e);try{cv.setPointerCapture(e.pointerId);}catch(x){}const[x,y]=cellAt(e);row=y;
 if(brush===9){path=canPaint(idx(x,y))?[idx(x,y)]:[];drag={};}else if(msk.has(idx(x,y)))drag={x,y,k:[...msk],b:board.slice(),moved:false};else if(sel&&x>=sel[0]&&x<=sel[2]&&y>=sel[1]&&y<=sel[3])drag={x,y,s:sel.slice(),b:board.slice(),moved:false};else if(cellMode){sel=null;msk.add(idx(x,y));drag={add:true};}else{noMsk();drag={x,y};sel=[x,y,x,y];}ed2();};
 cv.onpointermove=e=>{if(brush<9)return m0(e);if(!drag)return;const[x,y]=cellAt(e);
 if(brush===9){const i=idx(x,y);if(!path.includes(i)&&path.length<4&&canPaint(i))path.push(i);}
@@ -791,7 +803,7 @@ const left=box("clu",key_("U","hd","n"),key_("L","l","w",true),key_("R","r","e",
 const grip=E("button","✥","grip");grip.type="button";grip.setAttribute("aria-label","ボタン位置の調整");pad.append(left,grip,right);botP.append(pad);
 let off={x:0,y:0};try{off=JSON.parse(localStorage.getItem("padPos"))||off;}catch(e){}
 const place=()=>{const W=pad.clientWidth;if(!W)return;const m=Math.max(0,(W-320)/4),inner=Math.max(0,W/2-22-138-m);off.x=Math.max(-m,Math.min(inner,off.x));const st=document.querySelector(".stage"),up=tr.matches(".game:not(.swipe)")?Math.max(0,st.clientHeight-Math.ceil(rv.getBoundingClientRect().height)-4):0;off.y=Math.max(-20-up,Math.min(20,off.y));left.style.left=m+off.x+"px";right.style.right=m+off.x+"px";left.style.top=right.style.top=20+off.y+"px";grip.style.top=67+off.y+"px";};
-window.placePad=place;let d=null;grip.onpointerdown=e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);d={x:e.clientX-off.x,y:e.clientY-off.y};};
+window.placePad=place;let d=null;grip.onpointerdown=e=>{e.preventDefault();try{grip.setPointerCapture(e.pointerId);}catch(x){}d={x:e.clientX-off.x,y:e.clientY-off.y};};
 grip.onpointermove=e=>{if(!d)return;off={x:e.clientX-d.x,y:e.clientY-d.y};place();};
 grip.onpointerup=grip.onpointercancel=()=>{d=null;try{localStorage.setItem("padPos",JSON.stringify(off));}catch(e){}};
 const side=(t,f,c)=>Btn(t,()=>{if(window.G)G[f]();},"gb "+c);
@@ -982,7 +994,8 @@ else root.setProperty("--at",Math.min(b*16-2,H-119)+"px");};
 const f=()=>{base=Math.max(8,Math.min((innerWidth-172)/10,(innerWidth-24)/17.4,(innerHeight-224)/22));const r=base+"px";root.setProperty("--r",r);root.setProperty("--c",r);root.setProperty("--b",r);size();};
 // パネルの開閉と同じ瞬間に大きさも決める（段階的に動いて見えないように）
 new MutationObserver(size).observe(tr,{attributes:true,attributeFilter:["class"]});
-addEventListener("resize",f);if(window.ResizeObserver)new ResizeObserver(size).observe(st);f();}
+addEventListener("resize",f);if(window.ResizeObserver){let q=0;new ResizeObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;size();});}).observe(st);} // 監視の中で大きさを変えるとブラウザがエラーを出すので、次の描画の直前に行う
+f();}
 document.head.append(E("style",`.stage{align-items:flex-start;overflow:hidden}.stage .mini{width:calc(var(--r)*3.7);flex:none}
 #tr .stage>#rv,#tr.opsOn .stage>#rv,#tr.game .stage>#rv{width:calc(var(--b)*10)!important;height:calc(var(--b)*22)!important;max-width:none!important;flex:none!important}
 .stage .mini:first-child canvas{width:calc(var(--r)*3.7)!important;height:calc(var(--r)*1.85)!important;padding:calc(var(--r)*.3) 0!important;box-sizing:content-box}
@@ -1488,7 +1501,7 @@ document.head.append(E("style",`#pal #palE.press{box-shadow:inset 0 0 12px 3px #
 {const h=[...$$("te").querySelectorAll("small")].find(e=>e.textContent.startsWith("行の操作は")),m=E("span","");m.id="rmode";h.style.position="relative";h.append(m);
 const r=[...pal.children].find(b=>b.textContent==="R"),show=()=>m.textContent=r.classList.contains("on")?"選択："+(cellMode?"1マス":"四角"):"";
 const place=()=>{if(cv.offsetWidth)m.style.right=Math.round(h.getBoundingClientRect().right-cv.getBoundingClientRect().right)+"px";};
-new MutationObserver(show).observe(r,{attributes:true,attributeFilter:["class"]});if(window.ResizeObserver){const o=new ResizeObserver(place);o.observe(cv);o.observe(h);}addEventListener("resize",place);place();show();}
+new MutationObserver(show).observe(r,{attributes:true,attributeFilter:["class"]});if(window.ResizeObserver){const o=new ResizeObserver(()=>requestAnimationFrame(place));o.observe(cv);o.observe(h);}addEventListener("resize",place);place();show();}
 document.head.append(E("style",`#rmode{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;line-height:1;font-weight:bold;color:#fff}@media(max-width:374px){#rmode{font-size:10px}}
 .pcol>.q{position:relative;top:21px}`));
 </script>
