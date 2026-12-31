@@ -1819,12 +1819,16 @@ document.head.append(E("style",`.used{filter:grayscale(1) brightness(.8)}#tr .gb
 #tr.game .gb.an{display:flex}
 .stat{display:grid;grid-template-columns:1fr minmax(76px,.7fr);gap:3px 0;margin:8px 0;font-size:14px;line-height:1.75}.stat.two{grid-template-columns:1fr 76px 76px}.stat span{background:#1e63b8;color:#fff;padding:0 8px;white-space:nowrap}.stat .sv{background:#3f8ddd;text-align:right;font-variant-numeric:tabular-nums}.stat.two .sv+.sv{border-left:2px solid #1e1e1e}.stat i{font-style:normal;font-size:11px;text-align:right;color:#bbb;padding-right:4px}`));
 document.head.append(E("style",`#modal.pass{background:none;pointer-events:none;bottom:auto;align-items:flex-start}#modal.pass>div{pointer-events:auto;box-sizing:border-box;padding:8px 14px 0;box-shadow:0 0 0 1px #777,0 6px 24px #000}#modal.pass .stat{margin:2px 0 6px;font-size:13px;line-height:1.55;gap:2px 0}#modal.pass>div>small:last-child{padding:4px 0}`));
-// 「開閉」は、押してからその場で離した時だけ働く。押したまま一度でも枠の外へ出たら、戻って離しても押していないことにする
-{const bars=[...tr.children].filter(e=>e.classList.contains("bar"));let b=null,out=false;const at=(x,y)=>{if(!b||out)return;const r=b.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)out=true;},on=(t,x,y)=>{b=bars.find(e=>e.contains(t))||t.closest&&t.closest(".slb")||null;out=false;at(x,y);};
-document.addEventListener("touchstart",e=>{if(e.touches.length===1)on(e.target,e.touches[0].clientX,e.touches[0].clientY);},{capture:true,passive:true});document.addEventListener("touchmove",e=>{for(const p of e.changedTouches)if(b&&b.contains(p.target))at(p.clientX,p.clientY);},{capture:true,passive:true});
-document.addEventListener("touchend",e=>{for(const p of e.changedTouches)if(b&&b.contains(p.target))at(p.clientX,p.clientY);},{capture:true,passive:true});document.addEventListener("touchcancel",()=>{out=true;},{capture:true,passive:true});
-document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")on(e.target,e.clientX,e.clientY);},true);document.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&e.buttons)at(e.clientX,e.clientY);},true);
-document.addEventListener("click",e=>{if(out&&b&&b.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();}},true);}
+// 押し間違い防止：「開閉」と、消す・止める・戻す・閉じる役割のボタンは、押してからその場で離した時だけ働く。
+// 押したまま一度でも枠の外へ出たら、戻って離しても押していないことにする（指ごと・ボタンごとに見る）
+{const SAFE="#tr>.bar,.slb,.danger,.stopc,.sd,.lx,.gb.rst,.gb.first,.gb.un,#play,[data-a=clr],[data-a=undo],.safe",on=new Map(),out=new WeakMap();
+for(const x of topP.querySelectorAll("button"))if(x.textContent.replace(/\s/g,"")==="キー保存")x.classList.add("safe"); // 欄が空の時は、保存したキーを消す
+const of=t=>{const e=t&&(t.nodeType===1?t:t.parentElement),b=e&&e.closest(SAFE);return b||(e&&(e=>e&&e.textContent==="切り取り"?e:null)(e.closest("#edmenu button")));};
+const at=(id,x,y)=>{const b=on.get(id);if(!b)return;const r=b.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)out.set(b,true);},down=(id,t,x,y)=>{const b=of(t);on.delete(id);if(b){on.set(id,b);out.set(b,false);at(id,x,y);}};
+const T=(n,f)=>window.addEventListener(n,e=>{for(const p of e.changedTouches)f(p);},{capture:true,passive:true}),P=(n,f)=>window.addEventListener(n,e=>{if(e.pointerType==="mouse")f(e);},true);
+T("touchstart",p=>down(p.identifier,p.target,p.clientX,p.clientY));T("touchmove",p=>at(p.identifier,p.clientX,p.clientY));T("touchend",p=>{at(p.identifier,p.clientX,p.clientY);on.delete(p.identifier);});T("touchcancel",p=>{const b=on.get(p.identifier);if(b)out.set(b,true);on.delete(p.identifier);});
+P("pointerdown",e=>down("m",e.target,e.clientX,e.clientY));P("pointermove",e=>{if(e.buttons)at("m",e.clientX,e.clientY);});P("pointerup",e=>{at("m",e.clientX,e.clientY);on.delete("m");});
+window.addEventListener("click",e=>{const b=of(e.target);if(b&&out.get(b)){e.stopImmediatePropagation();e.preventDefault();}},true);}
 document.head.append(E("style",`#tr.game.swipe .stage{margin-top:var(--sh)}body #tr.game:not(.swipe) .stage .gb.un+.gb{margin-bottom:calc(var(--b)*2)!important}
 /* 盤面タブ：左のボタンを少し細く、パレットを同じ幅まで大きく（全体は中央のまま、盤面と左側が少し左へ寄る） */
 body #te .edit>.side:not(.two){width:50px}body #te .pcol,body #te .pcol #pal{width:50px}body #te .pcol #pal{margin-bottom:-18px}`));
@@ -1917,7 +1921,7 @@ document.querySelector("body>nav").append(b2);topP.prepend(b3);
 {const t=tab,f=id=>document.body.classList.toggle("ply",id==="tr");tab=id=>{if(!busy)f(id);t(id);};f(now());}
 // 各タブの説明文の最後に、スロットの説明を足す
 const DIM={"盤面タブの使い方":"例：「行追加」は⬜︎で行を選ぶまで、「グレー」はグレーにできる色ブロックが無い時、「読込」は入力欄が空の時や、もう盤面に反映されている時に暗くなります","一括変換の使い方":"例：「変換して手順を出力」は入力欄が空の時、「全コピー」「リンクのみコピー」は結果が無い時に暗くなります","再生タブの使い方":"例：「&lt;」は最初、「&gt;」は最後の場面で、「分析」はプレイ記録が無い時、「一手戻し」は戻す手が無い時、「この手から」は何も読み込んでいない時に暗くなります。ゲームオーバーの間は、操作ボタンも暗くなります"};
-const HELP=t=>`<br><br><b>■ 暗いボタン</b><br>今押しても何も変わらないボタンは、暗くなって押せません。押せるようになると自動で明るくなります<br>${DIM[t]}<br><br><b>■ スロット</b><br>テト譜リンクを10個まで、一時的にしまっておける場所です。3つのタブで同じスロットを使えます<br><b>保管 ▼</b>（空のスロット）：今のタブの内容を、そのスロットへ入れます。入力欄から保管すると元の欄は空になり、盤面・再生の内容・計算結果は残ります。名前は自動で入り、書き換えられます<br><b>使う</b>：開いているタブの入力欄へ入れます。欄に別のリンクがあった時は入れ替えて、スロットの名前は空欄にします。一括変換だけは下に追加します。使ったリンクはスロットから無くなるので、何度も使う時は「コピー」を使ってください<br><b>名前とリンク消去</b>：2回押しで実行します<br>リンク以外の文字は自動で消えます。内容はこの端末のブラウザに保存しますが、しばらく使わないとブラウザに消されることがあります`;new MutationObserver(l=>{for(const x of l)for(const n of x.addedNodes)if(n.id==="modal"&&!n.className){const b=n.querySelector("b"),t=b?b.textContent:"",sm=n.querySelector("div>small:last-child");if(sm&&/^(盤面タブの使い方|一括変換の使い方|再生タブの使い方)$/.test(t)){const d=E("div",HELP(t).replace(/^(<br>)+/,""));d.style.marginTop="1.8em";sm.before(d);}}}).observe(document.body,{childList:true});}
+const HELP=t=>`<br><br><b>■ 暗いボタン</b><br>今押しても何も変わらないボタンは、暗くなって押せません。押せるようになると自動で明るくなります<br>${DIM[t]}<br><br><b>■ 押し間違い防止</b><br>「開閉」と、消す・止める・戻す・閉じる役割のボタンは、押してからその場で離した時だけ働きます。押したまま一度でもボタンの外へ出ると、戻ってきて離しても実行しません。間違えて押した時は、指を外へずらしてください<br><br><b>■ スロット</b><br>テト譜リンクを10個まで、一時的にしまっておける場所です。3つのタブで同じスロットを使えます<br><b>保管 ▼</b>（空のスロット）：今のタブの内容を、そのスロットへ入れます。入力欄から保管すると元の欄は空になり、盤面・再生の内容・計算結果は残ります。名前は自動で入り、書き換えられます<br><b>使う</b>：開いているタブの入力欄へ入れます。欄に別のリンクがあった時は入れ替えて、スロットの名前は空欄にします。一括変換だけは下に追加します。使ったリンクはスロットから無くなるので、何度も使う時は「コピー」を使ってください<br><b>名前とリンク消去</b>：2回押しで実行します<br>リンク以外の文字は自動で消えます。内容はこの端末のブラウザに保存しますが、しばらく使わないとブラウザに消されることがあります`;new MutationObserver(l=>{for(const x of l)for(const n of x.addedNodes)if(n.id==="modal"&&!n.className){const b=n.querySelector("b"),t=b?b.textContent:"",sm=n.querySelector("div>small:last-child");if(sm&&/^(盤面タブの使い方|一括変換の使い方|再生タブの使い方)$/.test(t)){const d=E("div",HELP(t).replace(/^(<br>)+/,""));d.style.marginTop="1.8em";sm.before(d);}}}).observe(document.body,{childList:true});}
 document.head.append(E("style",`.slb{background:#333!important;color:#fff!important;font-weight:bold}
 body>nav .slb.s2{flex:0 0 100%;min-height:0;height:26px;margin:0 0 3px;padding:0;font-size:14px;line-height:26px;border-radius:6px}body.play>nav:has(.s2){row-gap:0}body.play>nav .slb.s2{margin:0;padding:0;min-height:0;height:26px}body.ply>nav .slb.s2{display:none}#tr .slb.s3{display:block;width:100%;min-height:0;height:26px;margin:0 0 4px;padding:0;font-size:14px;line-height:26px;border-radius:6px;background:#444!important}
 #modal.slots .lh{flex-wrap:wrap}#modal.slots .lx{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:#555;font-size:19px;line-height:1}#modal.slots .lm{flex:0 0 100%;color:#ffd60a;font-size:12px;line-height:1.4;white-space:pre-line}#modal.slots .lm:empty{display:none}
@@ -1959,6 +1963,8 @@ setInterval(()=>{if(!document.hidden)sync();},200);
 // 読込・タブの切り替え・コマ移動・盤面の書き換えの直後は、待たずに判定する
 {const l=load,t=tab,s=show,e=ed2;load=r=>{l(r);sync();};tab=i=>{t(i);sync();};show=i=>{s(i);soon();};ed2=()=>{e();soon();};}sync();}
 document.head.append(E("style",`body button:disabled{opacity:.3!important;filter:none!important}.pk.dim{opacity:.3}`));
+// 色：消すと戻しにくいボタンは警告の色にする（全部消す＝赤、最初の状態へ戻す＝オレンジ。リセットの赤と見分けるため）
+document.head.append(E("style",`#te [data-a=clr]{background:#d9443f}#tr.game .gb.first:not(.arm){background:#c2620a}`));
 </script>
 </body>
 </html>
