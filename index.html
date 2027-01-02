@@ -2237,7 +2237,9 @@ let tipT=0;
 const tip=(t,keep)=>{clearTimeout(tipT);let e=$$("deltip");if(!t){if(e)e.remove();return;}if(e&&e.className){e.remove();e=null;}if(!e){e=E("div","");e.id="deltip";document.body.append(e);}e.textContent=t;place(e);if(keep){e.dataset.w="1";e.style.pointerEvents="auto";tipT=setTimeout(()=>tip(""),1800);}else{delete e.dataset.w;e.style.pointerEvents="none";}};
 // ===== 1本指で選ぶ操作（フリック）：「＋」＝ページ追加、ページ番号＝ページ消去、R＝選び方 =====
 // 指を置いた所からの向きで決める。素早く払っても、長押しで案内を出してから動かしても同じ。真ん中に戻して離すと何もしない
-const TX=3,TY=7; // ボタンの枠の、左右3px・上下7px外までは枠内として扱う（「＋」だけは pad で全方向11px）
+// ボタンの枠の外でも枠内として扱う広さ [左,上,右,下]。「＋」は全方向14px、ほかは左右3px・上下7px
+const padOf=z=>z.pad?[z.pad,z.pad,z.pad,z.pad]:[3,7,3,7];
+const nearP=(el,[l,t,r,b])=>(x,y)=>{const q=el.getBoundingClientRect();return q.width>0&&x>=q.left-l&&x<=q.right+r&&y>=q.top-t&&y<=q.bottom+b;};
 const MOVE=18; // この距離(px)動いたら、その向きを選んだことにする
 const near=(el,px,py)=>(x,y)=>{const r=el.getBoundingClientRect();return r.width>0&&x>=r.left-px&&x<=r.right+px&&y>=r.top-py&&y<=r.bottom+py;};
 const flicks=[];let F=null;
@@ -2254,11 +2256,11 @@ const startF=(z,x,y)=>{stopF();const f=F={z,x0:x,y0:y,k:"c",keys:z.keys(),guide:
 const moveF=(x,y)=>{const f=F;if(!f||f.open)return;const dx=x-f.x0,dy=y-f.y0,d=Math.hypot(dx,dy);if(!f.guide&&!f.z.quick){if(d>12)stopF();return;}
 if(f.z.stay)return moveDel(f,x,y);
 // 向きで決め、その向きのボタンの枠内にいる時だけ選ぶ（行きすぎた時は選ばない）。完全に外れた所は k=""（離すと中止）
-let k=d<MOVE?"c":Math.abs(dx)>Math.abs(dy)?dx<0?"l":"r":dy<0?"u":"d";if(k!=="c"){if(!f.keys[k])k="";else{if(!f.o)pad(f,f.guide);const ax=f.z.pad||TX,ay=f.z.pad||TY,at=q=>near(f.o.querySelector(".k"+q),ax,ay)(x,y),c=f.o.querySelector(".kc").getBoundingClientRect(),b=f.o.querySelector(".k"+k).getBoundingClientRect(),
+let k=d<MOVE?"c":Math.abs(dx)>Math.abs(dy)?dx<0?"l":"r":dy<0?"u":"d";if(k!=="c"){if(!f.keys[k])k="";else{if(!f.o)pad(f,f.guide);const at=q=>nearP(f.o.querySelector(".k"+q),padOf(f.z))(x,y),[ax,ay]=padOf(f.z),c=f.o.querySelector(".kc").getBoundingClientRect(),b=f.o.querySelector(".k"+k).getBoundingClientRect(),
 side=k==="l"||k==="r"?y>=b.top-ay&&y<=b.bottom+ay&&Math.abs(dx)<=c.width/2:x>=b.left-ax&&x<=b.right+ax&&Math.abs(dy)<=c.height/2;if(!at(k)&&!side)k=["l","r","u","d"].find(q=>f.keys[q]&&at(q))||"";}}
 if(k===f.k&&(f.guide||f.own))return;f.k=k;if(k==="c"&&!f.own&&!f.guide)return padOff(f);if(!f.own&&k!=="c"){f.own=true;window.holdBusy=true;if(f.z.take)f.z.take();}if(f.guide||k!=="c")pad(f,f.guide);else padOff(f);};
 // ページ消去：ボタンに入ってから1秒、枠から出ずに押し続けると用意ができる。枠から出た時は、番号の枠に戻った時だけ選び直せる
-const moveDel=(f,x,y)=>{const B=q=>f.o.querySelector(".k"+q),in_=q=>near(B(q),TX,TY)(x,y),ex=q=>near(B(q),0,0)(x,y),over=()=>["u","d","l","r"].some(ex);
+const moveDel=(f,x,y)=>{const B=q=>f.o.querySelector(".k"+q),in_=q=>nearP(B(q),padOf(f.z))(x,y),ex=q=>near(B(q),0,0)(x,y),over=()=>["u","d","l","r"].some(ex);
 if(f.dead){if(in_("c")){f.dead=false;f.k="c";pad(f,true);}else{const o=over();if(o!==f.over){f.over=o;pad(f,true);}}return;}
 if(f.k&&(in_(f.k)||f.k==="c"&&Math.hypot(x-f.x0,y-f.y0)<MOVE))return;let k=["c","u","d","l","r"].find(ex)||(in_("c")?"c":"");if(k===f.k)return;
 clearTimeout(f.t2);f.ok=false;if(f.k&&f.k!=="c"&&k!=="c"){f.dead=true;f.over=over();f.k="";pad(f,true);return;}
@@ -2267,7 +2269,7 @@ const endF=()=>{const f=F;if(!f||f.open)return;const q=f.keys[f.k];
 if(f.z.stay){if(!f.guide)return stopF();if(f.k==="c"&&!f.dead){f.open=true;pad(f,true);f.o.classList.add("open");window.holdBusy=true;return;}const go=f.ok&&!f.dead,why=f.dead?"":q&&q.off?q.off:q?"ボタンの枠内で1秒押し続けると消せます":"";stopF();if(go)q.run();else if(why)tip(why,true);return;}
 stopF();if(!q)return;if(f.k==="c"){if(f.guide&&q.run)q.run();else if(f.z.center)f.z.center(f);}else if(!q.off)q.run();};
 // 離した後に出したままの画面：押した所で離した時だけ働く。マス以外を押すと閉じる
-const keyAt=(x,y)=>{const L=[...F.o.querySelectorAll("button")];return L.find(b=>near(b,0,0)(x,y))||L.find(b=>near(b,TX,TY)(x,y))||null;};let kd;
+const keyAt=(x,y)=>{const L=[...F.o.querySelectorAll("button")];return L.find(b=>near(b,0,0)(x,y))||L.find(b=>nearP(b,padOf(F.z))(x,y))||null;};let kd;
 const disarm=()=>{clearTimeout(F.t2);F.arm="";};
 const openDn=(x,y)=>{kd=keyAt(x,y);},openMv=(x,y)=>{if(kd&&keyAt(x,y)!==kd)kd=undefined;},openUp=(x,y)=>{const b=kd,f=F;kd=undefined;if(b===undefined)return;if(!b)return keyAt(x,y)||stopF();const k=b.dataset.k;if(keyAt(x,y)!==b||b.disabled||k==="c")return;
 if(f.arm===k){const g=f.keys[k];stopF();g.run();return;}disarm();f.arm=k;f.k="c";f.t2=setTimeout(()=>{if(F===f){disarm();pad(f,true);}},2000);pad(f,true);};
@@ -2289,7 +2291,8 @@ for(const n of["contextmenu","selectstart"])nav.addEventListener(n,e=>{if(e.targ
 const fullRows=b=>{let n=0;for(let r=0;r<23;r++){let k=0;while(k<10&&b[r*10+k])k++;if(k===10)n++;}return n;};
 const addPg=kind=>{if(pages.length>=PMAX)return;const s=keepPg()[pg].b,n=fullRows(s);let b=kind==="blank"?nil():s.slice();if(kind==="gray"||kind==="only")b=b.map(v=>v?8:0);if(kind==="line"||kind==="gray")b=Array.from(clearLines(b));editPages(p=>{p.push({b,c:""});},pages.length);
 pgSay(`${pages.length}ページ目を追加しました（${kind==="blank"?"白紙":kind==="copy"?"複製":kind==="only"?"グレー":(kind==="gray"?"グレー":"")+(kind==="gray"&&n?"＋":"")+(n?`ライン消去 ${n}段`:kind==="gray"?"・そろったラインなし":"そろったラインなし")}）`);};
-flicks.push({el:bp,hit:near(bp,3,3),off:()=>bp.hidden||bp.disabled,hold:1000,quick:true,block:true,pad:11,w:92,cw:56,h:50,keys:()=>({c:{t:"白紙",tip:"離すと、白紙のページを追加",run:()=>addPg("blank")},l:{t:"グレーに<br>するだけ",tip:"離すと、グレーにして追加",run:()=>addPg("only")},u:{t:"複製",tip:"離すと、今の盤面を写して追加",run:()=>addPg("copy")},r:{t:"グレー＋<br>ライン消去",tip:"離すと、グレー＋ライン消去して追加",run:()=>addPg("gray")},d:{t:"ライン消去",tip:"離すと、ライン消去して追加",run:()=>addPg("line")}}),center:f=>{if(!f.guide&&!f.own)tip("1秒押し続けるか、上下左右に払って選びます",true);}});
+// 「＋」を押し始める所も広めにする（左は総数の文字、右は押せない「>>」、下は欄の手前まで。上は盤面なので広げない）
+flicks.push({el:bp,hit:nearP(bp,[10,2,16,8]),off:()=>bp.hidden||bp.disabled,hold:1000,quick:true,block:true,pad:14,w:92,cw:56,h:50,keys:()=>({c:{t:"白紙",tip:"離すと、白紙のページを追加",run:()=>addPg("blank")},l:{t:"グレーに<br>するだけ",tip:"離すと、グレーにして追加",run:()=>addPg("only")},u:{t:"複製",tip:"離すと、今の盤面を写して追加",run:()=>addPg("copy")},r:{t:"グレー＋<br>ライン消去",tip:"離すと、グレー＋ライン消去して追加",run:()=>addPg("gray")},d:{t:"ライン消去",tip:"離すと、ライン消去して追加",run:()=>addPg("line")}}),center:f=>{if(!f.guide&&!f.own)tip("1秒押し続けるか、上下左右に払って選びます",true);}});
 // ----- ページ番号：1秒の長押しで、消すものを選ぶ（マスの中でもう1秒押して離す、または2回押し） -----
 const delPg=k=>{const n=pages.length,i=pg;if(k==="all")editPages(()=>[blankPg()],0);else if(k==="pre")editPages(p=>p.slice(i),0);else if(k==="post")editPages(p=>p.slice(0,i+1),i);else if(n===1)editPages(()=>[blankPg()],0);else editPages(p=>{p.splice(i,1);},i);
 pgSay((k==="all"?`全${n}ページを`:k==="pre"?`${i+1}ページ目より前の${i}ページを`:k==="post"?`${i+1}ページ目より後の${n-i-1}ページを`:n===1?"このページを":`${i+1}ページ目を`)+"消しました（Undoで戻せます）");};
